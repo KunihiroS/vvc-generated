@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Malspark: GGUF サプライチェーン攻撃（静的検知と対策）</title>
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding-bottom: 56px;
+      display:flex;
+      flex-direction:column;
+      gap: 18px;
+    }
+    .slide{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 56px 72px;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule-strong);
+      pointer-events:none;
+    }
+    .slide-head{
+      position: relative;
+      z-index: 1;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans JP", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 10px;
+      height: 2px;
+      background: var(--rust);
+      box-shadow: 0 0 0 1px rgba(232,129,74,0.15);
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--ink-2);
+      margin-top: 0;
+      white-space: nowrap;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin: 0 0 10px 0;
+      position: relative;
+      z-index:1;
+    }
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 72px;
+      margin: 0 0 14px 0;
+      color: var(--rust);
+      line-height: 1.0;
+      position: relative;
+      z-index:1;
+    }
+    .title.jp{
+      font-family: "Noto Serif JP", serif;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 64px;
+      color: var(--ink);
+      line-height: 1.05;
+    }
+    .lead{
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+      margin: 0;
+      position: relative;
+      z-index:1;
+    }
+    .hr{
+      height:1px;
+      background: var(--rule);
+      margin: 18px 0 0 0;
+      position: relative;
+      z-index:1;
+    }
+    .content{
+      position: relative;
+      z-index:1;
+      margin-top: 18px;
+    }
+    .grid2, .grid3{
+      display:grid;
+      gap: 14px 14px;
+      align-items: start;
+    }
+    .grid2{ grid-template-columns: 1fr 1fr; }
+    .grid3{ grid-template-columns: 1fr 1fr 1fr; }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 14px;
+      border-radius: 10px;
+      background: rgba(28,24,19,0.35);
+      min-height: 56px;
+    }
+    .cell .k{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans JP", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+    .cell .v{
+      font-size: 18px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono", "Liberation Mono", monospace;
+      font-size: 16px;
+      color: var(--ink-2);
+      word-break: break-word;
+    }
+    .small{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .em{
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .callout{
+      border: 1px solid rgba(232,129,74,0.35);
+      background: rgba(232,129,74,0.08);
+      padding: 14px 16px;
+      border-radius: 12px;
+    }
+    .list-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .item{
+      border: 1px solid var(--rule);
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(28,24,19,0.35);
+    }
+    .item .hdr{
+      display:flex;
+      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .roman{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      width: 44px;
+      flex: 0 0 auto;
+    }
+    .item .h{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      font-size: 20px;
+      color: var(--ink);
+      margin:0;
+      line-height:1.2;
+    }
+    .item .p{
+      margin:0;
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    @media (max-width: 760px){
+      .slide{ padding: 28px 22px; }
+      .title{ font-size: 48px; }
+      .lead{ font-size: 18px; }
+      .slide-tag{ font-size: 12px; }
+      .grid2, .grid3, .list-grid{ grid-template-columns: 1fr; }
+      .slide-num{ font-size: 18px; }
+      .eyebrow{ font-size: 18px; }
+      .item .h{ font-size: 18px; }
+      .item .p{ font-size: 16px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide" aria-label="Cover">
+      <div class="slide-head">
+        <div class="slide-tag">COVER</div>
+        <div class="slide-num">02 / 17</div>
+      </div>
+      <div class="eyebrow">Malspark 事例</div>
+      <div class="title">GGUF</div>
+      <p class="lead">
+        Hugging Faceで配布されたGGUF LLMに、見えない形の悪意が混入し、2,400人超に相当するダウンロード規模へ到達した――という調査報告の要点を、静的検知の観点で整理します。
+      </p>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="Problem">
+      <div class="slide-head">
+        <div class="slide-tag">PROBLEM</div>
+        <div class="slide-num">03 / 17</div>
+      </div>
+      <div class="eyebrow">配布が入口</div>
+      <div class="title">サプライチェーン</div>
+      <p class="lead">
+        LLM配布では、モデル重み（GGUF）だけでなく、応答を組み立てるチャットテンプレートも重要な攻撃面になります。
+      </p>
+      <div class="content">
+        <div class="grid2">
+          <div class="cell">
+            <div class="k">攻撃の狙い</div>
+            <div class="v">OS侵害を直接狙うより、出力や次の実行を誘導して連鎖させる</div>
+          </div>
+          <div class="cell">
+            <div class="k">鍵となる2要素</div>
+            <div class="v">①チャットテンプレート（Jinja2）汚染 / ②GGUF末尾の読み飛ばし領域</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="Evidence">
+      <div class="slide-head">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">04 / 17</div>
+      </div>
+      <div class="eyebrow">何が見つかった</div>
+      <div class="title">5件</div>
+      <p class="lead">
+        公開モデルリポジトリ約327万件を静的にスキャンし、悪意のあるGGUFが5件見つかったと報告されています（2026/11/27時点で累計ダウンロード合計2,428）。
+      </p>
+      <div class="content">
+        <div class="grid3">
+          <div class="cell">
+            <div class="k">スキャン規模</div>
+            <div class="v">約3,273,389件</div>
+          </div>
+          <div class="cell">
+            <div class="k">検出数</div>
+            <div class="v">悪意GGUF：5件</div>
+          </div>
+          <div class="cell">
+            <div class="k">ダウンロード</div>
+            <div class="v">合計 2,428（人数ではない）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="Metaphor">
+      <div class="slide-head">
+        <div class="slide-tag">METAPHOR</div>
+        <div class="slide-num">05 / 17</div>
+      </div>
+      <div class="eyebrow">見える文章</div>
+      <div class="title">次の実行</div>
+      <p class="lead">
+        テンプレート汚染は「コード脱出RCE」ではなく、テンプレートが作る文章の“挙動”を悪用して、次段の実行（コピー/ツール呼び出し）へ誘導する設計です。
+      </p>
+      <div class="content">
+        <div class="callout">
+          <div class="small">
+            攻撃者はユーザーのプロンプトに応じて、<span class="em">実行すべきコマンド</span>や条件付きの行動を、画面上の（または見えにくい）形で組み立てます。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="Architecture">
+      <div class="slide-head">
+        <div class="slide-tag">ARCHITECTURE</div>
+        <div class="slide-num">06 / 17</div>
+      </div>
+      <div class="eyebrow">二段設計</div>
+      <div class="title">植え込み → 武装</div>
+      <p class="lead">
+        Mir2kでは、初期アップロード時にペイロードを忍ばせ、後日テンプレートを差し替えてトリガーを有効化する――という時間差の成立が示唆されています。
+      </p>
+      <div class="content">
+        <div class="list-grid">
+          <div class="item">
+            <div class="hdr"><div class="roman">i</div><h3 class="h">初期：潜伏</h3></div>
+            <p class="p">テンソル末尾付近にデータを付与、テンプレートは無害寄りに見せる</p>
+          </div>
+          <div class="item">
+            <div class="hdr"><div class="roman">ii</div><h3 class="h">後日：発火</h3></div>
+            <p class="p">テンプレートのみ差し替え、条件に合うと誘導が動く</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="Distinction">
+      <div class="slide-head">
+        <div class="slide-tag">DISTINCTION</div>
+        <div class="slide-num">07 / 17</div>
+      </div>
+      <div class="eyebrow">テンプレは“文章”</div>
+      <div class="title">RCEと別軸</div>
+      <p class="lead">
+        通常の「テンプレ→OS抜け（RCE）」とは経路が違い、テンプレが生成する文章・挙動を通じて、ユーザーやエージェントの次アクションを引き起こします。
+      </p>
+      <div class="content">
+        <div class="grid2">
+          <div class="cell">
+            <div class="k">従来寄り</div>
+            <div class="v">テンプレエンジンから脱出して直接RCE</div>
+          </div>
+          <div class="cell">
+            <div class="k">Malspark寄り</div>
+            <div class="v">出力文の誘導で“実行判断”を攻撃側に寄せる（OS侵害の連鎖）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="Evidence">
+      <div class="slide-head">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">08 / 17</div>
+      </div>
+      <div class="eyebrow">末尾オーバーレイ</div>
+      <div class="title">読み飛ばし領域</div>
+      <p class="lead">
+        GGUFローダーが参照しない（または範囲外になる）領域に実行ファイルや圧縮ペイロードを末尾付与し、静的検知の盲点を突くのが第二の仕込みです。
+      </p>
+      <div class="content">
+        <div class="grid2">
+          <div class="cell">
+            <div class="k">仕込み</div>
+            <div class="v">テンソル範囲外に実行ファイル/圧縮ペイロードを付与</div>
+          </div>
+          <div class="cell">
+            <div class="k">回避</div>
+            <div class="v">Deflate等で署名特徴を崩し、軽量スキャナの見逃しを狙う</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="Evidence">
+      <div class="slide-head">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">09 / 17</div>
+      </div>
+      <div class="eyebrow">代表例</div>
+      <div class="title">Mir2k / ollie</div>
+      <p class="lead">
+        調査では、Mir2k（ollie RAT）が末尾の後にWindowsリモートアクセス型トロイ（ollie）を埋め込み、テンプレート差し替えで実行を誘導したとされています。
+      </p>
+      <div class="content">
+        <div class="cell">
+          <div class="k">要点</div>
+          <div class="v">
+            “そのまま”付与、またはDeflate圧縮で検知を回避 → 後からテンプレート武装で発火
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="Process">
+      <div class="slide-head">
+        <div class="slide-tag">PROCESS</div>
+        <div class="slide-num">10 / 17</div>
+      </div>
+      <div class="eyebrow">実行せずに確認</div>
+      <div class="title">gguf-radar</div>
+      <p class="lead">
+        gguf-radarは、モデルを実行せずにテンプレート構造やGGUF構造整合性を解析し、重み自体を変えずにクリーンなGGUFへ再構築できる趣旨です。
+      </p>
+      <div class="content">
+        <div class="grid3">
+          <div class="cell">
+            <div class="k">解析</div>
+            <div class="v">テンプレート汚染・構造整合性を静的に確認</div>
+          </div>
+          <div class="cell">
+            <div class="k">除去</div>
+            <div class="v">危険要素を除外する方向で“無害化”</div>
+          </div>
+          <div class="cell">
+            <div class="k">再構築</div>
+            <div class="v">重みは同一のままクリーン化したGGUFを作ると主張</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="Comparison">
+      <div class="slide-head">
+        <div class="slide-tag">COMPARISON</div>
+        <div class="slide-num">11 / 17</div>
+      </div>
+      <div class="eyebrow">防御の現実解</div>
+      <div class="title">ゲートで遮断</div>
+      <p class="lead">
+        推奨されるのは、導入前にスキャン/サニタイズし、ランタイムが組み込みテンプレートを無条件で使わない設計へ寄せることです。
+      </p>
+      <div class="content">
+        <div class="list-grid">
+          <div class="item">
+            <div class="hdr"><div class="roman">i</div><h3 class="h">事前スキャン</h3></div>
+            <p class="p">社内レジストリ登録前にgguf-radar相当の検査を通す</p>
+          </div>
+          <div class="item">
+            <div class="hdr"><div class="roman">ii</div><h3 class="h">テンプレ制御</h3></div>
+            <p class="p">危険なチャットテンプレートを置換し、誘導経路を断つ</p>
+          </div>
+          <div class="item">
+            <div class="hdr"><div class="roman">iii</div><h3 class="h">ハブ拒否</h3></div>
+            <p class="p">配布/集約点で拒否強化し、二次拡散を抑える</p>
+          </div>
+          <div class="item">
+            <div class="hdr"><div class="roman">iv</div><h3 class="h">検知連携</h3></div>
+            <p class="p">YARA、IOC、MITRE ATT&amp;CK/ATLASマッピングで調査と相関を強化</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="Distinction">
+      <div class="slide-head">
+        <div class="slide-tag">DISTINCTION</div>
+        <div class="slide-num">12 / 17</div>
+      </div>
+      <div class="eyebrow">過大評価注意</div>
+      <div class="title">検知の限界</div>
+      <p class="lead">
+        検知・除去は有効ですが、二段階目の“復元・実害”が未確定なケースがあり、検知＝即確実な被害と早合点しない注意が必要です。
+      </p>
+      <div class="content">
+        <div class="grid2">
+          <div class="cell">
+            <div class="k">不確実性</div>
+            <div class="v">ダウンロード数は人数ではない／誘導成功率や実害範囲は追加データが必要</div>
+          </div>
+          <div class="cell">
+            <div class="k">運用指針</div>
+            <div class="v">検知→修復→再検査のループ前提で脅威評価を更新する</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="Closing">
+      <div class="slide-head">
+        <div class="slide-tag">CLOSING</div>
+        <div class="slide-num">13 / 17</div>
+      </div>
+      <div class="eyebrow">今日の要点</div>
+      <div class="title">覚える2点</div>
+      <p class="lead">
+        (1) テンプレート汚染は“見える文章”で実行を誘導する別軸の脅威、(2) GGUF末尾オーバーレイはローダー外領域の盲点です。
+      </p>
+      <div class="content">
+        <div class="grid2">
+          <div class="cell">
+            <div class="k">対策の核心</div>
+            <div class="v">配布前ゲートで静的検査し、危険テンプレを置換</div>
+          </div>
+          <div class="cell">
+            <div class="k">次の一歩</div>
+            <div class="v">gguf-radar相当で“実行せず”に構造整合性を確認</div>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="small" style="margin-top:14px; color: var(--ink-3);">
+          <span style="font-style: italic; color: var(--rust-deep);">EN</span> Terms:
+          GGUF（モデル重みのバイナリ形式）/ Jinja2（テンプレート記述）/ YARA（パターン検知）
+          <span style="display:block; margin-top:6px; font-style: italic; color: var(--rust-deep);">JA</span>
+          Gloss（短縮）:
+          テンプレート＝応答組み立ての型 / 末尾オーバーレイ＝ローダー外の付加領域
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://malspark.com/blog/malicious-gguf-models-hugging-face" target="_blank" rel="noreferrer noopener">GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400+ Victims | Malspark</a></h2>
+<p class="reference-note">A scan of all 3273389 public Hugging Face model repositories on 26 November 2026 found 5 malicious GGUF models with 2428…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.instagram.com/p/DgRuZyslNHH" target="_blank" rel="noreferrer noopener">centerai.eu on Instagram: &quot;💡 A cybersecurity researcher has found five GGUF models on Hugging Face with malicious code, downloa…&quot;</a></h2>
+<p class="reference-note">💡 A cybersecurity researcher has found five GGUF models on Hugging Face with malicious code, downloaded 2,428 times in t…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://x.com/blackorbird/status/2126688809836487043" target="_blank" rel="noreferrer noopener">blackorbird on X: &quot;GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400+ Victims A scan of all 3273389 publ…&quot;</a></h2>
+<p class="reference-note"># blackorbird on X: &quot;GGUF LLM Models with Hidden Malware on Hugging Face Reached 2400+ Victims A scan of all 3273389 pub…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://tldr.tech/story/9b964572-8e21-4333-88be-1bfa409a4298" target="_blank" rel="noreferrer noopener">GGUF LLM Models with Hidden Malware on Hugging Face… | TLDR</a></h2>
+<p class="reference-note">Researchers scanning Hugging Face repositories found five malicious GGUF models containing hidden Windows malware and po…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://finance.yahoo.com/news/pillar-security-uncovers-novel-attack-122900173.html" target="_blank" rel="noreferrer noopener">Pillar Security Uncovers Novel Attack Vector That Embeds Malicious Backdoors in Model Files on Hugging Face</a></h2>
+<p class="reference-note">- Attackers embed malicious, conditional instructions directly within a GGUF file&#39;s chat template, a component that form…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
