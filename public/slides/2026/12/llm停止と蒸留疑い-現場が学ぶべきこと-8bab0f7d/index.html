@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM停止と蒸留疑い：現場が学ぶべきこと</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --cream:#14110d;
+      --paper:#1c1813;
+      --ink:#f0e8d8;
+      --ink-2:#d4ccbc;
+      --ink-3:#948b7c;
+      --ink-4:#645c50;
+      --rust:#e8814a;
+      --rust-deep:#c9683a;
+      --rule:rgba(240, 232, 216, 0.10);
+      --rule-strong:rgba(240, 232, 216, 0.28);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--cream);
+      color:var(--ink);
+      font-family:"Noto Serif JP", serif;
+    }
+    .deck{
+      width:min(1120px, calc(100vw - 48px));
+      margin:0 auto;
+      padding:24px 0 64px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+    .slide{
+      aspect-ratio:16 / 9;
+      width:100%;
+      background:var(--paper);
+      border:20px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      border-radius:2px;
+      padding:56px 72px;
+      position:relative;
+      overflow:hidden;
+    }
+    .slide::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      border:1px solid rgba(240, 232, 216, 0.12);
+      pointer-events:none;
+    }
+    .topline{
+      position:absolute;
+      top:26px;
+      left:30px;
+      right:30px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      pointer-events:none;
+    }
+    .slide-tag{
+      font-family:"Cormorant Garamond", serif;
+      font-style:italic;
+      font-weight:500;
+      letter-spacing:0.14em;
+      font-size:18px;
+      color:var(--rust);
+      text-transform:uppercase;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .slide-tag::before{
+      content:"";
+      width:64px;
+      height:1px;
+      background:rgba(232,129,74,0.55);
+      display:inline-block;
+      transform: translateY(2px);
+    }
+    .slide-num{
+      font-family:"Cormorant Garamond", serif;
+      font-style:italic;
+      font-weight:600;
+      color:var(--ink-2);
+      font-size:26px;
+      letter-spacing:0.01em;
+    }
+
+    .eyebrow{
+      font-family:"Cormorant Garamond", serif;
+      font-style:italic;
+      font-size:22px;
+      color:var(--rust);
+      margin:0 0 14px;
+      padding-top:6px;
+    }
+    .title{
+      margin:0 0 18px;
+      font-family:"Cormorant Garamond", serif;
+      font-weight:600;
+      font-size:84px;
+      line-height:0.96;
+    }
+    .lead{
+      margin:0;
+      font-size:22px;
+      line-height:1.55;
+      max-width:760px;
+      color:var(--ink);
+      font-weight:300;
+    }
+    .small{
+      font-family:"Inter Tight", system-ui, sans-serif;
+      font-size:14px;
+      color:var(--ink-3);
+    }
+
+    .grid2,.grid3{
+      margin-top:22px;
+      display:grid;
+      gap:14px;
+    }
+    .grid2{grid-template-columns:1fr 1fr;}
+    .grid3{grid-template-columns:1fr 1fr 1fr;}
+    .cell{
+      border:1px solid rgba(240, 232, 216, 0.12);
+      padding:16px 16px;
+      border-radius:2px;
+      background: rgba(28,24,19,0.35);
+      min-height:72px;
+    }
+    .cell .k{
+      font-family:"Inter Tight", system-ui, sans-serif;
+      font-size:13px;
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      color:var(--ink-3);
+      margin-bottom:8px;
+    }
+    .cell .v{
+      font-family:"Noto Serif JP", serif;
+      font-size:18px;
+      line-height:1.45;
+      color:var(--ink-2);
+      font-weight:400;
+    }
+
+    .hr{
+      height:1px;
+      background:var(--rule-strong);
+      margin:18px 0 0;
+      width:100%;
+      max-width:760px;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:14px;
+      color:var(--ink-2);
+    }
+
+    .refs{
+      margin-top:22px;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    .ref-item{
+      border:1px dashed rgba(240,232,216,0.22);
+      padding:14px 16px;
+      border-radius:2px;
+      background: rgba(28,24,19,0.25);
+    }
+    .ref-title{
+      font-family:"Inter Tight", system-ui, sans-serif;
+      font-size:14px;
+      font-weight:600;
+      color:var(--ink-2);
+      margin-bottom:6px;
+    }
+    .ref-desc{
+      font-size:16px;
+      color:var(--ink-2);
+      line-height:1.45;
+      font-weight:300;
+    }
+
+    @media (max-width: 860px){
+      .slide{padding:40px 44px;}
+      .title{font-size:62px;}
+      .lead{font-size:18px;}
+      .grid2{grid-template-columns:1fr;}
+      .grid3{grid-template-columns:1fr;}
+      .slide-tag{font-size:16px}
+      .slide-num{font-size:22px}
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck" role="document" aria-label="LLM停止と蒸留疑い：現場が学ぶべきこと">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+    <!-- Slide 1 -->
+    <section class="slide" aria-label="cover slide">
+      <div class="topline">
+        <div class="slide-tag">Cover</div>
+        <div class="slide-num">02 / 16</div>
+      </div>
+      <div class="eyebrow">止まる前提で設計する</div>
+      <h1 class="title">LLM停止</h1>
+      <p class="lead">
+        「蒸留（distillation）疑い」でモデル利用が突然停止された出来事を題材に、通知不足や異議申立ての欠如が事業に与える影響と、回避策を整理します。
+      </p>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide" aria-label="problem slide">
+      <div class="topline">
+        <div class="slide-tag">Problem</div>
+        <div class="slide-num">03 / 16</div>
+      </div>
+      <div class="eyebrow">疑い→停止→沈黙</div>
+      <h2 class="title">理不尽に見える</h2>
+      <p class="lead">
+        提供側の「蒸留疑い」検知自体は理解できる一方、理由説明・窓口・異議申立て・事前通知が欠ける運用が、被害を増幅したと投稿者は主張しています。
+      </p>
+      <div class="hr"></div>
+      <div class="grid2" aria-label="key points">
+        <div class="cell">
+          <div class="k">停止</div>
+          <div class="v">主要版モデルが「当該組織向けにサスペンド」表示になり応答しない。</div>
+        </div>
+        <div class="cell">
+          <div class="k">対応</div>
+          <div class="v">迅速な調査回答を行った後、数日〜1週間の沈黙が続いた。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide" aria-label="metaphor slide">
+      <div class="topline">
+        <div class="slide-tag">Metaphor</div>
+        <div class="slide-num">04 / 16</div>
+      </div>
+      <div class="eyebrow">交通量が“学習”に見える</div>
+      <h2 class="title">誤検知</h2>
+      <p class="lead">
+        正当な評価運用でも、似たプロンプトの短時間反復などの「見え方」が、蒸留っぽい通信パターンとして検知され得ます（＝疑いの成立条件が通信挙動に寄る）。
+      </p>
+      <div class="grid3" aria-label="visible patterns">
+        <div class="cell">
+          <div class="k">反復</div>
+          <div class="v">同種プロンプトのバースト（短時間の連続実行）。</div>
+        </div>
+        <div class="cell">
+          <div class="k">類似性</div>
+          <div class="v">出力が似通う／評価用に固定化された会話。</div>
+        </div>
+        <div class="cell">
+          <div class="k">経路</div>
+          <div class="v">同一キーやルートを使った高頻度トラフィック。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide" aria-label="architecture slide">
+      <div class="topline">
+        <div class="slide-tag">Architecture</div>
+        <div class="slide-num">05 / 16</div>
+      </div>
+      <div class="eyebrow">止まっても回る設計</div>
+      <h2 class="title">フォールバック</h2>
+      <p class="lead">
+        投稿者チームは特定モデル／単一提供者へ依存しないフォールバックを持ち、Claudeが拒否された後も別モデル家系へ自動切替して顧客業務を継続できたと述べています。
+      </p>
+      <div class="grid2" aria-label="resilience approach">
+        <div class="cell">
+          <div class="k">設計</div>
+          <div class="v">モデルと提供者に冗長性（resilience）を確保。</div>
+        </div>
+        <div class="cell">
+          <div class="k">効果</div>
+          <div class="v">単一障害点（single point of failure）を回避し被害を縮小。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide" aria-label="enumeration slide">
+      <div class="topline">
+        <div class="slide-tag">Enumeration</div>
+        <div class="slide-num">06 / 16</div>
+      </div>
+      <div class="eyebrow">提供側に欠けたもの</div>
+      <h2 class="title">信頼の片道</h2>
+      <p class="lead">
+        記事が問題視するのは「人がいない/連絡できない」「理由・根拠がない」「異議申立てのプロセスが見えない」など、信頼（trust）を双方向で扱う設計の欠如です。
+      </p>
+      <div class="grid2" aria-label="missing elements">
+        <div class="cell">
+          <div class="k">通知</div>
+          <div class="v">停止までの事前通知がない（または不十分）。</div>
+        </div>
+        <div class="cell">
+          <div class="k">説明</div>
+          <div class="v">「何が不整合だったか」の具体的根拠が不足。</div>
+        </div>
+        <div class="cell">
+          <div class="k">窓口</div>
+          <div class="v">連絡手段・人の応答が見当たらない。</div>
+        </div>
+        <div class="cell">
+          <div class="k">救済</div>
+          <div class="v">ケース番号等を含む異議申立て導線が不明。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide" aria-label="evidence slide">
+      <div class="topline">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">07 / 16</div>
+      </div>
+      <div class="eyebrow">短時間で提出した</div>
+      <h2 class="title">出した証拠</h2>
+      <p class="lead">
+        投稿者は数時間以内に調査回答や根拠（テスト内容、キー、ログ等）を提出し、さらに「評価用途として認識されるための手順」を確認したと説明しています。
+      </p>
+      <div class="grid3" aria-label="what they provided">
+        <div class="cell">
+          <div class="k">提示</div>
+          <div class="v">テスト内容・運用の意図（蒸留ではない）を説明。</div>
+        </div>
+        <div class="cell">
+          <div class="k">根拠</div>
+          <div class="v">キーやログなど、追跡可能な材料を提出。</div>
+        </div>
+        <div class="cell">
+          <div class="k">提案</div>
+          <div class="v">専用キーの許可リスト等、誤判定低減策を提示。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide" aria-label="distinction slide">
+      <div class="topline">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">08 / 16</div>
+      </div>
+      <div class="eyebrow">評価と蒸留は別物</div>
+      <h2 class="title">用途の違い</h2>
+      <p class="lead">
+        「自分たちは学習に使っていない」ことと、「リグレッション検知用の固定テストスイートで採点している」ことを区別しないと、通信挙動だけでは誤解が起きます。
+      </p>
+      <div class="grid2" aria-label="comparison">
+        <div class="cell">
+          <div class="k">リグレッション検知</div>
+          <div class="v">固定テストで品質低下を検出（評価・回帰確認）。</div>
+        </div>
+        <div class="cell">
+          <div class="k">蒸留（distillation）</div>
+          <div class="v">あるモデル出力を学習・模倣に用いる（不正利用の疑い）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide" aria-label="process slide">
+      <div class="topline">
+        <div class="slide-tag">Process</div>
+        <div class="slide-num">09 / 16</div>
+      </div>
+      <div class="eyebrow">“評価用途”を認識させる</div>
+      <h2 class="title">運用設計</h2>
+      <p class="lead">
+        正当なテスト運用でも疑われ得る前提で、分類器（検知ロジック）に誤判定されない形に寄せる設計と、証拠提出までの手順を事前に用意すべきです。
+      </p>
+      <div class="grid3" aria-label="operational steps">
+        <div class="cell">
+          <div class="k">i</div>
+          <div class="v">テストを固定化し、意図・範囲を文書化（評価目的の明示）。</div>
+        </div>
+        <div class="cell">
+          <div class="k">ii</div>
+          <div class="v">専用キー／許可リスト／隔離経路で“見え方”を分離。</div>
+        </div>
+        <div class="cell">
+          <div class="k">iii</div>
+          <div class="v">ログ、キー、参照単位（テストケース）をすぐ出せる状態に。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide" aria-label="comparison slide">
+      <div class="topline">
+        <div class="slide-tag">Comparison</div>
+        <div class="slide-num">10 / 16</div>
+      </div>
+      <div class="eyebrow">提供者側と依存者側</div>
+      <h2 class="title">両方向の責任</h2>
+      <p class="lead">
+        投稿者は「誰が悪いか」よりも、依存側は冗長性で被害を下げ、提供者側は誤検知時の手続き透明性を整える必要があるとまとめています。
+      </p>
+      <div class="grid2" aria-label="two sides">
+        <div class="cell">
+          <div class="k">依存者</div>
+          <div class="v">止まる前提で設計（フォールバック、切替、監視、証拠管理）。</div>
+        </div>
+        <div class="cell">
+          <div class="k">提供者</div>
+          <div class="v">理由・根拠・窓口・異議申立てを明確化（透明性と救済）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide" aria-label="evidence slide">
+      <div class="topline">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">11 / 16</div>
+      </div>
+      <div class="eyebrow">ゼロデータ保持と相関？</div>
+      <h2 class="title">プライバシー</h2>
+      <p class="lead">
+        投稿者は「ゼロデータ保持（zero-data-retention）のルート」で疑いと停止が発生した可能性に触れ、プライバシー配慮ほど不利益が増えるなら見直すべきだと問題提起しています。
+      </p>
+      <div class="grid2" aria-label="privacy point">
+        <div class="cell">
+          <div class="k">相関の示唆</div>
+          <div class="v">約束していた条件と、停止が起きた経路が一致する可能性。</div>
+        </div>
+        <div class="cell">
+          <div class="k">確度</div>
+          <div class="v">因果は断定できず、提供側内部判断ログの説明不足が残る。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide" aria-label="risk slide">
+      <div class="topline">
+        <div class="slide-tag">Closing</div>
+        <div class="slide-num">12 / 16</div>
+      </div>
+      <div class="eyebrow">最重要の教訓</div>
+      <h2 class="title">止まる前提</h2>
+      <p class="lead">
+        LLM依存の事業は「正当な評価運用でも止まる」リスクを織り込み、冗長性と運用KPI（窓口、応答時間、証拠要件）を整えることが現場の要点です。
+      </p>
+      <div class="grid3" aria-label="takeaways">
+        <div class="cell">
+          <div class="k">Risk</div>
+          <div class="v">事前警告なしは最悪。止まったときの損失設計が必要。</div>
+        </div>
+        <div class="cell">
+          <div class="k">Ops</div>
+          <div class="v">手続きKPI（SLA/導線）と提出物のテンプレを用意。</div>
+        </div>
+        <div class="cell">
+          <div class="k">Ethics</div>
+          <div class="v">顧客を“交通量”ではなく救済できる運用に。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12: References -->
+    <section class="slide" aria-label="references slide">
+      <div class="topline">
+        <div class="slide-tag">References</div>
+        <div class="slide-num">13 / 16</div>
+      </div>
+      <div class="eyebrow">追加で読む</div>
+      <h2 class="title">参照</h2>
+      <p class="lead">
+        この要約は、ユーザー提示の本文情報をもとに再構成しています。異議申立てやポリシー運用は提供者の公開情報を確認してください（詳細は変わり得ます）。
+      </p>
+      <div class="refs" aria-label="reference list">
+        <div class="ref-item">
+          <div class="ref-title">Anthropic Usage Policy / Trust & Safety</div>
+          <div class="ref-desc">「蒸留（distillation）疑い」「評価/テスト用途」の扱い、および利用停止時の手続き方針を確認。</div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-title">distillation（蒸留）概念の一般整理</div>
+          <div class="ref-desc">モデル出力を学習・模倣に用いる行為としての定義と、評価用途との違いを再確認。</div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-title">LLM依存サービスのレジリエンス設計</div>
+          <div class="ref-desc">フォールバック（別モデル/別提供者）・ログ管理・切替手順・運用KPIの観点。</div>
+        </div>
+        <div class="ref-item">
+          <div class="ref-title">ゼロデータ保持（zero-data-retention）運用</div>
+          <div class="ref-desc">プライバシー条件と検知/分類の“見え方”が矛盾し得るかを検証するための論点整理。</div>
+        </div>
+      </div>
+    </section>
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://sharkly.ai/blog/anthropic-distillation-accusation" target="_blank" rel="noreferrer noopener">Anthropic Distillation Accusation: What Counts and How to Respond</a></h2>
+<p class="reference-note">### Can a leaked API key trigger a distillation accusation?
+
+It can. Anyone harvesting outputs on your key produces traf…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.layer3labs.io/guides/anthropic-distillation-defenses" target="_blank" rel="noreferrer noopener">Anthropic Distillation Defenses: Claude API Guide</a></h2>
+<p class="reference-note">Three things change. API accounts created on or after August 31, 2026 cannot edit Claude&#39;s prior context on Claude Fable…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://trendintech.com/anthropic-distillation-attacks-99-percent-2026" target="_blank" rel="noreferrer noopener">Anthropic Cuts AI Distillation Attacks 99% [2026]</a></h2>
+<p class="reference-note">The headline figure Anthropic is using to defend the system’s precision is a false-positive rate below 0.1%. That is the…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://groundtruth.day/news/anthropic-distillation-accusation-raises-api-abuse-transparency-questions.html" target="_blank" rel="noreferrer noopener">Founder’s distillation allegation raises questions about API abuse enforcement — Ground Truth</a></h2>
+<p class="reference-note">The strongest competing interpretations are straightforward. Anthropic may have identified a genuine extraction pattern …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://explainx.ai/blog/anthropic-distillation-accusation-how-to-respond-november-2026" target="_blank" rel="noreferrer noopener">Anthropic Distillation Accusation: What To Do (2026) | explainx.ai Blog</a></h2>
+<p class="reference-note">Should startups avoid Claude for evals? Many teams use isolated orgs and strict data retention so eval traffic never tou…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
