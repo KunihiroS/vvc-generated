@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PPL言語設計と推論エンジン：FOPPL→HOPPL→Stan型→深層PPL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      pointer-events:none;
+    }
+    .inner{
+      position:absolute;
+      inset: 0;
+      padding: 56px 72px;
+      display:flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topline{
+      display:flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: .18em;
+      font-size: 13px;
+      color: var(--rust);
+      text-transform: uppercase;
+      position: relative;
+      padding-left: 18px;
+    }
+    .slide-tag::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 0;
+      border-top: 2px solid var(--rust);
+      opacity:.0;
+    }
+    .slide-tag::after{
+      content:"";
+      position:absolute;
+      left:0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 2px;
+      background: var(--rust);
+      opacity:.85;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 20px;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+    .eyebrow{
+      font-size: 22px;
+      color: var(--rust);
+      font-style: italic;
+      line-height: 1.05;
+      font-family: "Cormorant Garamond", serif;
+      margin-top: 10px;
+    }
+    .title{
+      font-size: 72px;
+      line-height: .95;
+      font-weight: 500;
+      font-family: "Cormorant Garamond", serif;
+      margin-top: 6px;
+      letter-spacing: .01em;
+    }
+    .title.jp{
+      font-family: "Noto Serif JP", serif;
+      font-size: 64px;
+      font-weight: 500;
+    }
+    .title .em{
+      color: var(--rust);
+      font-style: italic;
+    }
+    .lead{
+      font-size: 22px;
+      color: var(--ink-2);
+      line-height: 1.35;
+      max-width: 760px;
+      margin-top: 6px;
+    }
+    .rule{
+      height: 1px;
+      background: var(--rule-strong);
+      opacity: .75;
+      margin-top: 6px;
+      width: min(820px, 100%);
+    }
+    .grid{
+      display:grid;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+    .cell{
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: rgba(0,0,0,0.08);
+      min-height: 74px;
+    }
+    .cell .k{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink-3);
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cell .v{
+      font-size: 19px;
+      color: var(--ink-2);
+      line-height: 1.25;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 20px;
+      color: var(--ink);
+    }
+    .codebox{
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: rgba(0,0,0,0.12);
+      max-width: 860px;
+    }
+    .codebox .label{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+    }
+    .codebox pre{
+      margin:0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.35;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .smalllead{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.35;
+      max-width: 760px;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Cover</div>
+          <div class="slide-num">02 / 16</div>
+        </div>
+        <div class="eyebrow">観測から推論へ</div>
+        <div class="title">PPL <span class="em">言語</span>設計</div>
+        <div class="lead">確率的プログラミング言語は、<span class="em" style="font-style:italic;color:var(--rust);">観測</span>を条件に潜在変数を推論するために、構文と実行・推論器を結び直す。</div>
+        <div class="rule"></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Problem</div>
+          <div class="slide-num">03 / 16</div>
+        </div>
+        <div class="eyebrow">逆問題の本質</div>
+        <div class="title jp">生成では終わらない</div>
+        <div class="lead">PPLは「前向きに乱数を作る」だけでなく、<span style="color:var(--rust);font-style:italic;">観測尤度</span>で条件付けして事後分布を作る。だから推論器は“探索”を担う。</div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="k">前向き（生成）</div>
+            <div class="v">モデルから確率的にサンプル</div>
+          </div>
+          <div class="cell">
+            <div class="k">逆向き（推論）</div>
+            <div class="v">観測に整合する潜在変数を探索</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Architecture</div>
+          <div class="slide-num">04 / 16</div>
+        </div>
+        <div class="eyebrow">構文が推論を決める</div>
+        <div class="title">`sample` × <span class="em">`observe`</span></div>
+        <div class="lead">`sample`は確率変数を生成し、`observe`（または`factor`）が尤度を埋め込んで“同時密度”を構成する。これが事後分布計算につながる。</div>
+        <div class="codebox">
+          <div class="label">最小の考え方</div>
+          <pre>
+x = sample( Normal(0,1) )
+observe( Normal(x, 1), y )  // 事後を形作る条件
+          </pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Comparison</div>
+          <div class="slide-num">05 / 16</div>
+        </div>
+        <div class="eyebrow">表現力の増加</div>
+        <div class="title jp">FOPPL→HOPPL→Stan型</div>
+        <div class="lead">FOPPLは静的有限グラフ、HOPPLは動的制御フロー、Stan型や深層PPLは連続性・微分可能性を活かす。表現を増やすほど中間表現や変換が要る。</div>
+        <div class="grid three">
+          <div class="cell">
+            <div class="k">FOPPL</div>
+            <div class="v">静的・有限（例：変数数固定寄り）</div>
+          </div>
+          <div class="cell">
+            <div class="k">HOPPL</div>
+            <div class="v">再帰・ループ・分岐（動的構造）</div>
+          </div>
+          <div class="cell">
+            <div class="k">Stan型</div>
+            <div class="v">連続最適化/勾配中心（不連続に弱い）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Process</div>
+          <div class="slide-num">06 / 16</div>
+        </div>
+        <div class="eyebrow">中間表現の要点</div>
+        <div class="title jp">変換は目的が違う</div>
+        <div class="lead">静的コンパイルではサポートや変数集合を固定しがちで、無効分岐が尤度に混ざらない工夫が必要になる。評価ベースでは実行経路のみが動的に生成される前提が変わる。</div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="k">静的コンパイル</div>
+            <div class="v">制御フローを“先に”扱い、到達不能の尤度を抑制</div>
+          </div>
+          <div class="cell">
+            <div class="k">評価ベース</div>
+            <div class="v">実際に辿った経路だけを記録し、重み補正へ接続</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Evidence</div>
+          <div class="slide-num">07 / 16</div>
+        </div>
+        <div class="eyebrow">ガイドを“埋め込む”</div>
+        <div class="title">`propose dp dq` × <span class="em">`factor`</span></div>
+        <div class="lead">提案分布（`dq`）と事前（`dp`）の整合差を`factor`で対数密度差として埋め込む発想がある。ガイド付き推論を同時密度に結びやすい。</div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="k">ガイド統合</div>
+            <div class="v">提案と事前の差を重みとして反映</div>
+          </div>
+          <div class="cell">
+            <div class="k">狙い</div>
+            <div class="v">重点サンプリングの“効く”形に誘導</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Architecture</div>
+          <div class="slide-num">08 / 16</div>
+        </div>
+        <div class="eyebrow">作用ハンドラでトレース</div>
+        <div class="title jp">CPSではなくmessengers</div>
+        <div class="lead">CPS変換で継続を明示する代わりに、代数的作用ハンドラ（messengers/tracers）として`sample/observe`のトレース取得と対数確率集計を統合する設計が示される。</div>
+        <div class="grid three">
+          <div class="cell">
+            <div class="k">trace</div>
+            <div class="v">どの確率変数が出たか記録（トレーサ）</div>
+          </div>
+          <div class="cell">
+            <div class="k">score</div>
+            <div class="v">対数確率の合計を集計（目的関数）</div>
+          </div>
+          <div class="cell">
+            <div class="k">tensor</div>
+            <div class="v">GPU向けテンソル並列化へ接続</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Distinction</div>
+          <div class="slide-num">09 / 16</div>
+        </div>
+        <div class="eyebrow">同じ“推論”でも差が出る</div>
+        <div class="title jp">接続の仕方が違う</div>
+        <div class="lead">推論器への接続は一通りではない。静的コンパイル・評価器の制御・作用ハンドラ統合の違いが、利用できる最適化やアルゴリズム選択肢を変える。</div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="k">静的コンパイル</div>
+            <div class="v">グラフ最適化に乗せやすいが、制約も強い</div>
+          </div>
+          <div class="cell">
+            <div class="k">評価器ベース</div>
+            <div class="v">実行経路中心で柔軟だが、重み補正が要る</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Evidence</div>
+          <div class="slide-num">10 / 16</div>
+        </div>
+        <div class="eyebrow">不連続が効率を壊す</div>
+        <div class="title jp">`if` と离散の影響</div>
+        <div class="lead">`if`による密度の不連続や離散変数の扱いは、推論アルゴリズムの効率を左右する。特にStan型でHMCが落ちやすい理由として不連続が挙げられる。</div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="k">何が起きる</div>
+            <div class="v">境界で“力（勾配）”が連続に働かない</div>
+          </div>
+          <div class="cell">
+            <div class="k">結果</div>
+            <div class="v">受理率低下→混合が遅くなる（例：HMC）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Distinction</div>
+          <div class="slide-num">11 / 16</div>
+        </div>
+        <div class="eyebrow">包含的KLの理由</div>
+        <div class="title jp">`KL(p||q)`を選ぶ</div>
+        <div class="lead">排他的KL（mode-seeking）では外れ値（重要領域のカバー漏れ）を見落としやすい。重点サンプリングでは包含的KLが“広めに覆う”方向に合う。</div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="k">排他的KL（例）</div>
+            <div class="v">モード近傍に寄りやすい（カバー漏れのリスク）</div>
+          </div>
+          <div class="cell">
+            <div class="k">包含的KL（例）</div>
+            <div class="v">確率の高い領域を広めに覆う（重点サンプリング向き）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Evidence</div>
+          <div class="slide-num">12 / 16</div>
+        </div>
+        <div class="eyebrow">理論の強みと限界</div>
+        <div class="title jp">速さは保証されない</div>
+        <div class="lead">理論整合性は高い一方で、型安全性・数値安定性・実装最適化（メモリ/GPU）などの工学論点は意図的に捨象されがち。さらに、査読済み原著論文よりモノグラフ/プレプリント寄りで比較ベンチマークは限定的。</div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="k">強み</div>
+            <div class="v">言語仕様と推論アルゴリズムの因果が追える</div>
+          </div>
+          <div class="cell">
+            <div class="k">注意</div>
+            <div class="v">“正しい”≠“速い/安定”の自動保証</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">Closing</div>
+          <div class="slide-num">13 / 16</div>
+        </div>
+        <div class="eyebrow">最後に得るべき見方</div>
+        <div class="title">PPLは<span class="em">箱</span>ではない</div>
+        <div class="lead">理解の要点は「PPLは魔法ではなく、言語設計が推論計算の性質を決める」。実運用ではモデル構造と推論器の相性（不連続・離散・動的制御）を別途評価する。</div>
+        <div class="grid three">
+          <div class="cell">
+            <div class="k">観点 i</div>
+            <div class="v">逆問題として条件付けを設計</div>
+          </div>
+          <div class="cell">
+            <div class="k">観点 ii</div>
+            <div class="v">中間表現/作用統合で推論器へ接続</div>
+          </div>
+          <div class="cell">
+            <div class="k">観点 iii</div>
+            <div class="v">工学面は“別に検証”が必要</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/html/1810.09538v1" target="_blank" rel="noreferrer noopener">Pyro: Deep Universal Probabilistic Programming</a></h2>
+<p class="reference-note">| System | Expressivity: Dynamic control | Scalability: Subsampling, AD | Flexibility: Flexible inference | Minimality: …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://ar5iv.labs.arxiv.org/html/1810.09538" target="_blank" rel="noreferrer noopener">[1810.09538] Pyro: Deep Universal Probabilistic Programming</a></h2>
+<p class="reference-note">| System | Expressivity: Dynamic control | Scalability: Subsampling, AD | Flexibility: Flexible inference | Minimality: …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.uber.com/us/en/blog/pyro" target="_blank" rel="noreferrer noopener">Uber AI Labs Open Sources Pyro, a Deep Probabilistic Programming Language</a></h2>
+<p class="reference-note">During our research, we resolved these tensions by borrowing many techniques from other PPL efforts (notably WebPPL and …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://web.archive.org/web/20171225034106/https://eng.uber.com/pyro" target="_blank" rel="noreferrer noopener">Uber Open Sources Pyro, a Deep Probabilistic Programming Language</a></h2>
+<p class="reference-note">During our research, we resolved these tensions by borrowing many techniques from other PPL efforts (notably WebPPL and …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.uber.com/en-CR/blog/pyro" target="_blank" rel="noreferrer noopener">Uber Open Sources Pyro, a Deep Probabilistic Programming Language | Uber Blog</a></h2>
+<p class="reference-note">During our research, we resolved these tensions by borrowing many techniques from other PPL efforts (notably WebPPL and …</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
