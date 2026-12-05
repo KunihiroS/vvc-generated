@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI暗号攻撃の“再発見”説とECC（256-bit）—移行戦略の評価</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 0 0 64px 0;
+      display: block;
+    }
+
+    .slide{
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      padding: 56px 72px;
+      margin: 24px auto 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide::after{
+      content:"";
+      position:absolute;
+      left:20px; right:20px; top:20px; bottom:20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+
+    .tag{
+      position:absolute;
+      top:26px; left:34px;
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      color: var(--rust);
+      text-transform: uppercase;
+    }
+    .num{
+      position:absolute;
+      top:26px; right:34px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 24px;
+      color: var(--ink-2);
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin: 0 0 10px 0;
+      line-height: 1.1;
+      padding-top: 12px;
+    }
+
+    .title{
+      margin: 0 0 12px 0;
+      font-size: 64px;
+      font-weight: 500;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      letter-spacing: -0.02em;
+      line-height: 1.0;
+      max-width: 900px;
+    }
+    .title.jp{
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+      font-style: normal;
+      font-weight: 500;
+      color: var(--ink);
+      font-size: 54px;
+      letter-spacing: -0.01em;
+    }
+
+    .lead{
+      margin: 0;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--ink);
+      max-width: 760px;
+      line-height: 1.35;
+    }
+
+    .small{
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    .divider{
+      height: 1px;
+      background: var(--rule-strong);
+      margin: 18px 0 16px 0;
+      max-width: 860px;
+    }
+
+    .grid{
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .cell{
+      border: 1px solid var(--rule);
+      background: rgba(240,232,216,0.03);
+      padding: 14px 14px;
+      min-height: 72px;
+    }
+    .cell .label{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+    .cell .value{
+      font-size: 20px;
+      line-height: 1.35;
+      color: var(--ink);
+      font-weight: 300;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+    }
+
+    @media (max-width: 860px){
+      .slide{ padding: 44px 44px; }
+      .title{ font-size: 48px; }
+      .lead{ font-size: 19px; }
+      .tag{ top:20px; left:22px; font-size: 12px; }
+      .num{ top:20px; right:22px; font-size: 20px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide" aria-label="cover">
+      <div class="tag">COVER</div>
+      <div class="num">01 / 12</div>
+      <p class="eyebrow">暗号と“再発見”</p>
+      <h1 class="title">AI再発見説</h1>
+      <p class="lead">
+        NSAの公表を起点に、「新しい暗号攻撃」ではなく「以前の知見の再発見」ではないか、という仮説を整理します。
+      </p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">焦点</div>
+          <div class="value">ECC（特に256-bit：Curve25519 / P-256）</div>
+        </div>
+        <div class="cell">
+          <div class="label">問い</div>
+          <div class="value">リスクは“技術ニュース”か“移行の警報”か</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="problem">
+      <div class="tag">PROBLEM</div>
+      <div class="num">02 / 12</div>
+      <p class="eyebrow">争点は新規性</p>
+      <h2 class="title">本当に“新しい”か</h2>
+      <p class="lead">
+        NSAの発表が、真に新規の数学的成果なのか、状況変化で公表せざるを得なかった「再発見」なのかが中心論点です。
+      </p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">判定軸 i</div>
+          <div class="value">公開情報の“時系列”</div>
+        </div>
+        <div class="cell">
+          <div class="label">判定軸 ii</div>
+          <div class="value">必要計算量・条件の変化</div>
+        </div>
+        <div class="cell">
+          <div class="label">判定軸 iii</div>
+          <div class="value">公表が“手法”か“運用警告”か</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="architecture">
+      <div class="tag">ARCHITECTURE</div>
+      <div class="num">03 / 12</div>
+      <p class="eyebrow">安全性は設計と前提</p>
+      <h2 class="title">暗号強度の見積り</h2>
+      <p class="lead">
+        ECC（楕円曲線暗号）は「鍵サイズ（曲線）ごとに」安全性が評価され、RSA/DHも同様に攻撃モデル（量子脅威など）に依存します。
+      </p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">ECC</div>
+          <div class="value">曲線例：Curve25519 / P-256 / P-384</div>
+        </div>
+        <div class="cell">
+          <div class="label">RSA・DH</div>
+          <div class="value">安全性は攻撃モデルと前提条件で変わる</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="metaphor">
+      <div class="tag">METAPHOR</div>
+      <div class="num">04 / 12</div>
+      <p class="eyebrow">“再現”と“実行”</p>
+      <h2 class="title">再現≠破り</h2>
+      <p class="lead">
+        LLMが攻撃を“再現”できても、それが同じ条件で“実運用に落ちる”とは限りません（計算資源・対象データ・タイミングが鍵）。
+      </p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">Step 1</div>
+          <div class="value">数学の再現</div>
+        </div>
+        <div class="cell">
+          <div class="label">Step 2</div>
+          <div class="value">条件の一致</div>
+        </div>
+        <div class="cell">
+          <div class="label">Step 3</div>
+          <div class="value">実運用での成功</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="evidence">
+      <div class="tag">EVIDENCE</div>
+      <div class="num">05 / 12</div>
+      <p class="eyebrow">実害の起点</p>
+      <h2 class="title">256-bitの広さ</h2>
+      <p class="lead">
+        Curve25519やP-256はデフォルト的に組み込まれてきたため、攻撃が成立した場合の到達範囲が現実の通信・鍵管理へ波及し得ます。
+      </p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">例（本文の強調）</div>
+          <div class="value">Chrome / Firefox / WireGuard / Signal / WhatsApp</div>
+        </div>
+        <div class="cell">
+          <div class="label">帰結</div>
+          <div class="value">“理論”から“移行優先度”へ</div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:16px;">
+        ※ただし、攻撃成立条件・コストが不明なため「確率・影響度」は別途のデータが必要です。
+      </p>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="distinction">
+      <div class="tag">DISTINCTION</div>
+      <div class="num">06 / 12</div>
+      <p class="eyebrow">破綻は“条件付き”</p>
+      <h2 class="title">“即壊滅”ではない</h2>
+      <p class="lead">
+        暗号破りが理論的に可能でも、前方秘匿（forward secrecy）、鍵更新、対象の価値などの運用要件で影響は変わります。
+      </p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">鍵要因 i</div>
+          <div class="value">前方秘匿 / セッション設計</div>
+        </div>
+        <div class="cell">
+          <div class="label">鍵要因 ii</div>
+          <div class="value">鍵更新頻度</div>
+        </div>
+        <div class="cell">
+          <div class="label">鍵要因 iii</div>
+          <div class="value">攻撃対象（高価値か）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="process">
+      <div class="tag">PROCESS</div>
+      <div class="num">07 / 12</div>
+      <p class="eyebrow">移行の筋書き</p>
+      <h2 class="title">PQCへ段階移行</h2>
+      <p class="lead">
+        2015年以降、量子計算機に備えるポスト量子暗号（PQC）が議論され、国や組織の承認リストを含む移行計画も存在します。
+      </p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">狙い</div>
+          <div class="value">量子耐性の獲得（将来の脅威に備える）</div>
+        </div>
+        <div class="cell">
+          <div class="label">現実</div>
+          <div class="value">標準化・調達・運用の“段階”が必要</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="comparison">
+      <div class="tag">COMPARISON</div>
+      <div class="num">08 / 12</div>
+      <p class="eyebrow">“256だけ”に注目?</p>
+      <h2 class="title">CNSA 1.0の違和感</h2>
+      <p class="lead">
+        NSAのアドバイザリは（量子耐性の）PQC設定への移行を促す一方、CNSA 1.0ではRSAやより大きいECC（例：P-384相当）が残っている、と筆者は捉えています。
+      </p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">筆者の見立て i</div>
+          <div class="value">当面、256-bitだけが主リスク</div>
+        </div>
+        <div class="cell">
+          <div class="label">筆者の疑問 ii</div>
+          <div class="value">もし改善があるなら不自然では？</div>
+        </div>
+        <div class="cell">
+          <div class="label">残課題</div>
+          <div class="value">攻撃の“スケール根拠”の不足</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="distinction">
+      <div class="tag">DISTINCTION</div>
+      <div class="num">09 / 12</div>
+      <p class="eyebrow">ハイブリッドの壁</p>
+      <h2 class="title">ECC＋PQCを拒む理由</h2>
+      <p class="lead">
+        IETFで議論されたECCとPQCのハイブリッドに、NSAやGCHQが強く抵抗した経緯が挙げられ、筆者は「PQC側の弱さを見越していたのでは」と推測します。
+      </p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">仮説（本文）</div>
+          <div class="value">モジュラ格子PQCの弱点を想定</div>
+        </div>
+        <div class="cell">
+          <div class="label">留保（本文）</div>
+          <div class="value">“未公開の数学的秘密”が本当なら説明困難</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="enumeration">
+      <div class="tag">ENUMERATION</div>
+      <div class="num">10 / 12</div>
+      <p class="eyebrow">論点の束ね方</p>
+      <h2 class="title">5つのチェック</h2>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">i リスク</div>
+          <div class="value">256-bitが広範なら影響が大きい（条件は要確認）</div>
+        </div>
+        <div class="cell">
+          <div class="label">ii 戦略</div>
+          <div class="value">PQC移行/ECC扱い/ハイブリッドは調達・標準・運用も絡む</div>
+        </div>
+        <div class="cell">
+          <div class="label">iii 技術</div>
+          <div class="value">CNSA 1.0の攻撃モデルと、256→384での安全性変化が鍵</div>
+        </div>
+        <div class="cell">
+          <div class="label">iv 運用</div>
+          <div class="value">復号可能性は前方秘匿・鍵更新・高価値データの有無に左右</div>
+        </div>
+        <div class="cell" style="grid-column: 1 / -1;">
+          <div class="label">v 懐疑</div>
+          <div class="value">“新規か再発見か”は推測になりやすい—公開時系列が必要</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="evidence">
+      <div class="tag">EVIDENCE</div>
+      <div class="num">11 / 12</div>
+      <p class="eyebrow">検証のための問い</p>
+      <h2 class="title">確かめるべき事実</h2>
+      <p class="lead">
+        この種の主張を“確定”に近づけるには、時系列、攻撃条件、必要資源、運用の打ち消し要因（forward secrecy等）を分解して比較する必要があります。
+      </p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">Q i</div>
+          <div class="value">いつ・誰が・同等攻撃を示したか？</div>
+        </div>
+        <div class="cell">
+          <div class="label">Q ii</div>
+          <div class="value">必要計算量は“何が”増えたか？</div>
+        </div>
+        <div class="cell">
+          <div class="label">Q iii</div>
+          <div class="value">鍵更新/前方秘匿はどれだけ効くか？</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="closing">
+      <div class="tag">CLOSING</div>
+      <div class="num">12 / 12</div>
+      <p class="eyebrow">結論</p>
+      <h2 class="title">“素材”として読む</h2>
+      <p class="lead">
+        入力文は問題提起として有益ですが、確定的な事実として扱うには、検証可能な時系列と攻撃・運用条件の裏取りが不足しています。
+      </p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">推奨</div>
+          <div class="value">移行戦略は“警報”として評価しつつ、根拠を公開情報で更新する</div>
+        </div>
+        <div class="cell">
+          <div class="label">見取り図</div>
+          <div class="value">256-bitの現実影響 × PQC移行 × 再現/実行の差</div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:16px; color: var(--ink-2);">
+        ※このデッキは、提供テキストと補足の論点整理に基づきます。
+      </p>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">02 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.linkedin.com/posts/alfredmenezes_the-recent-nsa-statements-prioritize-the-share-7534562437266681856-ojvW" target="_blank" rel="noreferrer noopener">The recent NSA statements prioritize the removal of the elliptic curves P-256 and Curve25519 (without explicitly naming these curves) but allow P-384. They also allow 3072-bit RSA and note that… | Alfred Menezes | 39 comments</a></h2>
+<p class="reference-note">if the n^{1/3} attack exists, does the 2^85 estimate include the constant factors, or is it the raw operation count?
+
+An…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">03 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.anchorterminal.com/blog/what-breaks-if-elliptic-curves-break" target="_blank" rel="noreferrer noopener">What breaks if 256-bit elliptic curve cryptography is broken, after the NSA advisory of December 2026</a></h2>
+<p class="reference-note">The advisory&#39;s details are what Valsorda reads from. It allows the hybrid key exchange X25519MLKEM768, which the NSA had…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://tldr.tech/story/ebc525c5-2563-41f8-89c8-0afabe80daed" target="_blank" rel="noreferrer noopener">AI rediscovery alleged to explain NSA ECC advisory 2015… | TLDR</a></h2>
+<p class="reference-note">The author argues that the NSA&#39;s recent advisory on elliptic curve cryptography vulnerabilities stems from a long-standi…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">04 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://unexcitedneurons.substack.com/p/on-recent-cryptography-breakthroughs" target="_blank" rel="noreferrer noopener">On Recent Cryptography Breakthroughs</a></h2>
+<p class="reference-note">RSA-3072, which the NSA says is still acceptable in the advisory, has a strength of roughly 128 bits; Ed25519 and P-256 …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://playciso.com/blog/post-quantum-joint-statement-rsa-elliptic-curve" target="_blank" rel="noreferrer noopener">Post-Quantum Joint Statement: What Amazon, Google, Apple Say</a></h2>
+<p class="reference-note">- The advisory is &quot;explicitly calling out the P-256 elliptic curve (by exclusion)&quot;, which, he writes, &quot;implicates X25519…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
