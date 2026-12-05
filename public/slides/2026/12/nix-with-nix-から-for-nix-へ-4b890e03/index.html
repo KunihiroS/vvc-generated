@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nix「with Nix」から「for Nix」へ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+      display: block;
+    }
+
+    .slide{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      padding: 56px 72px;
+      margin: 18px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide:before{
+      content:"";
+      position:absolute;
+      inset:20px;
+      border:1px solid var(--rule);
+      pointer-events:none;
+    }
+
+    .slide .slide-tag{
+      position:absolute;
+      top: 22px;
+      left: 22px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      font-size: 13px;
+      color: var(--rust);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+    }
+    .slide .slide-tag:before{
+      content:"";
+      width: 28px;
+      height: 2px;
+      background: var(--rust);
+      opacity: 0.9;
+    }
+
+    .slide .slide-num{
+      position:absolute;
+      top: 22px;
+      right: 22px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 20px;
+      color: var(--ink-2);
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin-top: 26px;
+    }
+
+    .title{
+      margin: 14px 0 14px;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 72px;
+      line-height: 1.0;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust);
+      font-weight: 600;
+    }
+
+    .lead{
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      max-width: 760px;
+    }
+
+    .grid{
+      margin-top: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid.cols-2{ grid-template-columns: 1fr 1fr; }
+    .grid.cols-3{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 14px 12px;
+      background: rgba(28,24,19,0.4);
+      border-radius: 10px;
+    }
+
+    .cell .k{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-weight: 600;
+      color: var(--rust-deep);
+      letter-spacing: 0.04em;
+      font-size: 13px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cell .v{
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    .small-note{
+      margin-top: 14px;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--ink-3);
+      max-width: 760px;
+    }
+
+    .divider{
+      height:1px;
+      background: var(--rule-strong);
+      margin: 18px 0 14px;
+      max-width: 760px;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.95em;
+      color: var(--ink);
+    }
+
+    @media (max-width: 980px){
+      .slide{ padding: 40px 44px; }
+      .title{ font-size: 56px; }
+      .lead{ font-size: 20px; }
+      .grid{ gap: 10px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="slide-tag">Nix design</div>
+      <div class="slide-num">02 / 18</div>
+      <div class="eyebrow">不可変性を“設計”に</div>
+      <div class="title"> <em>with</em> から <em>for</em> へ</div>
+      <div class="lead">
+        Nixの強みは、成果物が <span class="mono">/nix/store</span> に不可変に固定される点です。  
+        それなのに多くのソフトは、実行時に探索・検証を続けてしまい、利点を活かしきれていません。
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="slide-tag">問題</div>
+      <div class="slide-num">03 / 18</div>
+      <div class="eyebrow">ギャップが遅延に</div>
+      <div class="title"><em>探索</em> と <em>検証</em></div>
+      <div class="lead">
+        Nixでは依存や配置がビルド時に確定しやすい一方で、従来ソフトは「環境が変わる」前提で動きます。  
+        その結果、起動時や実行中に依存を探したり、キャッシュ整合性を確かめたりして無駄が増えます。
+      </div>
+      <div class="small-note">
+        例： <span class="mono">sys.path</span> 探索／存在しない候補参照（<span class="mono">ENOENT</span>）／ <span class="mono">.pyc</span> 検査 など
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="slide-tag">主張</div>
+      <div class="slide-num">04 / 18</div>
+      <div class="eyebrow">移植では足りない</div>
+      <div class="title">“Nixで動かす”から <em>“Nixのために設計”</em> へ</div>
+      <div class="lead">
+        現状は <span class="mono">wrapProgram</span> や <span class="mono">patchShebangs</span> などの互換レイヤーで「とりあえず動かす」比率が高い、という指摘です。  
+        ただし長期的には、不可変性に沿って“実行時コストを削る設計”へ寄せるべきだと述べています。
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="slide-tag">with vs for</div>
+      <div class="slide-num">05 / 18</div>
+      <div class="eyebrow">本質の差</div>
+      <div class="title"><em>with Nix</em> / <em>for Nix</em></div>
+      <div class="lead">
+        「with Nix」はNix上で“動かす”ための調整が中心です。  
+        「for Nix」は不可変性・既知依存を前提に、実行時の探索や無効化ロジックを減らす方向です。
+      </div>
+      <div class="divider"></div>
+      <div class="grid cols-2">
+        <div class="cell">
+          <div class="k">with Nix</div>
+          <div class="v">互換レイヤーで適合（探索・検証が残りがち）</div>
+        </div>
+        <div class="cell">
+          <div class="k">for Nix</div>
+          <div class="v">不可変環境に合わせて最適化（推測を減らす）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="slide-tag">例</div>
+      <div class="slide-num">06 / 18</div>
+      <div class="eyebrow">Ansible×Python</div>
+      <div class="title">“依存はあるのに”<em>探索</em></div>
+      <div class="lead">
+        Ansible（Nixpkgs経由）では、必要なPythonモジュールが <span class="mono">/nix/store</span> にビルド時配置されます。  
+        それでも実行時、ラッパー経由のPythonで多数の <span class="mono">site-packages</span> を <span class="mono">sys.path</span> に足して順番に探索します。
+      </div>
+      <div class="small-note">
+        依存が「分かっているはず」なのに、実行時に候補をなめるのが無駄だ、という批判です。
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="slide-tag">観測</div>
+      <div class="slide-num">07 / 18</div>
+      <div class="eyebrow">ENOENTが増える</div>
+      <div class="title">ストレージを <em>踏む</em></div>
+      <div class="lead">
+        <span class="mono">strace</span> により、複数プログラムで <span class="mono">ENOENT</span>（存在しないファイル参照）が大量に発生していると述べます。  
+        Jekyll、cloc、Node系などで「失敗探索」が多く、ネットワークや低速ストレージでは遅延要因になり得ます。
+      </div>
+      <div class="grid cols-3">
+        <div class="cell">
+          <div class="k">現象</div>
+          <div class="v">失敗したI/O参照</div>
+        </div>
+        <div class="cell">
+          <div class="k">原因</div>
+          <div class="v">探索順に不一致候補が混ざる</div>
+        </div>
+        <div class="cell">
+          <div class="k">影響</div>
+          <div class="v">レイテンシとスケール低下</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="slide-tag">構造</div>
+      <div class="slide-num">08 / 18</div>
+      <div class="eyebrow">不可変性と衝突</div>
+      <div class="title">“再確認”が二重コスト</div>
+      <div class="lead">
+        探索の無駄に加え、「キャッシュが正しいのに再検証する」振る舞いがコストを増幅します。  
+        例としてPythonの <span class="mono">.pyc</span> 検査などは、不可変環境なら省ける余地があるのに、その最適化が十分に活かされていない可能性が示唆されます。
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="slide-tag">方向性</div>
+      <div class="slide-num">09 / 18</div>
+      <div class="eyebrow">事前計算の座</div>
+      <div class="title">RUNPATH / sys.path を固定</div>
+      <div class="lead">
+        記事は、実行時に探索・推測するテーブル（ロード戦略、 <span class="mono">RUNPATH</span> 、 <span class="mono">CLASSPATH</span> 、 <span class="mono">sys.path</span> など）を、Nixストア内の入力として固定する発想を提示します。  
+        すると、プリコンパイル的に依存解決でき、実行時の無駄を減らせます。
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="slide-tag">技術</div>
+      <div class="slide-num">10 / 18</div>
+      <div class="eyebrow">互換レイヤーの位置づけ</div>
+      <div class="title">ラッパーは <em>手段</em></div>
+      <div class="lead">
+        <span class="mono">wrapProgram</span> や <span class="mono">patchShebangs</span> は移行や適合に重要です。  
+        しかしこの記事の論点は、それだけでは不可変性がもたらす“実行時削減”を最大化できない可能性にあります。
+      </div>
+      <div class="grid cols-3">
+        <div class="cell">
+          <div class="k">wrapProgram</div>
+          <div class="v">環境変数・PATH調整</div>
+        </div>
+        <div class="cell">
+          <div class="k">patchShebangs</div>
+          <div class="v">#！の解決</div>
+        </div>
+        <div class="cell">
+          <div class="k">patchelf</div>
+          <div class="v">ELF参照を <span class="mono">/nix/store</span> へ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="slide-tag">回答</div>
+      <div class="slide-num">11 / 18</div>
+      <div class="eyebrow">Q&A要点</div>
+      <div class="title">“Nixのため”とは何をする？</div>
+      <div class="lead">
+        目的は一言で「実行時に探索・検証をしない（または最小化する）」ことです。  
+        具体的には、探索順に不要候補が混ざらない形への調整や、不可変性に合わせた <em>キャッシュ検証の抑制</em> が方向性になります。
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="slide-tag">私見</div>
+      <div class="slide-num">12 / 18</div>
+      <div class="eyebrow">賛同できる点</div>
+      <div class="title">癖と不可変性の衝突</div>
+      <div class="lead">
+        この文章の強みは、Nixの価値を「使われ方」から捉え直し、実行時の探索・検証という“ソフトの癖”が不可変性と衝突している点を具体例で示したところです。  
+        Ansible/Python、ENOENT計測、キャッシュ検証の話は筋が通っています。
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="slide-tag">留保</div>
+      <div class="slide-num">13 / 18</div>
+      <div class="eyebrow">難しさもある</div>
+      <div class="title">削れるが、ゼロ化は別問題</div>
+      <div class="lead">
+        一方で、この抜粋だけでは「どこまで削減できるか」「その代償（保守性・互換性・デバッグ・ツールチェーン影響）」の検証が見えません。  
+        さらに事前組み込みは、更新頻度や依存規模、ランタイム仕様変更に追随する開発コストが増える恐れがあります。
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide">
+      <div class="slide-tag">まとめ</div>
+      <div class="slide-num">14 / 18</div>
+      <div class="eyebrow">次の一歩</div>
+      <div class="title"><em>for Nix</em> を実装計画へ</div>
+      <div class="lead">
+        「Nix上で動かす」から、「Nixの前提をコードに反映して最適化する」へ進むべきです。  
+        ただし実務では、ボトルネックの切り分け、効果測定、運用コストのバランスを実証しながら進める必要があります。
+      </div>
+      <div class="small-note">
+        方向性：<span class="mono">探索/検証の事前確定</span>（例：ロード戦略固定、sys.path最適化、不可変性に合わせたキャッシュ方針）
+        <br/>（日本語：事前確定＝“あらかじめ答えを固定する”）
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/NixOS/nixpkgs/issues/171689" target="_blank" rel="noreferrer noopener">wrapProgram should not move script files. instead, patch shebang lines · Issue #171689 · NixOS/nixpkgs · GitHub</a></h2>
+<p class="reference-note">`#! /nix/store//bin/nixenv -S /nix/store//bin/python -u import requests; requests.get(&quot;
+
+by default, nixenv will load `/…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://devenv.sh/blog/2026/06/26/making-devenv-start-fast-and-the-whole-nixpkgs-with-it/index.md" target="_blank" rel="noreferrer noopener">https://devenv.sh/blog/2026/06/26/making-devenv-start-fast-and-the-whole-nixpkgs-with-it/index.md</a></h2>
+<p class="reference-note">cache, becomes brutal on a network or cold filesystem. \ patchelf PR #357 (`--shrink-wrap`, open since 2021) pulls all t…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/NixOS/nixpkgs/issues/11133" target="_blank" rel="noreferrer noopener">wrapProgram &amp; friends depend on linux kernel shebang feature · Issue #11133 · NixOS/nixpkgs · GitHub</a></h2>
+<p class="reference-note">OS X seems to not mind the longer `/nix/store/...-coreutils/bin/env /nix/store/...-prog/bin/prog` shebang interpreter li…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://medium.com/@oxcl/how-i-packaged-a-deb-file-for-nixos-with-flakes-ed4e4eb7dbac" target="_blank" rel="noreferrer noopener">Medium</a></h2>
+<p class="reference-note">The fix is `patchelf`. It rewrites the ELF headers of a binary to point to the actual library paths in the Nix store. Th…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">18 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://nixos.org/nixpkgs/manual" target="_blank" rel="noreferrer noopener">Nixpkgs Reference Manual</a></h2>
+<p class="reference-note">### Note
+
+The generic builder populates `PATH` from inputs of the derivation.
+
+#### Invocation
+
+Multiple paths can be sp…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
