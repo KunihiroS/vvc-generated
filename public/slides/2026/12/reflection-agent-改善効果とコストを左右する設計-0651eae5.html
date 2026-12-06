@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reflection Agent：改善効果とコストを左右する設計</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 60px;
+      display:flex;
+      flex-direction:column;
+      gap: 22px;
+    }
+    .slide{
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-sizing: border-box;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      position: relative;
+      padding: 56px 72px;
+      overflow:hidden;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+    .topline{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap: 16px;
+      position:absolute;
+      left: 72px;
+      right: 72px;
+      top: 18px;
+      pointer-events:none;
+    }
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, sans-serif;
+      color: var(--rust);
+      letter-spacing: 0.14em;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding-left: 14px;
+      position: relative;
+    }
+    .slide-tag::before{
+      content:"";
+      position:absolute;
+      left: 0;
+      top: 2px;
+      bottom: 2px;
+      width: 3px;
+      background: var(--rust);
+      opacity: 0.85;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", "Noto Serif JP", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 22px;
+      white-space:nowrap;
+    }
+    .eyebrow{
+      margin-top: 22px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      letter-spacing: 0.01em;
+    }
+    .title{
+      margin: 12px 0 12px;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 72px;
+      line-height: 1.03;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      font-style: italic;
+      text-shadow: none;
+    }
+    .lead{
+      margin: 0;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--ink);
+      max-width: 760px;
+      line-height: 1.45;
+    }
+    .rule{
+      height:1px;
+      background: var(--rule-strong);
+      margin: 22px 0 18px;
+      width: min(720px, 92%);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+      margin-top: 18px;
+      max-width: 860px;
+    }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+      box-sizing:border-box;
+      background: rgba(0,0,0,0.06);
+      border-radius: 8px;
+    }
+    .cell .k{
+      font-family: "Inter Tight", system-ui, sans-serif;
+      color: var(--rust);
+      font-size: 12px;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .cell .v{
+      font-size: 20px;
+      line-height: 1.4;
+      color: var(--ink-2);
+      font-weight: 300;
+    }
+    .small{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.45;
+      font-weight: 300;
+      max-width: 760px;
+    }
+    .footnote{
+      position:absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 22px;
+      color: var(--ink-4);
+      font-family: "Inter Tight", system-ui, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      line-height: 1.35;
+      pointer-events:none;
+    }
+    @media (max-width: 760px){
+      .slide{ padding: 52px 34px; }
+      .topline{ left: 34px; right: 34px; }
+      .footnote{ left: 34px; right: 34px; }
+      .title{ font-size: 54px; }
+      .lead{ font-size: 18px; }
+      .grid{ grid-template-columns: 1fr; }
+      .cell .v{ font-size: 18px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Cover</div>
+        <div class="slide-num">01 / 15</div>
+      </div>
+      <div class="eyebrow">Improvement loop 検証</div>
+      <div class="title">反省設計</div>
+      <p class="lead">反省（reflection）エージェントが、失敗ログから「何をどう直すか」を決める方法を変えると、コーディングエージェントの改善効果とコストの出方も変わる。</p>
+      <div class="footnote">Bilingual: reflection＝反省 / noise gate＝ノイズゲート</div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Problem</div>
+        <div class="slide-num">02 / 15</div>
+      </div>
+      <div class="eyebrow">Benchだけでは足りない</div>
+      <div class="title">何が効く？</div>
+      <p class="lead">SWE-bench や Terminal-Bench は「解けたか」を測るが、この研究はさらに「改善方法（どんな失敗を見つけ、どう直すか）」が性能に与える影響も比較する。</p>
+      <div class="rule"></div>
+      <p class="small">訓練（training）と保持（held-out）が分離され、最適化では訓練側で候補 diff を選び、held-out で汎化を検証する。</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Architecture</div>
+        <div class="slide-num">03 / 15</div>
+      </div>
+      <div class="eyebrow">学習は“候補採用”</div>
+      <div class="title">反省ハーネス</div>
+      <p class="lead">反省エージェントは失敗ログ（traces）を読み、ターゲット側ハーネスへ候補修正（diff）を作り、訓練分割の評価で採用可否を判断する。</p>
+      <div class="grid" role="table" aria-label="Optimization loop">
+        <div class="cell" role="row">
+          <div class="k">訓練 / Training</div>
+          <div class="v">候補 diff を作成→評価→ノイズゲートを通過したものだけ採用</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">保持 / Held-out</div>
+          <div class="v">最適化中は見えない→改善が汎化として効いたかを測る</div>
+        </div>
+      </div>
+      <div class="footnote">never visible during optimization＝最適化中に held-out は非表示</div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">04 / 15</div>
+      </div>
+      <div class="eyebrow">まずは“伸びた”</div>
+      <div class="title">総合改善</div>
+      <p class="lead">AutomationBench でも JobBench でも、3種類の反省セットアップはいずれも初期スコアより held-out テストが改善した。</p>
+      <div class="rule"></div>
+      <div class="grid" role="table" aria-label="Benchmarks improved">
+        <div class="cell" role="row">
+          <div class="k">AutomationBench</div>
+          <div class="v">マルチターンの企業ワークフローで改善（ただし伸び方は異なる）</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">JobBench</div>
+          <div class="v">資料分析→成果物作成で改善（戦略差が性能に反映）</div>
+        </div>
+      </div>
+      <div class="footnote">“どれが一番強いか”は一致しない＝改善の内訳が違う</div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Comparison</div>
+        <div class="slide-num">05 / 15</div>
+      </div>
+      <div class="eyebrow">戦略は3系統</div>
+      <div class="title">Surgeon / Architect / Explorer</div>
+      <p class="lead">大まかに、Surgeon（狙い撃ち編集）・Architect（作戦を構造的に組み替え）・Explorer（幅広く調査してから選択）が異なる。</p>
+      <div class="grid" role="table" aria-label="Setup differences">
+        <div class="cell" role="row">
+          <div class="k">Surgeon（Codex系）</div>
+          <div class="v">過学習が起きにくい近い挙動として解釈される局面</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">Architect（Claude Code系）</div>
+          <div class="v">高スコアを得つつ改善し続ける読み取り</div>
+        </div>
+        <div class="cell" role="row" style="grid-column: 1 / -1;">
+          <div class="k">Explorer（Antigravity）</div>
+          <div class="v">調査範囲が広くなりがちで、テスト側ギャップが開く場面が観測</div>
+        </div>
+      </div>
+      <div class="footnote">Bilingual: Architect＝設計者 / Explorer＝探検家</div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">06 / 15</div>
+      </div>
+      <div class="eyebrow">同じ“改善”でも中身が違う</div>
+      <div class="title">差分の性質</div>
+      <p class="lead">最適化で直せたタスクは3者で完全には一致しない。互いに見逃した失敗が残りうるため、「何を直したか」自体が分かれる。</p>
+      <div class="rule"></div>
+      <p class="small">そのため、反省戦略の比較は「スコアの上げ下げ」だけでなく、どの失敗カテゴリを回収できたか／できなかったかに目を向ける必要がある。</p>
+      <div class="footnote">“改善の再現性”ではなく“回収範囲”が論点</div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">07 / 15</div>
+      </div>
+      <div class="eyebrow">ノイズゲートで偶然を抑制</div>
+      <div class="title">採用基準</div>
+      <p class="lead">候補 diff の採用は training split の基準（ノイズゲート）をクリアしたもののみ。これにより、held-out 改善が偶然の上振れになりにくい。</p>
+      <div class="grid" role="table" aria-label="Noise gate role">
+        <div class="cell" role="row">
+          <div class="k">意図</div>
+          <div class="v">trainingで“偶然の当たり”を除外し、最適化を汎化寄りにする</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">解釈への影響</div>
+          <div class="v">閾値や判定ロジックが結果の意味を左右するが、抜粋では詳細が追いにくい</div>
+        </div>
+      </div>
+      <div class="footnote">Noise gate＝偶然を切るゲート</div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Process</div>
+        <div class="slide-num">08 / 15</div>
+      </div>
+      <div class="eyebrow">コスト・時間の差</div>
+      <div class="title">トレードオフ</div>
+      <p class="lead">Claude Codeは反省ラウンドが短い傾向、Codexはコストが低い傾向、Antigravityは深掘りが長い傾向と報告されている。</p>
+      <div class="grid" role="table" aria-label="Cost trends">
+        <div class="cell" role="row">
+          <div class="k">Claude Code</div>
+          <div class="v">速めの反省ラウンド（＝時間コストが抑えられやすい読み取り）</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">Codex</div>
+          <div class="v">低コスト寄り（＝費用面で選びやすい可能性）</div>
+        </div>
+        <div class="cell" role="row" style="grid-column: 1 / -1;">
+          <div class="k">Antigravity</div>
+          <div class="v">深掘り長め（＝広い変更になりやすく、テストギャップ拡大の可能性）</div>
+        </div>
+      </div>
+      <div class="footnote">“強い＝高コスト”とも限らない / “広く＝必ず良い”でもない</div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">09 / 15</div>
+      </div>
+      <div class="eyebrow">どこが変わったか</div>
+      <div class="title">編集箇所の違い</div>
+      <p class="lead">AutomationBenchでは、編集されたファイル群がセットアップで異なる。Codexはターゲット寄り、Claude Codeは変更と新ツール導入寄り、Antigravityは広範調整寄りと読める。</p>
+      <div class="grid" role="table" aria-label="Where changes land">
+        <div class="cell" role="row">
+          <div class="k">Codex（Surgeon）</div>
+          <div class="v">ターゲット寄りの編集になりやすい</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">Claude Code（Architect）</div>
+          <div class="v">変更＋新ツール導入の方向に寄りやすい</div>
+        </div>
+        <div class="cell" role="row" style="grid-column: 1 / -1;">
+          <div class="k">Antigravity（Explorer）</div>
+          <div class="v">広範な調整になりやすく、副作用も起きやすい可能性</div>
+        </div>
+      </div>
+      <div class="footnote">変更の“運用知識”への影響可能性</div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Risk / Gap</div>
+        <div class="slide-num">10 / 15</div>
+      </div>
+      <div class="eyebrow">不確実性は残る</div>
+      <div class="title">断定は難しい</div>
+      <p class="lead">ノイズゲート閾値、評価器（evaluator）の採点定義、安全性・制約違反の指標、反省ハーネス直列化の設計条件などが抜粋では明確でない。</p>
+      <div class="rule"></div>
+      <div class="grid" role="table" aria-label="Key missing details">
+        <div class="cell" role="row">
+          <div class="k">評価の詳細不足</div>
+          <div class="v">evaluatorが何をどう採点するかが見えにくい</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">安全性の不足</div>
+          <div class="v">誤動作・過剰ツール利用・監査性の扱いが読み取りにくい</div>
+        </div>
+        <div class="cell" role="row" style="grid-column: 1 / -1;">
+          <div class="k">追試条件の不足</div>
+          <div class="v">直列実験（順番に実行）の条件が提示されていない</div>
+        </div>
+      </div>
+      <div class="footnote">反省は性能向上と引き換えに副作用を生む可能性</div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">Process</div>
+        <div class="slide-num">11 / 15</div>
+      </div>
+      <div class="eyebrow">次の一手</div>
+      <div class="title">直列化実験</div>
+      <p class="lead">反省ハーネスを「順番に実行」し、前の段階で直せた変更を引き継ぎながら、次は前の探索で取りこぼした失敗を回収できるかを検証する。</p>
+      <div class="grid" role="table" aria-label="Proposed follow-up">
+        <div class="cell" role="row">
+          <div class="k">狙い</div>
+          <div class="v">単一ループでは回収しきれない失敗を段階的に取り戻す</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">期待</div>
+          <div class="v">戦略多様性（別々に見逃す）を“足し算”できる可能性</div>
+        </div>
+      </div>
+      <div class="footnote">Bilingual: serial＝直列 / recovery＝回収</div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="topline">
+        <div class="slide-tag">References</div>
+        <div class="slide-num">12 / 15</div>
+      </div>
+      <div class="eyebrow">References</div>
+      <div class="title">参照</div>
+      <p class="lead">このスライドは、ユーザー提示のレポート要約（Beaker 研究・AutomationBench/JobBench/反省セットアップの記述）と補足意見をもとに圧縮している。</p>
+      <div class="rule"></div>
+      <div class="grid" role="table" aria-label="Reference checklist">
+        <div class="cell" role="row">
+          <div class="k">Beaker研究</div>
+          <div class="v">reflection agent の設計差が改善効果とコストに与える影響の比較</div>
+        </div>
+        <div class="cell" role="row">
+          <div class="k">Benchmarks</div>
+          <div class="v">AutomationBench（多ターン企業WF）/ JobBench（分析→成果物）</div>
+        </div>
+        <div class="cell" role="row" style="grid-column: 1 / -1;">
+          <div class="k">関連文脈</div>
+          <div class="v">SWE-bench / Terminal-Bench（課題解決の測定）と、検証・反復（testing and iteration）の一般論</div>
+        </div>
+      </div>
+      <div class="footnote">注：本文中の具体値や原典URLは提示テキストに含まれていない</div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">13 / 15</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.youtube.com/watch?v=gJ4iQjwmvJs" target="_blank" rel="noreferrer noopener">Testing Claude But the Tasks Get Progressively Harder</a></h2>
+<p class="reference-note"># Testing Claude But the Tasks Get Progressively Harder
+
+Go from ABSOLUTE ZERO to using AI like the people who do this f…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.youtube.com/watch?v=oC6uJQAXWJI" target="_blank" rel="noreferrer noopener">Claude vs ChatGPT: I Tested Both on 5 Real Work Tasks (Honest Results)</a></h2>
+<p class="reference-note"># Claude vs ChatGPT: I Tested Both on 5 Real Work Tasks (Honest Results)
+## Channel: Manual to AI
+7 subscribers
+1 likes
+…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 15</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://claude3.pro/real-world-testing-claude-ai" target="_blank" rel="noreferrer noopener">Real-World Testing for Claude AI – Claude 3</a></h2>
+<p class="reference-note">### Fixing Errors and Debugging Complex Tasks
+
+Debugging tasks reveal several limitations in Claude’s approach. The mode…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://claude.com/resources/guides/the-complete-guide-to-building-skills-for-claude/testing-and-iteration" target="_blank" rel="noreferrer noopener">Testing and iteration - The complete guide to building Skills for Claude | Claude by Anthropic</a></h2>
+<p class="reference-note">#### Test cases
+
+- Valid outputs generated
+- API calls succeed
+- Error handling works
+- Edge cases covered
+
+#### Example…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 15</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.nathanonn.com/claude-code-testing-task-management-workflow" target="_blank" rel="noreferrer noopener">Claude Code Testing: The Task Management Approach That Actually Works</a></h2>
+<p class="reference-note">Since we’re starting fresh—no memory of previous execution—Claude first reads your original specs, test plan, and implem…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
