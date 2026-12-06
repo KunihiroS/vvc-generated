@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>イベントログ × エージェンティック検索：記憶は圧縮より検索に賭けるべきか</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 0;
+      padding: 0;
+      position: relative;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: stretch;
+    }
+    .card{
+      width: 100%;
+      padding: 56px 72px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 0;
+      background: transparent;
+      border-radius: 6px;
+      pointer-events:none;
+    }
+
+    .topbar{
+      position:absolute;
+      left:0;
+      right:0;
+      top:0;
+      height: 0;
+    }
+
+    .tag{
+      position:absolute;
+      top: 18px;
+      left: 18px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Noto Sans JP", sans-serif;
+      font-size: 12px;
+      letter-spacing: .16em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .tag::before{
+      content:"";
+      width: 4px;
+      height: 18px;
+      background: var(--rust);
+      border-radius: 2px;
+    }
+    .slide-num{
+      position:absolute;
+      top: 18px;
+      right: 22px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 26px;
+      color: var(--ink-2);
+      font-style: italic;
+    }
+
+    .eyebrow{
+      margin-top: 28px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--rust);
+      letter-spacing: .01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .title{
+      margin: 12px 0 14px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 64px;
+      line-height: 1.02;
+      font-weight: 500;
+      color: var(--ink);
+      font-style: italic;
+      letter-spacing: .01em;
+    }
+    .lead{
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+      font-weight: 300;
+    }
+    .rule{
+      height: 1px;
+      background: var(--rule);
+      margin: 18px 0 20px;
+      width: 100%;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 16px;
+      margin-top: 18px;
+      max-width: 920px;
+    }
+    .cell{
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px 14px 12px;
+      background: rgba(0,0,0,0.05);
+    }
+    .cell h4{
+      margin: 0 0 8px;
+      font-family: "Inter Tight", system-ui, sans-serif;
+      font-size: 13px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .cell p{
+      margin:0;
+      font-size: 20px;
+      line-height: 1.45;
+      font-weight: 300;
+      color: var(--ink-2);
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+    }
+    .small{
+      font-size: 19px;
+      color: var(--ink-2);
+      font-weight: 300;
+      line-height: 1.5;
+    }
+
+    .ref{
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      max-width: 760px;
+      font-weight: 300;
+    }
+    .refs-list{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      max-width: 920px;
+    }
+    .ref-item{
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(0,0,0,0.05);
+    }
+    .ref-item .rtitle{
+      font-family: "Inter Tight", system-ui, sans-serif;
+      color: var(--ink-2);
+      font-weight: 600;
+      letter-spacing: .02em;
+      margin-bottom: 8px;
+      text-transform: none;
+      font-size: 14px;
+    }
+    .ref-item .rmeta{
+      color: var(--ink-3);
+      font-size: 19px;
+      line-height: 1.45;
+      font-weight: 300;
+    }
+    .closing-center{
+      width: 100%;
+      display:flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding-right: 12px;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- Slide 1 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">MEMORY • SEARCH</div>
+        <div class="slide-num">02 / 16</div>
+        <div class="eyebrow">圧縮より検索</div>
+        <div class="title">イベントログ</div>
+        <div class="lead">LLMエージェントの「記憶」は、要約や埋め込みで早く圧縮するより、変更しないイベントログを保持し、必要時にSQL/FTS5で検索する方が強い可能性がある。</div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:22px;">
+          <div class="cell"><h4>核心</h4><p>圧縮（encode/コンソリ）を遅らせる</p></div>
+          <div class="cell"><h4>手段</h4><p>エージェンティック検索（SQL＋FTS5）</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">FRAME</div>
+        <div class="slide-num">03 / 16</div>
+        <div class="eyebrow">分解すると速い</div>
+        <div class="title">三段設計</div>
+        <div class="lead">記憶は「エンコード→統合（コンソリデート）→取得（リトリーブ）」に分けて考えると比較が明確になる。さらに制御の観点としてオープンループ/クローズドループが関わる。</div>
+        <div class="grid">
+          <div class="cell"><h4>i エンコード</h4><p>要約・埋め込み等へ変換（情報を圧縮）</p></div>
+          <div class="cell"><h4>ii 統合</h4><p>sleep/dreaming相当で再圧縮・再整形</p></div>
+          <div class="cell"><h4>iii 取得</h4><p>検索でログから必要箇所を引く</p></div>
+          <div class="cell"><h4>loop</h4><p>クエリ探索で改善する閉ループ/即時の開ループ</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">CORE IDEA</div>
+        <div class="slide-num">04 / 16</div>
+        <div class="eyebrow">最小の圧縮</div>
+        <div class="title">生ログ保持</div>
+        <div class="lead">提案の中心は、イベントログを「イミュータブル（不変）」に近く保持し、クエリ時にSQL/全文検索で直接探索する設計に賭けることだ。</div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:22px;">
+          <div class="cell">
+            <h4>しないこと</h4>
+            <p>エンコード/統合を“前倒し”しない</p>
+          </div>
+          <div class="cell">
+            <h4>すること</h4>
+            <p>必要時に取りに行く（検索で文脈注入）</p>
+          </div>
+        </div>
+        <div class="small" style="margin-top:14px;">例：raw event log → SQLite SQL ＋ FTS5 で該当箇所を探索 → 参照/注入。</div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">WHY IT WORKS</div>
+        <div class="slide-num">05 / 16</div>
+        <div class="eyebrow">圧縮損失回避</div>
+        <div class="title">探索価値</div>
+        <div class="lead">圧縮すると、将来のクエリに必要だった“微妙な情報”が落ちる可能性がある。生ログを検索すれば、圧縮損失を抑えて、その場で必要部分を回収できる。</div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:22px;">
+          <div class="cell">
+            <h4>epistemic value</h4>
+            <p>不確実性を減らす情報探索の期待値を最大化</p>
+          </div>
+          <div class="cell">
+            <h4>information scent</h4>
+            <p>探索の“匂い”を高める設計（次スライド）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">SCALING</div>
+        <div class="slide-num">06 / 16</div>
+        <div class="eyebrow">能力で伸びる</div>
+        <div class="title">スケーリング</div>
+        <div class="lead">複数のメモリベンチマークで、生ログを直接クエリ/検索する方式がベクトルストア方式や単純ICLを上回る（または同等）と報告されている。</div>
+        <div class="grid">
+          <div class="cell"><h4>観察</h4><p>性能が高いほど（長い履歴ほど）優位が増える傾向</p></div>
+          <div class="cell"><h4>解釈</h4><p>良いSQL/探索クエリを作れる能力が効く</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">DREAMING</div>
+        <div class="slide-num">07 / 16</div>
+        <div class="eyebrow">夢は万能じゃない</div>
+        <div class="title">sleepの差</div>
+        <div class="lead">dreaming/sleep時間計算による統合は、弱〜中程度のモデルでは改善に寄与し得る。だが強いモデルほど利得が頭打ちになり、差が消える（または逆転しうる）。</div>
+        <div class="grid">
+          <div class="cell"><h4>弱〜中</h4><p>圧縮された足場が役立つ</p></div>
+          <div class="cell"><h4>強</h4><p>自力で生ログを引きに行けるため価値が相対低下</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">DESIGN</div>
+        <div class="slide-num">08 / 16</div>
+        <div class="eyebrow">圧縮は捨てない</div>
+        <div class="title">遅延圧縮</div>
+        <div class="lead">圧縮を完全に否定せず、「検索コスト（推論・遅延・回数）」に合わせて、圧縮を検索時まで遅らせるという設計思想を採る。</div>
+        <div class="grid">
+          <div class="cell"><h4>方針</h4><p>いつ圧縮するかを“検索予算”で決める</p></div>
+          <div class="cell"><h4>目的</h4><p>情報探索の匂いを維持しつつ、探索を安くする</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">HIERARCHY</div>
+        <div class="slide-num">09 / 16</div>
+        <div class="eyebrow">階層で制御</div>
+        <div class="title">ホット/索引</div>
+        <div class="lead">イベントログだけだと探索が重くなり得るため、派生ビューの階層（ホットキャッシュ→インデックス→イベントログ）で“検索ホップ数”を減らす。</div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr 1fr; margin-top:22px;">
+          <div class="cell"><h4><i>i</i> hot cache</h4><p>頻出情報を即参照</p></div>
+          <div class="cell"><h4><i>ii</i> index</h4><p>1ホップ化で探索短縮</p></div>
+          <div class="cell"><h4><i>iii</i> event log</h4><p>最終的な真の参照元</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">LIMITS</div>
+        <div class="slide-num">10 / 16</div>
+        <div class="eyebrow">万能ではない</div>
+        <div class="title">不確かな条件</div>
+        <div class="lead">ただし、検索コスト上限、実装制約、ログ肥大、セキュリティ/監査などの“実運用要件”は別問題になりやすく、記事主張をそのまま一般化するには追加情報が必要だ。</div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:22px;">
+          <div class="cell"><h4>評価の穴</h4><p>探索回数・ツール制限・失敗ペナルティが見えにくい</p></div>
+          <div class="cell"><h4>運用の穴</h4><p>最悪遅延、ログ肥大化、アクセス制御が結果に影響</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">SECURITY</div>
+        <div class="slide-num">11 / 16</div>
+        <div class="eyebrow">生ログは重い</div>
+        <div class="title">リスク設計</div>
+        <div class="lead">生ログ保持は保持量が増えるぶん、個人情報・機密情報の扱いがより重大になる。SQLツールを使わせるなら、read-only徹底などの権限境界が必須だ。</div>
+        <div class="grid">
+          <div class="cell"><h4>Security</h4><p>アクセス制御・暗号化・保持期間・監査ログ</p></div>
+          <div class="cell"><h4>Safety</h4><p>SQLクエリの権限/安全性を制御（例：読み取り限定）</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">MY TAKE</div>
+        <div class="slide-num">12 / 16</div>
+        <div class="eyebrow">導入の勘所</div>
+        <div class="title">条件分岐を</div>
+        <div class="lead">結論として、方向性は「圧縮の芸術」より「検索の設計」へ重心移動だと思う。だが実運用では、モデル能力・予算・ログガバナンス・セキュリティ込みの枠組みが必要だ。</div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="cell"><h4>次に作る</h4><p>「いつ・何を・どれだけ圧縮するか」を分岐可能にする</p></div>
+          <div class="cell"><h4>次に検証</h4><p>コストと品質を同時最適化するベンチ/運用実験を設計</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide">
+      <div class="card">
+        <div class="tag">REFERENCES</div>
+        <div class="slide-num">13 / 16</div>
+        <div class="eyebrow">参照（要約元）</div>
+        <div class="title">References</div>
+        <div class="ref">
+          本スライドは、ユーザー提示の要約・論評内容を再構成しています。以下は記事概要を裏付ける方向性として言及された参照カテゴリ（例）です。
+        </div>
+        <div class="refs-list">
+          <div class="ref-item">
+            <div class="rtitle">Hatchery 検証</div>
+            <div class="rmeta">エンコード/コンソリデートなしで、SQL（SQLite）＋全文検索 FTS5 をエージェントに使わせ、raw event log を探索。</div>
+          </div>
+          <div class="ref-item">
+            <div class="rtitle">CellCog / X 要約記事（概要）</div>
+            <div class="rmeta">最小セットアップでログへ逐次追記し、エージェントはツールでログ検索する説明。</div>
+          </div>
+          <div class="ref-item">
+            <div class="rtitle">記事が依拠する一般概念</div>
+            <div class="rmeta">エンコード/コンソリデート/リトリーブ、オープンループ/クローズドループ、epistemic value、information scent。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://hatchery.build/blog/the-bitter-lesson-for-agent-memory" target="_blank" rel="noreferrer noopener">The bitter lesson for agent memory - Hatchery</a></h2>
+<p class="reference-note">An example of a task from Continual Learning Bench, which tests transfer of knowledge across sessions, looks like this:
+…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://tldr.tech/story/52fed152-1e68-4635-b510-4d637b9408b9" target="_blank" rel="noreferrer noopener">The bitter lesson for agent memory - Hatchery | TLDR</a></h2>
+<p class="reference-note">The author argues that agent memory systems built on human domain knowledge and early compression underperform simpler, …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.youtube.com/watch?v=CAR1cnmT8Ds" target="_blank" rel="noreferrer noopener">The Bitter Lesson for Agent Memory: Raw Logs and SQL Beat Mem0</a></h2>
+<p class="reference-note">V2 it scores 79.8%, close behind AgentRunbook-C at 81.2%, which also uses agentic search over raw session files. Scores …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://cellcog.ai/blog/agent-memory-raw-event-logs" target="_blank" rel="noreferrer noopener">Agent Memory: Raw Event Logs Beat Memory Systems | CellCog</a></h2>
+<p class="reference-note">An agent that simply searches its own raw history beat purpose-built memory systems on five benchmarks, in a study publi…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://xiaohu.ai/article/bitter-lesson-agent-memory" target="_blank" rel="noreferrer noopener">Hatchery 公开 Agent 记忆实验：最笨的办法，反而又准又省钱，五项跑分打赢或追平专门记忆系统 · XiaoHu.AI</a></h2>
+<p class="reference-note">## Experimental setup
+
+### Memory system
+
+For our research, we were interested in finding how much engineering a memory …</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
