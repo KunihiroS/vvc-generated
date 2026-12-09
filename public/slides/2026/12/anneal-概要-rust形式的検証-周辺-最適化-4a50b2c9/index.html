@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ANNEAL 概要：Rust形式的検証×（周辺）最適化</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slide{
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 2px;
+      padding: 56px 72px;
+      position: relative;
+      overflow: hidden;
+      inset: auto;
+    }
+    .slide-inner{
+      height: 100%;
+      width: 100%;
+      padding: 20px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content: space-between;
+      align-items:flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .slide-tag{
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.22em;
+      font-size: 16px;
+      color: var(--rust);
+      font-style: italic;
+      text-transform: uppercase;
+      margin-top: 2px;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 10px;
+      height: 28px;
+      background: var(--rust);
+      opacity: 0.95;
+      transform: translateY(2px);
+      border-radius: 1px;
+    }
+
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      color: var(--ink-3);
+      font-size: 22px;
+      font-style: italic;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .content{
+      padding-top: 18px;
+      display:flex;
+      flex-direction: column;
+      height: calc(100% - 86px);
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin: 0 0 8px 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-size: 70px;
+      margin: 0 0 14px 0;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .lead{
+      font-size: 22px;
+      color: var(--ink);
+      margin: 0;
+      max-width: 760px;
+      line-height: 1.55;
+    }
+
+    .grid{
+      margin-top: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .card{
+      border: 1px solid var(--rule);
+      background: rgba(240,232,216,0.03);
+      padding: 14px 16px;
+      border-radius: 2px;
+      min-height: 76px;
+    }
+    .card .k{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 14px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .card .v{
+      font-size: 19px;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--ink-2);
+      font-size: 18px;
+    }
+
+    .refnote{
+      margin-top:auto;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      color: var(--ink-3);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .refs-list{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      color: var(--ink-2);
+      font-size: 18px;
+    }
+    .refs-item{
+      border: 1px solid var(--rule);
+      background: rgba(240,232,216,0.02);
+      padding: 12px 14px;
+      border-radius: 2px;
+    }
+    a{ color: var(--ink); text-decoration: underline; text-decoration-color: rgba(232,129,74,0.55); text-underline-offset: 3px; }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- Slide 1: cover -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Cover</div>
+          <div class="slide-num">02 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">Rustを“証明する”</div>
+          <h1 class="title">ANNEAL <em>概要</em></h1>
+          <p class="lead">ANNEAL（Anneal）は、Rustプログラムの形式的検証と（将来的/周辺として）最適化を、Lean 4を軸に実務化しようとする枠組みです。</p>
+          <div class="refnote">Bilingual: 形式的検証（formal verification）＝仕様と証明で正しさを数学的に担保する考え方。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: problem -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Problem</div>
+          <div class="slide-num">03 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">“コンパイル＝正しさ”?</div>
+          <h1 class="title">そこに <em>ギャップ</em></h1>
+          <p class="lead">Rustは主にコンパイル時の保証（例：型安全）で守られますが、「意図した振る舞い」までは自動で保証しきれません。</p>
+          <div class="grid two">
+            <div class="card">
+              <div class="k">対象</div>
+              <div class="v">safeだけでなく <span class="mono">unsafe</span> も視野</div>
+            </div>
+            <div class="card">
+              <div class="k">欠けがち</div>
+              <div class="v">メモリ安全以外の“正しさ”</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: metaphor -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Metaphor</div>
+          <div class="slide-num">04 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">3点セット照合</div>
+          <h1 class="title">証明は <em>照明</em></h1>
+          <p class="lead">ANNEALは「プログラム・仕様・証明」の3点を互いに突き合わせ、どこがズレているかを特定しやすくします。</p>
+          <div class="grid three">
+            <div class="card">
+              <div class="k">Program</div>
+              <div class="v">対象のRustコード</div>
+            </div>
+            <div class="card">
+              <div class="k">Spec</div>
+              <div class="v">意図した性質（仕様）</div>
+            </div>
+            <div class="card">
+              <div class="k">Proof</div>
+              <div class="v">仕様を満たすことの証明</div>
+            </div>
+          </div>
+          <div class="refnote">Bilingual: 仕様（specification）＝期待する性質。証明（proof）＝その性質が成り立つ論理。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: architecture -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Architecture</div>
+          <div class="slide-num">05 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">検証＋診断</div>
+          <h1 class="title">通れば <em>保証</em></h1>
+          <p class="lead">ANNEALは、通常のコンパイルに上乗せして「ユーザ提示の仕様が守られている」ことを検証し、不成立なら理由をRust向け診断として提示します。</p>
+          <div class="grid two">
+            <div class="card">
+              <div class="k">出力</div>
+              <div class="v">成立：仕様充足の検証結果</div>
+            </div>
+            <div class="card">
+              <div class="k">失敗</div>
+              <div class="v">proof obligations（証明義務）の不成立箇所を説明</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: evidence -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Evidence</div>
+          <div class="slide-num">06 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">監査ログで透明化</div>
+          <h1 class="title">TCBを <em>見える化</em></h1>
+          <p class="lead">信頼の根拠（trusted computing base, TCB）を監査ログとして出力し、暗黙に信頼している前提やコードの範囲を列挙します。</p>
+          <div class="grid two">
+            <div class="card">
+              <div class="k">TCB</div>
+              <div class="v">検証の結論を支える前提の集合</div>
+            </div>
+            <div class="card">
+              <div class="k">狙い</div>
+              <div class="v">“どこを精査すべきか”を利用者が管理</div>
+            </div>
+          </div>
+          <div class="refnote">Bilingual: trusted computing base（TCB）＝検証を支える「信頼している部分」。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: architecture -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Architecture</div>
+          <div class="slide-num">07 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">条件付きの健全性</div>
+          <h1 class="title">“出たなら” <em>仕様遵守</em></h1>
+          <p class="lead">監査ログ中のコードが正しく、前提が妥当で、ANNEALがエラーなく検証を完了したなら、ユーザのコードは仕様を満たし健全（sound）である、という保証の形を取ります。</p>
+          <div class="grid three">
+            <div class="card">
+              <div class="k">条件 i</div>
+              <div class="v">監査ログのコードが正しい</div>
+            </div>
+            <div class="card">
+              <div class="k">条件 ii</div>
+              <div class="v">前提が妥当</div>
+            </div>
+            <div class="card">
+              <div class="k">条件 iii</div>
+              <div class="v">検証が“エラーなく”完了</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: distinction -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Distinction</div>
+          <div class="slide-num">08 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">“万能オラクル”ではない</div>
+          <h1 class="title">alpha前提で <em>慎重に</em></h1>
+          <p class="lead">ANNEALはalpha品質で、「正しさのための信頼できるオラクル（万能判定器）」ではない可能性があるため、用途は慎重に扱うべきだとされています。</p>
+          <div class="grid two">
+            <div class="card">
+              <div class="k">自己制限</div>
+              <div class="v">万能保証として誤解しない</div>
+            </div>
+            <div class="card">
+              <div class="k">立ち位置</div>
+              <div class="v">プロブレム発見（バグ/仕様のズレ検出）に有用</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: process -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Process</div>
+          <div class="slide-num">09 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">検証フローの骨格</div>
+          <h1 class="title">確認の <em>流れ</em></h1>
+          <p class="lead">概念的には、Rustコードを対象に仕様を与え、証明義務を満たすかを検証し、失敗時は診断で改善点に導きます。</p>
+          <div class="grid two">
+            <div class="card">
+              <div class="k">Step i</div>
+              <div class="v">プログラム＋仕様（Spec）を用意</div>
+            </div>
+            <div class="card">
+              <div class="k">Step ii</div>
+              <div class="v">証明（Proof）と照合してproof obligationsを検査</div>
+            </div>
+            <div class="card">
+              <div class="k">Step iii</div>
+              <div class="v">成立なら保証、失敗なら不成立理由をRust診断へ</div>
+            </div>
+            <div class="card">
+              <div class="k">Step iv</div>
+              <div class="v">TCB監査ログで“信頼の根拠”を提示</div>
+            </div>
+          </div>
+          <div class="refnote">Bilingual: proof obligations（証明義務）＝「その仕様が成り立つための要点」。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: evaluation -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Evaluation</div>
+          <div class="slide-num">10 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">強み：透明性×デバッグ</div>
+          <h1 class="title">TCBが <em>実務向き</em></h1>
+          <p class="lead">TCB監査ログとRust向け診断は、形式手法を“使って直す”ための実務要素になり得ます。</p>
+          <div class="grid two">
+            <div class="card">
+              <div class="k">Practical</div>
+              <div class="v">エラーから仕様・コードを修正しやすい（設計/仕様のズレに気づく）</div>
+            </div>
+            <div class="card">
+              <div class="k">Critical</div>
+              <div class="v">TCBの正しさや範囲の検証度は別問題なので、保証を過信しない</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: limitations -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Limitations</div>
+          <div class="slide-num">11 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">未知：仕様・自動化・範囲</div>
+          <h1 class="title">まだ <em>見えない</em></h1>
+          <p class="lead">入力文だけでは、仕様記述の具体、証明の作り方（ユーザ工数）、自動化率、optimizationの統合方法、対応するRust機能範囲が不明です。</p>
+          <div class="grid three">
+            <div class="card">
+              <div class="k">Spec言語</div>
+              <div class="v">どんな記法で挙動を表すか</div>
+            </div>
+            <div class="card">
+              <div class="k">Proof工数</div>
+              <div class="v">ユーザが手で書く範囲</div>
+            </div>
+            <div class="card">
+              <div class="k">Optimization</div>
+              <div class="v">統合済みか／将来予定か</div>
+            </div>
+          </div>
+          <div class="refnote">Bilingual: unsafe領域は仕様の書き間違いが致命的になり得るため、「何を仕様とみなしているか」の理解が重要。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11: closing + references -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">Closing</div>
+          <div class="slide-num">12 / 15</div>
+        </div>
+        <div class="content">
+          <div class="eyebrow">結論：探索の道具</div>
+          <h1 class="title">期待は <em>大きく</em></h1>
+          <p class="lead">ANNEALは、仕様化と証明をRustの開発導線に近づけ、TCB監査ログと診断で“直せる形式手法”を目指します。ただしalpha品質なので、TCBレビューと保証範囲の明文化を前提に段階導入するのが現実的です。</p>
+
+          <div class="refs-list" aria-label="References">
+            <div class="refs-item"><span class="mono">google/anneal</span>（GitHub）— ANNEALの概要・設計</div>
+            <div class="refs-item">設計ドキュメント（Lean 4を軸にRust表現を定理として検証する流れの説明）</div>
+          </div>
+
+          <div class="refnote">このスライドは、提示された入力文と要約情報（Web検索・既知情報の整合）に基づく再構成です。</div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">13 / 15</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/google/anneal" target="_blank" rel="noreferrer noopener">GitHub - google/anneal: Formal verification for Rust programs in Lean 4 · GitHub</a></h2>
+<p class="reference-note">logo by tinyneonspark
+
+Anneal is an experimental formal verifier for Rust. Where `rustc` proves that safe Rust is memory…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://lib.rs/crates/cargo-anneal" target="_blank" rel="noreferrer noopener">cargo-anneal — Cargo add-on // Lib.rs</a></h2>
+<p class="reference-note"># Why safe Rust is not enough for `unsafe` code
+| Rust (`rustc`) | Anneal (target model; scalar alpha today) |  |
+|---|-…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 15</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://crates.io/crates/cargo-anneal" target="_blank" rel="noreferrer noopener">crates.io: Rust Package Registry</a></h2>
+<p class="reference-note"># crates.io: Rust Package Registry
+Image 1 crates.io
+
+# The Rust community’s crate registry
+
+Search
+
+Change color scheme…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://github.com/google/anneal/blob/main/docs/design.md" target="_blank" rel="noreferrer noopener">anneal/docs/design.md at main · google/anneal · GitHub</a></h2>
+<p class="reference-note">1. Verify the code `rustc` actually compiles. Anneal does not ask users to rewrite Rust in a custom verification languag…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 15</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://leodemoura.github.io/static/paris2026" target="_blank" rel="noreferrer noopener">Lean: Extensible, Scalable, Trusted.</a></h2>
+<p class="reference-note">Google&#39;s zerocopy team building &quot;literate verification&quot; for unsafe Rust using Lean and Aeneas.
+
+Unsafe Rust accounts for…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
