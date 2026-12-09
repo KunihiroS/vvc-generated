@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>linear-hindsight — RESIDUALで行動を補正する知識化</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .slide{
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 20px solid var(--rule);
+      box-sizing: border-box;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+      padding: 56px 72px;
+    }
+
+    .slide-inner{
+      height: 100%;
+      display:flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slide-tag{
+      position: absolute;
+      left: 28px;
+      top: 26px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      border-left: 6px solid var(--rust);
+      padding-left: 12px;
+    }
+
+    .slide-num{
+      position: absolute;
+      right: 28px;
+      top: 26px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--ink-2);
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      letter-spacing: 0.01em;
+      margin-top: 6px;
+    }
+
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 74px;
+      line-height: 0.95;
+      margin: 0;
+    }
+    .title .em{
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .lead{
+      font-size: 22px;
+      color: var(--ink-2);
+      max-width: 760px;
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+
+    .rule{
+      height: 1px;
+      background: var(--rule-strong);
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .card{
+      border: 1px solid var(--rule);
+      padding: 14px 14px 12px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.08);
+    }
+    .card h3{
+      margin: 0 0 8px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .card p{
+      margin:0;
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .jp-small{
+      display:block;
+      margin-top: 6px;
+      color: var(--ink-3);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .closing{
+      margin-top:auto;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quote{
+      border-left: 6px solid var(--rust);
+      padding-left: 14px;
+      color: var(--ink-2);
+      font-size: 22px;
+      line-height: 1.55;
+      margin-top: 14px;
+      max-width: 920px;
+    }
+
+    .smalllabel{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--rust);
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    ul{ margin:0; padding-left: 18px; }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide" aria-label="Cover">
+      <div class="slide-tag">cover</div>
+      <div class="slide-num">02 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">知識は「検索」より「補正」へ</div>
+        <h1 class="title">linear<span class="em">-</span>hindsight</h1>
+        <div class="lead">
+          過去の issue / コメントを、AIエージェントが参照しやすい形に再構成する仕組みです。ポイントはログ保管ではなく、事前期待と実践結末のズレを「RESIDUAL」として抽出すること。
+        </div>
+
+        <div class="quote">
+          RESIDUAL（残差）＝「LLMが抱きがちな期待」<span style="color:var(--rust); font-style:italic;">−</span>「実際の実践結末」
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="Problem">
+      <div class="slide-tag">problem</div>
+      <div class="slide-num">03 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">なぜログでは足りない</div>
+        <h2 class="title">RAG<span class="em">依存</span>の罠</h2>
+        <div class="lead">
+          クエリのたびにゼロから再発見する設計は、知識が累積しにくくなりがちです。linear-hindsightは「取り込み時に編纂（コンパイル）」して、意思決定の補正に直結させます。
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>ログ保管</h3>
+            <p>参照はできても、行動を変える“理由の単位”が不足しがちです。</p>
+          </div>
+          <div class="card">
+            <h3>都度検索</h3>
+            <p>探索コストが膨らみ、LLMの一般的仮説に引っ張られやすくなります。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="Core Idea">
+      <div class="slide-tag">metaphor</div>
+      <div class="slide-num">04 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">残差で地図を更新</div>
+        <h2 class="title">期待<span class="em">と</span>結末</h2>
+        <div class="lead">
+          RESIDUALは「こうなるはず／こうするのが安全（難しい）」という事前期待と、Linearで観測された結末のギャップを根拠付きで言語化します。
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>事前期待</h3>
+            <p>LLMのデフォルト仮説<br><span class="jp-small">prior / 既定イメージ</span></p>
+          </div>
+          <div class="card">
+            <h3>観測結末</h3>
+            <p>issue・コメントの実践上の帰結<br><span class="jp-small">observed outcome</span></p>
+          </div>
+          <div class="card">
+            <h3>RESIDUAL</h3>
+            <p>ズレの要点だけを切り出す<br><span class="jp-small">補正（residual）</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="Definition">
+      <div class="slide-tag">architecture</div>
+      <div class="slide-num">05 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">知識の単位を固定</div>
+        <h2 class="title">RESIDUAL<span class="em">定義</span></h2>
+        <div class="lead">
+          RESIDUALは「事前期待 vs 実践結末のズレ」を行動変更に使うための最小単位です。“何が起きるか分かったつもり”ではなく、補正が必要な領域だけを残します。
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>抽出する</h3>
+            <p>期待が外れた点（ギャップ）を根拠付きで要約します。</p>
+          </div>
+          <div class="card">
+            <h3>残す</h3>
+            <p>意思決定の補正として消費しやすい形に整えます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="Selection Criteria">
+      <div class="slide-tag">enumeration</div>
+      <div class="slide-num">06 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">採否は三条件</div>
+        <h2 class="title"><span class="em">非</span>ジェネリック</h2>
+        <div class="lead">
+          RESIDUALは“知識ゼロの格言”を避けるため、非ジェネリック・durable・evidencedの三条件で強く絞り込みます。
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3><span style="font-style:italic;">i</span> 非ジェネリック</h3>
+            <p>一般論の再掲（情報ゼロ）になっていないこと。</p>
+          </div>
+          <div class="card">
+            <h3><span style="font-style:italic;">ii</span> durable</h3>
+            <p>前提が変わってもズレの核が偽になりにくいこと。<br><span class="jp-small">定常性（durable）</span></p>
+          </div>
+          <div class="card">
+            <h3><span style="font-style:italic;">iii</span> evidenced</h3>
+            <p>成立させる実例が（量より“出所”として）支えられていること。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="Store Purity">
+      <div class="slide-tag">distinction</div>
+      <div class="slide-num">07 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">「混ぜない」ことが品質</div>
+        <h2 class="title">ストア<span class="em">純粋性</span></h2>
+        <div class="lead">
+          特定プロジェクトにRESIDUALのみを集約し、誤抽出・混在を防ぐ“ストアの純粋性”を守ります。linear-hindsight / -dev / -eval の分離が軸です。
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>混在を抑制</h3>
+            <p>consumption用と開発用のissueを分け、誤登録を構造化して減らします。</p>
+          </div>
+          <div class="card">
+            <h3>不変条件で管理</h3>
+            <p>識別子フィルタや自己 ingest 禁止などの多層防御で事故を見込む設計です。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="Pipeline Overview">
+      <div class="slide-tag">process</div>
+      <div class="slide-num">08 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">日次は二段階</div>
+        <h2 class="title">drafter<span class="em">→</span>eval</h2>
+        <div class="lead">
+          日次は二段階パイプラインで、drafter→eval→judge委任→runner決済の流れです。watchdogによる健全性点検と、週次ブリーフ配信が分離されています。
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>流れ（1段）</h3>
+            <p>drafter：候補を作る<br>eval：評価する</p>
+          </div>
+          <div class="card">
+            <h3>流れ（2段）</h3>
+            <p>judge委任：判断を委ねる<br>runner決済：確定する</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="Failure Localized">
+      <div class="slide-tag">evidence</div>
+      <div class="slide-num">09 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">失敗を局所化</div>
+        <h2 class="title">全停止<span class="em">しない</span></h2>
+        <div class="lead">
+          外部呼び出し失敗・コーパス欠損・決済段のholdなどは段階ごとに区切られます。1件の処理が壊れても、日次run全体を殺さない方針です。
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>hold</h3>
+            <p>確定を遅らせる（安全側）</p>
+          </div>
+          <div class="card">
+            <h3>skip</h3>
+            <p>先へ進める（詰まりを回避）</p>
+          </div>
+          <div class="card">
+            <h3>watchdog</h3>
+            <p>健全性点検で異常を検知</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="Cost Scaling">
+      <div class="slide-tag">comparison</div>
+      <div class="slide-num">10 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">コストは“掛け算”</div>
+        <h2 class="title">thin化<span class="em">で</span>抑える</h2>
+        <div class="lead">
+          コーパス増加では“全件走査”がトークンコストに直結します。第1段のthin化（薄い索引）や上限・並列度制御で壁時計とトークンの増加を抑えます。
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>ボトルネック</h3>
+            <p>全件走査 × コーパス件数</p>
+          </div>
+          <div class="card">
+            <h3>対策</h3>
+            <p>thin化＋上限＋並列度制御</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="FAQ - Preventing Proverbs">
+      <div class="slide-tag">distinction</div>
+      <div class="slide-num">11 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">格言化を防ぐ</div>
+        <h2 class="title">非ジェネリック<span class="em">=</span>脱・一般論</h2>
+        <div class="lead">
+          RESIDUALが“格言”になるのを防ぐ主要策は非ジェネリックです。priorを「凍結された予想 vs 観測されたズレ」として扱い、事前期待と観測が一致する場合は情報ゼロとして弾きます。
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>弾くもの</h3>
+            <p>期待と結末が一致して差分がない（情報ゼロ）</p>
+          </div>
+          <div class="card">
+            <h3>残すもの</h3>
+            <p>補正の必要があるズレ（priorが外れる領域）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="Risks & Limits">
+      <div class="slide-tag">problem</div>
+      <div class="slide-num">12 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">強いが、検証ギャップもある</div>
+        <h2 class="title">核心は<span class="em">仕様確認</span></h2>
+        <div class="lead">
+          durable / evidencedの具体的判定アルゴリズムや、人手再審査の手順はREADMEだけでは断定しにくい点があります。また judge側トークンがログに残らず、経済性判断は推定に依存し得ます。
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>再現性の懸念</h3>
+            <p>判定ロジックは仕様ファイル（例：residual-quality-gate.md）確認が必要。</p>
+          </div>
+          <div class="card">
+            <h3>計測制約</h3>
+            <p>judgeトークンが直接追えず、Eval本文長から推定する制約。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="Closing">
+      <div class="slide-tag">closing</div>
+      <div class="slide-num">13 / 16</div>
+      <div class="slide-inner">
+        <div class="eyebrow">結論</div>
+        <h2 class="title"><span class="em">補正</span>としての知識化</h2>
+        <div class="lead">
+          linear-hindsightは、過去ログをアーカイブで終わらせず、LLMの事前期待を補正する行動指針へ育てます。非ジェネリック・durable・evidenced、ストア純粋性、二段階失敗耐性、コスト制御が一体になった設計です。
+        </div>
+
+        <div class="closing">
+          <div class="quote">
+            失敗/成功モデルを「探索」ではなく「意思決定の残差」として運用する。
+          </div>
+          <div class="smalllabel">next check</div>
+          <div class="lead" style="max-width:920px; margin-top:0;">
+            仕様ファイルで durable / evidenced 判定の自動化度と再審査手順を確認すると、核心の再現性がより明確になります。
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://zengineer.blog/blog/tech/karpathy-llm-wiki-compile-knowledge" target="_blank" rel="noreferrer noopener">Karpathy 的 LLM Wiki：當 AI 不再只是搜尋，而是幫你「編譯」知識</a></h2>
+<p class="reference-note">Karpathy 的 LLM Wiki：當 AI 不再只是搜尋，而是幫你「編譯」知識
+
+2026 年 4 月，Andrej Karpathy 在 GitHub 上發了一份 gist，標題只有三個字：「LLM Wiki」。沒有程式碼，沒有套件…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.youtube.com/watch?v=bSKtHTjbX1U" target="_blank" rel="noreferrer noopener">你的 AI 查完就忘？Karpathy 用 LLM wiki 讓知識真正累積</a></h2>
+<p class="reference-note"># 你的 AI 查完就忘？Karpathy 用 LLM wiki 讓知識真正累積
+## Channel: 思思主播
+### Description
+📝 懶人包
+∙ Karpathy 的 LLM wiki 和一般 RAG (讓 AI 從文件裡…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.aigocode.net/blog/zh-124656911cb0" target="_blank" rel="noreferrer noopener">RAG 与 LLM Wiki 怎么选，Karpathy 提出的持久知识库思路</a></h2>
+<p class="reference-note"># RAG 解决检索，但不积累
+RAG 的工作方式是：资料先被切块、建索引，提问时再找出相关片段。优点很直接，上手快，也不用先维护一套页面。
+
+缺点同样直接。Karpathy 的原话是：模型每次都在从零发现知识，没有积累。一个需要综合五份文…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://verysmallwoods.substack.com/p/karpathy-llm-wiki-01-ai" target="_blank" rel="noreferrer noopener">Karpathy 的 LLM Wiki 01：让 AI 替你维护一份会长大的知识</a></h2>
+<p class="reference-note">你有没有这种感觉 - 给 AI 看了 100 篇研究 paper，问第 101 个问题的时候，它好像还是从零开始？
+
+这不是错觉。这是 RAG 的工作方式 - 它每次都在重新检索，知识从来没沉淀。
+
+4 月初 Andrej Karpathy…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://ai-heartland.com/explain/llm-wiki" target="_blank" rel="noreferrer noopener">Karpathy LLM Wikiとは｜gist原文の要点・RAGとの違い・OSS実装の選び方を実測</a></h2>
+<p class="reference-note"># LLM Wikiとは——Karpathyのgistが実際に書いていること
+gistの中で最も引用されている一文は、知識ベース運用の本質を突いている——知識ベースを維持するうえで面倒なのは、読むことでも考えることでもなく、帳簿づけ（boo…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
