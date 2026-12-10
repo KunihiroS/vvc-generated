@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LLMに「睡眠」を与えて自己更新（重みへの定着）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck {
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 80px;
+      display: block;
+    }
+    .slide {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      padding: 56px 72px;
+      margin: 18px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide::before{
+      content:"";
+      position:absolute; inset:20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+    .slide-header{
+      display:flex;
+      justify-content: space-between;
+      align-items:flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .slide-tag{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      letter-spacing: 0.10em;
+      color: var(--rust);
+      font-size: 18px;
+      line-height: 1;
+      text-transform: uppercase;
+      border-left: 6px solid var(--rust);
+      padding-left: 12px;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 26px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+    .eyebrow{
+      color: var(--rust);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      margin: 2px 0 6px;
+    }
+    .title{
+      margin: 0 0 14px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 76px;
+      line-height: 1.03;
+      letter-spacing: 0.01em;
+    }
+    .title.jp{
+      font-family: "Noto Serif JP", serif;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 70px;
+      letter-spacing: 0.01em;
+    }
+    .lead{
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      max-width: 760px;
+    }
+    .rule{
+      height: 1px;
+      background: var(--rule-strong);
+      margin: 16px 0 18px;
+    }
+    .grid2, .grid3{
+      width: 100%;
+      display:grid;
+      gap: 14px 14px;
+      margin-top: 10px;
+    }
+    .grid2{ grid-template-columns: 1fr 1fr; }
+    .grid3{ grid-template-columns: 1fr 1fr 1fr; }
+    .card{
+      border: 1px solid var(--rule);
+      padding: 14px 14px;
+      background: rgba(240, 232, 216, 0.02);
+      min-height: 92px;
+    }
+    .card .k{
+      font-family: "Inter Tight", sans-serif;
+      color: var(--ink-4);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .card .v{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.35;
+    }
+    .listgrid{
+      margin-top: 10px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .chiprow{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .chip{
+      border: 1px solid var(--rule);
+      padding: 8px 10px;
+      font-family: "Inter Tight", sans-serif;
+      font-size: 14px;
+      color: var(--ink-2);
+      background: rgba(240, 232, 216, 0.02);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .jp-gloss{
+      font-family: "Noto Serif JP", serif;
+      color: var(--ink-3);
+      font-size: 16px;
+      margin-left: 6px;
+    }
+    @media (max-width: 720px){
+      .slide { padding: 28px 22px; }
+      .slide::before{ inset: 14px; }
+      .title { font-size: 52px; }
+      .title.jp { font-size: 50px; }
+      .lead { font-size: 18px; }
+      .grid2{ grid-template-columns: 1fr; }
+      .grid3{ grid-template-columns: 1fr; }
+      .slide-header { margin-bottom: 10px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">COVER</div>
+        <div class="slide-num">02 / 18</div>
+      </div>
+      <div class="eyebrow">sleep → 重み更新へ</div>
+      <h1 class="title">自己更新の睡眠</h1>
+      <p class="lead">LLMに「覚醒→睡眠」の周期を設計し、会話で得た学びをコンテキストではなくモデル内部の長期記憶（重み）へ定着させようとする研究の要点。</p>
+      <div class="chiprow" aria-label="key terms">
+        <div class="chip">Memory Consolidation <span class="jp-gloss">（記憶の定着）</span></div>
+        <div class="chip">Dreaming <span class="jp-gloss">（夢見）</span></div>
+        <div class="chip">MoE <span class="jp-gloss">（専門家混合）</span></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">PROBLEM</div>
+        <div class="slide-num">03 / 18</div>
+      </div>
+      <div class="eyebrow">今のLLMは“育たない”</div>
+      <h1 class="title">学びが残らない</h1>
+      <p class="lead">従来のLLMは、学習済み重みが基本的に固定で、会話で影響するのはコンテキスト（その場の推論）だけ。人間のように経験を蓄積するには、重い学習（例：ファインチューニング）が必要になりがちです。</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">METAPHOR</div>
+        <div class="slide-num">04 / 18</div>
+      </div>
+      <div class="eyebrow">睡眠は“整理”から“書き込み”へ</div>
+      <h1 class="title">前世→今世</h1>
+      <p class="lead">従来の睡眠イメージは「状態を深めるが重みは変えない」。この研究はその線を越え、覚醒（入力）で得た学びを“内部の長期側”へ反映する方向に拡張しています。</p>
+      <div class="grid2" style="margin-top:16px;">
+        <div class="card">
+          <div class="k">従来</div>
+          <div class="v">fast weights / 状態の深まり中心（定着＝重み更新ではない）</div>
+        </div>
+        <div class="card">
+          <div class="k">今回</div>
+          <div class="v">定着＝重み更新を狙う（長期記憶へ“書き込む”）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">ARCHITECTURE</div>
+        <div class="slide-num">05 / 18</div>
+      </div>
+      <div class="eyebrow">MoEで更新範囲を絞る</div>
+      <h1 class="title">専門家の棚</h1>
+      <p class="lead">MoE（Mixture of Experts）は「専門家サブネットワーク」を複数持ち、入力に応じて切り替えます。睡眠では、特に“更新頻度が低い側”に対して専門家を追加し、その部分だけ訓練して凍結を保ちます。</p>
+      <div class="grid2" style="margin-top:16px;">
+        <div class="card">
+          <div class="k">狙い</div>
+          <div class="v">変更範囲を狭め、古い知識の破壊的忘却（catastrophic forgetting）を抑える</div>
+        </div>
+        <div class="card">
+          <div class="k">手段</div>
+          <div class="v">新しい“低ランクの専門家”を 1 つ追加→追加分だけ学習→他は凍結</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">PROCESS</div>
+        <div class="slide-num">06 / 18</div>
+      </div>
+      <div class="eyebrow">二段階の睡眠</div>
+      <h1 class="title">定着→夢見</h1>
+      <p class="lead">睡眠は 2 つに分けられます。前半が Memory Consolidation、後半が Dreaming で、どちらも“自己改善”のために設計されています。</p>
+      <div class="grid2" style="margin-top:16px;">
+        <div class="card">
+          <div class="k">i. 定着</div>
+          <div class="v">更新頻度の低い側に低ランク専門家を追加し、長期側へ反映</div>
+        </div>
+        <div class="card">
+          <div class="k">ii. 夢見</div>
+          <div class="v">モデルが合成問題を作って練習し、下流タスクの報酬で能力を伸ばす</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">07 / 18</div>
+      </div>
+      <div class="eyebrow">定着：少しだけ書き換える</div>
+      <h1 class="title">壊さない更新</h1>
+      <p class="lead">全体をファインチューニングする代わりに、既存部分は凍結し、新しい専門家だけを学習します。これにより、古い知識を壊しにくくしつつ新しい知識を“隔離して長期化”します。</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="k">手順</div>
+          <div class="v">更新頻度が低い側を選ぶ</div>
+        </div>
+        <div class="card">
+          <div class="k">追加</div>
+          <div class="v">低ランク専門家を 1 つだけ増やす</div>
+        </div>
+        <div class="card">
+          <div class="k">学習範囲</div>
+          <div class="v">追加分のみ訓練し、他を凍結</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">DISTINCTION</div>
+        <div class="slide-num">08 / 18</div>
+      </div>
+      <div class="eyebrow">夢見：外部データ依存を弱める</div>
+      <h1 class="title">自己生成の練習</h1>
+      <p class="lead">一般的な SFT/ファインチューニングは外部データに依存しがちです。Dreaming は、モデル自身が合成問題を生成し、選別と報酬設計で自己改善を促す点が違います。</p>
+      <div class="grid2" style="margin-top:16px;">
+        <div class="card">
+          <div class="k">SFT/FT</div>
+          <div class="v">外部データ中心（“与えたもの”を学ぶ）</div>
+        </div>
+        <div class="card">
+          <div class="k">Dreaming</div>
+          <div class="v">合成問題生成＋選別＋報酬で“学び続ける”</div>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3); max-width: 760px;">
+        追加の工夫として、無関係な専門家の混入や、学ぶ価値が高い問題を残す設計、LoRAで学習して下流タスクで評価する構造が挙げられています。
+      </p>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">COMPARISON</div>
+        <div class="slide-num">09 / 18</div>
+      </div>
+      <div class="eyebrow">何が“重み更新”を可能にする？</div>
+      <h1 class="title">更新の通路</h1>
+      <p class="lead">この枠組みは「状態の深まり」ではなく「重みへの書き込み」を通す設計です。MoEの“更新頻度が低い側”に専門家を追加し、その部分だけ学習することで長期側のパラメータが変わる道を作ります。</p>
+      <div class="listgrid" style="margin-top:14px;">
+        <div class="card">
+          <div class="k">i. 通常推論</div>
+          <div class="v">コンテキストが効くが、重み自体は基本固定</div>
+        </div>
+        <div class="card">
+          <div class="k">ii. 睡眠（定着）</div>
+          <div class="v">専門家を“追加”し、追加部分を訓練して重みを更新</div>
+        </div>
+        <div class="card">
+          <div class="k">iii. 睡眠（夢見）</div>
+          <div class="v">自己生成の練習で、下流タスク成績に向けた能力を底上げ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">RISK</div>
+        <div class="slide-num">10 / 18</div>
+      </div>
+      <div class="eyebrow">“学べる”ほど取り消しが重要</div>
+      <h1 class="title">誤情報の定着</h1>
+      <p class="lead">重みへ定着するなら、誤った内容が入った場合の検出と除去（取り消し）が運用の最重要要件になります。入力文では、この点が十分に答えられていないと留保されています。</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="k">リスク</div>
+          <div class="v">誤情報が“能力”として残る可能性</div>
+        </div>
+        <div class="card">
+          <div class="k">未解決</div>
+          <div class="v">どの単位で剥がし、どう戻すかが明確でない</div>
+        </div>
+        <div class="card">
+          <div class="k">結果</div>
+          <div class="v">性能より失敗時の扱いが実務のボトルネック</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">GOVERNANCE</div>
+        <div class="slide-num">11 / 18</div>
+      </div>
+      <div class="eyebrow">技術より先に統治が要る</div>
+      <h1 class="title">誰の経験？</h1>
+      <p class="lead">睡眠で重みが変わると、モデルは“育つ”存在になります。誰の経験が、誰の判断で、どのAI（どのモデル版）へ残るのか、所有・責任・監査が主要論点になります。</p>
+      <div class="grid2" style="margin-top:16px;">
+        <div class="card">
+          <div class="k">所有</div>
+          <div class="v">個人専用か、事業者が一括学習して共有するのか</div>
+        </div>
+        <div class="card">
+          <div class="k">責任</div>
+          <div class="v">失敗（誤学習）の原因特定と是正の責任分界</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">LIMITATIONS</div>
+        <div class="slide-num">12 / 18</div>
+      </div>
+      <div class="eyebrow">検証可能性がまだ弱い</div>
+      <h1 class="title">プレプリント段階</h1>
+      <p class="lead">現時点ではプレプリント段階で、コードや重みが公開されていないため独立再現性が限定的です。比較条件の差や、効果の一般性も不確実とされています。</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="k">不足</div>
+          <div class="v">コード/重みが非公開</div>
+        </div>
+        <div class="card">
+          <div class="k">注意</div>
+          <div class="v">比較条件が異なる可能性</div>
+        </div>
+        <div class="card">
+          <div class="k">含意</div>
+          <div class="v">“再現される技術”と断言するには追加情報が必要</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">MISSING INFO</div>
+        <div class="slide-num">13 / 18</div>
+      </div>
+      <div class="eyebrow">分からないことが残る</div>
+      <h1 class="title">運用設計の穴</h1>
+      <p class="lead">この入力文からは、学習ループの頻度・計算コスト・必要データ量、誤情報検出指標、解除手順、実環境評価（分布ドリフト等）が十分に分かりません。</p>
+      <div class="grid2" style="margin-top:16px;">
+        <div class="card">
+          <div class="k">学習運用</div>
+          <div class="v">頻度、コスト、データ量、継続稼働の安定性</div>
+        </div>
+        <div class="card">
+          <div class="k">安全・監査</div>
+          <div class="v">検出指標、戻し方、監査ログ/版管理の設計</div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:14px;">
+        <div class="card">
+          <div class="k">評価</div>
+          <div class="v">分布ドリフト、攻撃/誘導への耐性</div>
+        </div>
+        <div class="card">
+          <div class="k">プライバシー</div>
+          <div class="v">利用者別専門家の実装時の設計（公開範囲・コスト）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">CLOSING</div>
+        <div class="slide-num">14 / 18</div>
+      </div>
+      <div class="eyebrow">結論：魅力＋実務は別問題</div>
+      <h1 class="title">次の課題</h1>
+      <p class="lead">この方向性は「学習するAI」を現実に近づけますが、成功の鍵は性能だけでなく、学習・検証・監査・ガバナンス（取り消し可能性を含む）を一体で設計できるかです。</p>
+      <div class="grid2" style="margin-top:16px;">
+        <div class="card">
+          <div class="k">研究の強み</div>
+          <div class="v">前作との差分（重み更新）を明確化し、MoEで更新範囲を絞る思想が具体的</div>
+        </div>
+        <div class="card">
+          <div class="k">実用の条件</div>
+          <div class="v">誤学習の扱い、再現性、版管理、責任分界まで含めた周辺設計が必須</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section class="slide">
+      <div class="slide-header">
+        <div class="slide-tag">REFERENCES</div>
+        <div class="slide-num">15 / 18</div>
+      </div>
+      <div class="eyebrow">参考：入力文で言及</div>
+      <h1 class="title">参照先</h1>
+      <p class="lead">この要約は、入力文中の説明（Google論文「Language Models Need Sleep」の解説）と、その付随情報（arXiv要旨・記事要約の要点）に基づきます。</p>
+      <div class="rule"></div>
+      <div class="listgrid">
+        <div class="card">
+          <div class="k">論文（言及）</div>
+          <div class="v">
+            Language Models Need Sleep（Google Research / sleep framework）
+            <span class="jp-gloss">（睡眠＝Memory Consolidation＋Dreamingとして整理）</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="k">arXiv（言及）</div>
+          <div class="v">arXiv: 2606.03979（要旨：受動ではなく、速い記憶を低頻度で安定成分へ統合）</div>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3); max-width: 760px;">
+        ※コード/重み公開の有無や比較条件の詳細は、入力文では確定できないため未検証扱いです。
+      </p>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.arxivdaily.com/papers/2606.03979" target="_blank" rel="noreferrer noopener">语言模型需要睡眠：学习自我修改和巩固记忆｜arXiv 2606.03979｜arXivDaily</a></h2>
+<p class="reference-note"># 语言模型需要睡眠：学习自我修改和巩固记忆
+Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories
+
+## AI总结：
+
+受人类学习过程启发…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://shibing624.github.io/ai-paper-analysis/202606/20260604_Sleep_%E8%AE%BA%E6%96%87%E8%A7%A3%E8%AF%BB_%E8%AE%A9%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%9D%A1%E4%B8%80%E8%A7%89%E7%9A%84%E4%B8%A4%E9%98%B6%E6%AE%B5%E6%8C%81%E7%BB%AD%E5%AD%A6%E4%B9%A0%E8%8C%83%E5%BC%8F" target="_blank" rel="noreferrer noopener">让大模型也学会&quot;睡一觉&quot;：Google 把 NREM 和 REM 直接搬进了 LLM 训练协议 - AI Paper Analysis</a></h2>
+<p class="reference-note"># 让大模型也学会&quot;睡一觉&quot;：Google 把 NREM 和 REM 直接搬进了 LLM 训练协议
+## 一、开场：你的模型其实从来没&quot;休息&quot;过
+它们的生命周期只有一个状态：要么在被 SFT/RL 的训练循环里疯狂吃数据，要么在生产环境里 …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2606.03979" target="_blank" rel="noreferrer noopener">Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories</a></h2>
+<p class="reference-note"># Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories
+## 1 Introduction
+This dilemma—between kn…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://hooly.jp/arts-and-crafts/2026-11-01-llm-sleep-framework" target="_blank" rel="noreferrer noopener">Googleの「Sleep」とは何か。LLMに睡眠の時間を設けて、覚えたことを重みに移す仕組みを読む | hooly.jp</a></h2>
+<p class="reference-note"># Googleの「Sleep」とは何か。LLMに睡眠の時間を設けて、覚えたことを重みに移す仕組みを読む
+元になっているのは、Ali Behrouz氏・Farnoosh Hashemi氏・Adel Javanmard氏・Vahab Mirr…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">18 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://ar5iv.labs.arxiv.org/html/2606.03979" target="_blank" rel="noreferrer noopener">[2606.03979] Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories</a></h2>
+<p class="reference-note"># Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories
+## 1 Introduction
+it learns new ones. Thi…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
