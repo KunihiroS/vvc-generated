@@ -10,6 +10,14 @@ const site = new URL("https://kunihiros.github.io/vvc-generated/");
 const slide = /^public\/slides\/.+\/deck-image\.png$/;
 const deckPage = /^public\/slides\/.+\/index\.html$/;
 const content = /^src\/content\/.*\.md$/;
+const archiveMockup = "docs/mockups/kun-377-archive-designs/index.html";
+// KUN-6617 authorizes only these four posters in this one historical mockup.
+const approvedMockupDecks = new Set([
+  "agentic-search-for-context-engineering-f8537dca",
+  "claude-code-dynamic-workflows-要約スライド-81ac236a",
+  "linear-diffs-読みやすいスライド-26934d45",
+  "車載データのプライバシーリスク-保険-第三者利用まで-103495ee",
+].map((name) => `public/slides/2026/05/${name}`));
 const legacyExtension = /\.(?:png|jpe?g)$/i;
 const imageExtension = /\.(?:png|jpe?g|webp|gif|svg|avif|ico|bmp)$/i;
 const pngHeader = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -114,6 +122,18 @@ function deckReferences(text) {
   });
 }
 
+function approvedMockupReferences(text) {
+  const refs = [];
+  for (const match of text.matchAll(/\burl\(\s*(["'])([^"'\r\n]+)\1\s*\)/gi)) {
+    const value = match[2];
+    if (!value.startsWith(site.href)) continue;
+    const target = sitePath(value, archiveMockup);
+    if (!target || !/^deck-image\.(?:png|webp)$/.test(posix.basename(target)) || !approvedMockupDecks.has(posix.dirname(target))) continue;
+    refs.push({ value, start: match.index + match[0].indexOf(value) });
+  }
+  return refs;
+}
+
 function maybeText(root, file) {
   const bytes = readFileSync(join(root, file));
   // Binary asset files cannot contain static references in the formats this archive serves.
@@ -121,7 +141,7 @@ function maybeText(root, file) {
   try {
     return decoder.decode(bytes);
   } catch {
-    if (content.test(file) || deckPage.test(file)) throw new Error(`Expected UTF-8 text: ${file}`);
+    if (content.test(file) || deckPage.test(file) || file === archiveMockup) throw new Error(`Expected UTF-8 text: ${file}`);
     return null;
   }
 }
@@ -139,7 +159,9 @@ function inspectReferences(root, files, candidates) {
     if (text === null) continue;
     const allowed = new Map();
     const isDeck = deckPage.test(file);
-    const refs = isDeck ? deckReferences(text) : content.test(file) ? thumbnailReferences(text) : [];
+    const refs = isDeck ? deckReferences(text)
+      : content.test(file) ? thumbnailReferences(text)
+      : file === archiveMockup ? approvedMockupReferences(text) : [];
     for (const { value, start } of refs) {
       const target = sitePath(value, file);
       if (!target || !imageExtension.test(target)) continue;

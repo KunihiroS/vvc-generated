@@ -202,6 +202,57 @@ test("percent-encoded reference outside the approved slots stops before conversi
   assert.deepEqual(issues.unsupported, [{ file: "docs/mockup.html", line: 1, value: url, target: "public/images/日本語.png" }]);
 });
 
+const archiveMockup = "docs/mockups/kun-377-archive-designs/index.html";
+const mockupImages = [
+  "agentic-search-for-context-engineering-f8537dca",
+  "claude-code-dynamic-workflows-要約スライド-81ac236a",
+  "linear-diffs-読みやすいスライド-26934d45",
+  "車載データのプライバシーリスク-保険-第三者利用まで-103495ee",
+].map((name) => `slides/2026/05/${name}/deck-image.png`);
+
+const cssPoster = (url) => `<div style="background-image: url('${url}')"></div>`;
+
+test("updates only the four approved mockup image URLs, including repeats and percent-encoding", async (t) => {
+  const f = fixture(t);
+  const png = await image().png().toBuffer();
+  for (const path of mockupImages) f.put(`public/${path}`, png);
+  const urls = mockupImages.map((path, i) => `${site}${i % 2 ? encodeURI(path) : path}`);
+  const unrelated = '<a href="https://example.org/deck-image.png">Keep this link</a>\r\n';
+  const original = urls.concat(urls).map(cssPoster).join("\r\n") + "\r\n" + unrelated;
+  f.put(archiveMockup, original);
+  const result = f.migrate(f.commit());
+  assert.equal(result.status, 0, result.stderr);
+  const expected = urls.concat(urls).map((url) => cssPoster(url.replace(/\.png$/, ".webp"))).join("\r\n") + "\r\n" + unrelated;
+  assert.equal(readFileSync(join(f.root, archiveMockup), "utf8"), expected);
+  f.commit();
+  assert.equal(JSON.parse(f.check().stdout).danglingCount, 0);
+});
+
+test("a fifth deck reference in the same mockup still stops migration", async (t) => {
+  const f = fixture(t);
+  const png = await image().png().toBuffer();
+  const extra = "slides/2026/05/not-approved/deck-image.png";
+  f.put(`public/${mockupImages[0]}`, png);
+  f.put(`public/${extra}`, png);
+  f.put(archiveMockup, [mockupImages[0], extra].map((p) => cssPoster(`${site}${p}`)).join("\n"));
+  const result = f.migrate(f.commit());
+  assert.equal(result.status, 1);
+  const { issues } = JSON.parse(readFileSync(f.manifest));
+  assert.deepEqual(issues.unsupported.map(({ target }) => target), [`public/${extra}`]);
+  assert.equal(git(f.root, "status", "--porcelain"), "");
+});
+
+test("check reports missing WebP in an approved mockup reference", (t) => {
+  const f = fixture(t);
+  const target = mockupImages[0].replace(/\.png$/, ".webp");
+  f.put(archiveMockup, cssPoster(`${site}${target}`));
+  f.commit();
+  const result = f.check();
+  assert.equal(result.status, 1, result.stdout);
+  assert.deepEqual(JSON.parse(result.stdout).dangling, [{ file: archiveMockup, value: `${site}${target}`, target: `public/${target}` }]);
+  assert.equal(git(f.root, "status", "--porcelain"), "");
+});
+
 test("check detects missing local deck images and reports remaining formats without writing", async (t) => {
   const f = fixture(t);
   f.put("public/slides/deck/index.html", '<img src="missing.png"><img src="https://example.org/external.png">');

@@ -116,6 +116,8 @@ node scripts/webp-migration.mjs --migrate --source-sha "$SOURCE_SHA" --manifest 
 
 For read-only inspection of a complete checkout, use Node 24, run `npm ci`, then run `node scripts/webp-migration.mjs --check`. It reports missing local image references and remaining legacy images; missing references make the command exit non-zero. Use a committed snapshot so new images are part of the inspected tree.
 
+Besides deck and archive references, the migration can update the four KUN-6617-approved CSS poster URLs in `docs/mockups/kun-377-archive-designs/index.html`. Other references to images being migrated still stop the run.
+
 ## E2E Check
 
 1. Generate a slide from voicevox-calling.
