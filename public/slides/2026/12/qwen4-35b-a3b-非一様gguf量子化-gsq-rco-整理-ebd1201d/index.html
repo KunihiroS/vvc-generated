@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Qwen4-35B-A3B 非一様GGUF量子化（GSQ + RCO）整理</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+      line-height: 1.35;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: inset 20px var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      border-radius: 2px;
+      padding: 56px 56px 46px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      left: 56px; right: 56px; top: 124px;
+      height: 1px;
+      background: var(--rule);
+      pointer-events:none;
+    }
+    .slide-tag{
+      position:absolute;
+      top: 22px; left: 22px;
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.22em;
+      font-size: 16px;
+      color: var(--rust);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 18px; height: 2px;
+      background: var(--rust);
+      transform: translateY(1px);
+      opacity: 0.9;
+    }
+    .slide-num{
+      position:absolute;
+      top: 22px; right: 22px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 20px;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin-top: 0;
+      line-height: 1.05;
+    }
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 76px;
+      letter-spacing: 0.01em;
+      line-height: 0.95;
+      margin: 0;
+    }
+    .lead{
+      font-size: 22px;
+      font-weight: 300;
+      max-width: 760px;
+      margin-top: 4px;
+      color: var(--ink);
+    }
+    .lead em{ color: var(--ink-2); font-style: normal; }
+    .subtle{
+      color: var(--ink-3);
+      font-size: 16px;
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .rule{
+      height:1px; width: 100%;
+      background: var(--rule);
+      margin-top: 2px;
+    }
+    .grid-2, .grid-3{
+      width: 100%;
+      display:grid;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .grid-2{ grid-template-columns: 1fr 1fr; }
+    .grid-3{ grid-template-columns: 1fr 1fr 1fr; }
+    .cell{
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px 14px 12px;
+      background: rgba(240, 232, 216, 0.02);
+      min-height: 78px;
+    }
+    .cell .label{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .cell .value{
+      margin-top: 8px;
+      font-size: 20px;
+      color: var(--ink);
+      line-height: 1.2;
+      font-weight: 400;
+    }
+    .mini-table{
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .mini-table th, .mini-table td{
+      border: 1px solid var(--rule);
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--ink-2);
+      vertical-align: top;
+    }
+    .mini-table th{
+      color: var(--ink);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .codeish{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-top: 8px;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+    .closing-line{
+      margin-top: auto;
+      max-width: 860px;
+      font-size: 22px;
+      color: var(--ink);
+      font-weight: 300;
+    }
+    .references-list{
+      margin-top: 6px;
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.35;
+    }
+    @media (max-width: 720px){
+      .slide{ padding: 46px 24px 34px; border-width: 14px; }
+      .slide::before{ left: 24px; right: 24px; }
+      .slide-tag, .slide-num{ top: 14px; }
+      .slide-tag{ left: 16px; }
+      .slide-num{ right: 16px; }
+      .title{ font-size: 56px; }
+      .lead{ font-size: 18px; }
+      .grid-2{ grid-template-columns: 1fr; }
+      .grid-3{ grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <section class="slide">
+      <div class="slide-tag">Cover</div>
+      <div class="slide-num">02 / 17</div>
+      <div class="eyebrow">Non-uniform GGUF</div>
+      <h1 class="title" style="font-style: italic; color: var(--rust);">Qwen4-35B-A3B</h1>
+      <div class="lead">
+        非一様量子化（テンソルごとに量子化方式を変える）で、サイズ削減と精度維持を狙うGGUFセットを整理します。
+      </div>
+      <div class="closing-line subtle">GSQ（候補の学習）→ RCO（総ビット予算の最適化）／MoEの運用設計も要点</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Problem</div>
+      <div class="slide-num">03 / 17</div>
+      <div class="eyebrow">均一の限界</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 64px;">同じ削り方</h2>
+      <div class="lead">
+        均一量子化は、全テンソルに同じ方式を当てがちで、精度低下が一律になりやすいです。
+        <em>重要な部分</em>は残し、効かない部分だけ削る設計が必要になります（非一様量子化）。
+      </div>
+      <div class="grid-2">
+        <div class="cell">
+          <div class="label">均一量子化 / Uniform</div>
+          <div class="value">削りが一律で<br/>失う情報が増える</div>
+        </div>
+        <div class="cell">
+          <div class="label">非一様量子化 / Non-uniform</div>
+          <div class="value">テンソル感度に応じて<br/>ビット幅を配分する</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Core</div>
+      <div class="slide-num">04 / 17</div>
+      <div class="eyebrow">一言で</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 72px;">予算で配る</h2>
+      <div class="lead">
+        このリポジトリの主眼は、テンソルごとに量子化タイプを選びつつ、合計サイズ（ビット予算）を厳密に満たして性能を維持することです。
+      </div>
+      <div class="grid-3">
+        <div class="cell">
+          <div class="label">選ぶ / Assign</div>
+          <div class="value">テンソル別に<br/>量子化タイプ（ビット幅）</div>
+        </div>
+        <div class="cell">
+          <div class="label">守る / Constrain</div>
+          <div class="value">総ビット予算を<br/>制約として最適化</div>
+        </div>
+        <div class="cell">
+          <div class="label">保つ / Recover</div>
+          <div class="value">GSQ+RCOで<br/>回復（精度維持）を狙う</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Method</div>
+      <div class="slide-num">05 / 17</div>
+      <div class="eyebrow">二段階最適化</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 66px;">GSQ→RCO</h2>
+      <div class="lead">
+        まずGSQ（Gumbel-Softmax Quantization）が低ビット候補を各テンソルで高精度に学習し、次にRCOが総サイズ制約の枠内で割当てを最適化します。
+      </div>
+      <div class="grid-2">
+        <div class="cell">
+          <div class="label">i. GSQ</div>
+          <div class="value">量子化候補の<br/>学習（低ビットの損を抑える）</div>
+        </div>
+        <div class="cell">
+          <div class="label">ii. RCO</div>
+          <div class="value">Riemannian最適化で<br/>“総ビット予算”を厳守</div>
+        </div>
+      </div>
+      <div class="subtle">※ヒューリスティックではなく、制約を数学的枠組みで扱う点が強調されています</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Setup</div>
+      <div class="slide-num">06 / 17</div>
+      <div class="eyebrow">MoEの影響</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 64px;">ルーティング</h2>
+      <div class="lead">
+        Qwen4-35B-A3BはMoEで、トークンあたり概ね3Bが活性化（256のうち8が有効）するため、量子化の効き方が層・投影・gateに結びつきます。
+      </div>
+      <div class="grid-2">
+        <div class="cell">
+          <div class="label">活性化（概算）</div>
+          <div class="value">トークンごとに<br/>8の専門家が有効</div>
+        </div>
+        <div class="cell">
+          <div class="label">結果への寄与</div>
+          <div class="value">特定の層/投影の<br/>割当てが性能を左右</div>
+        </div>
+      </div>
+      <div class="subtle">bpw（平均ビット幅）だけでは性能予測しにくい、という注意点につながります</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Sizes</div>
+      <div class="slide-num">07 / 17</div>
+      <div class="eyebrow">4種類の選択</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 70px;">IQ2/IQ3</h2>
+      <div class="lead">
+        提供は4サイズで、平均ビット幅（bpw）とGPU上のサイズが異なります：IQ2_S、Q2_K_XL、IQ3_XXS、IQ3_S。
+      </div>
+      <table class="mini-table" aria-label="量子化サイズ一覧">
+        <thead>
+          <tr>
+            <th>量子化タイプ</th>
+            <th>平均bpw（報告）</th>
+            <th>位置づけ（説明ベース）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>IQ3_XXS</td>
+            <td>3.25 bpw</td>
+            <td>ベース（BF16）にほぼ同等、タスク平均100.2%</td>
+          </tr>
+          <tr>
+            <td>IQ3_S</td>
+            <td>3.50 bpw</td>
+            <td>わずかに低下（統計ノイズ内と説明）</td>
+          </tr>
+          <tr>
+            <td>IQ2_S</td>
+            <td>（詳細未提示）</td>
+            <td>回復率は約95%程度とされる（説明文中）</td>
+          </tr>
+          <tr>
+            <td>Q2_K_XL</td>
+            <td>（詳細未提示）</td>
+            <td>別サイズ枠（最小/最大の中間として選択）</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="subtle">数値は入力文に基づく要約で、元の表の全列はこの抜粋に含まれていません</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Evidence</div>
+      <div class="slide-num">08 / 17</div>
+      <div class="eyebrow">ベンチの要点</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 64px;">100.2%視点</h2>
+      <div class="lead">
+        IQ3_XXS（3.25 bpw）はベースにほぼ近い精度で、タスク平均100.2%を達成したとされています（差は統計ノイズ内）。
+      </div>
+      <div class="grid-3">
+        <div class="cell">
+          <div class="label">IQ3_XXS</div>
+          <div class="value">3.25 bpw<br/>タスク平均 100.2%</div>
+        </div>
+        <div class="cell">
+          <div class="label">IQ3_S</div>
+          <div class="value">3.50 bpw<br/>わずかに低下</div>
+        </div>
+        <div class="cell">
+          <div class="label">解釈の姿勢</div>
+          <div class="value">差はノイズ/シード依存の可能性</div>
+        </div>
+      </div>
+      <div class="subtle">“確定的に優劣がある”と断定しない書きぶりが信頼性に寄与する、と説明されています</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">VRAM</div>
+      <div class="slide-num">09 / 17</div>
+      <div class="eyebrow">速度より運用</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 68px;">VRAM外へ</h2>
+      <div class="lead">
+        token embedding と n-gram table はルックアップで、行列積に入らないため、CPU/SSDに置いても精度/速度への影響を小さくしつつGPU VRAM消費を抑える設計です。
+      </div>
+      <div class="grid-2">
+        <div class="cell">
+          <div class="label">token embedding</div>
+          <div class="value">参照（lookup）中心<br/>VRAM負担を回避</div>
+        </div>
+        <div class="cell">
+          <div class="label">n-gram table</div>
+          <div class="value">ルックアップで速度影響を抑制<br/>CPU/SSD配置前提</div>
+        </div>
+      </div>
+      <div class="subtle">-ngl のような実行条件設計にもつながる、という実務上の利点が示唆されています</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Comparison</div>
+      <div class="slide-num">10 / 17</div>
+      <div class="eyebrow">bpwは目安</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 64px;">削り方次第</h2>
+      <div class="lead">
+        一般論としてbpwが小さいほど精度は下がりやすいですが、非一様量子化では「どこを削るか」が効くため、IQ3_XXSのようにベースに近づく例があります。
+      </div>
+      <div class="grid-2">
+        <div class="cell">
+          <div class="label">単純な相関</div>
+          <div class="value">bpw ↓ → 精度 ↓<br/>になりがち</div>
+        </div>
+        <div class="cell">
+          <div class="label">非一様での例外</div>
+          <div class="value">重要テンソルは高精度、<br/>それ以外を低精度</div>
+        </div>
+      </div>
+      <div class="subtle">入力文では IQ3_XXS（回復率ほぼ100%）、IQ2_S（約95%）が例として言及されています</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Distinction</div>
+      <div class="slide-num">11 / 17</div>
+      <div class="eyebrow">判断の注意</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 64px;">用途で変わる</h2>
+      <div class="lead">
+        ベンチマーク上の同等差は統計ノイズの可能性がある一方、他タスクで同様の優位が再現されるとは限りません。
+        導入判断は自分のプロンプトセットでの小規模検証が推奨されます。
+      </div>
+      <div class="grid-3">
+        <div class="cell">
+          <div class="label">条件依存</div>
+          <div class="value">推論設定・プロンプト分布が影響</div>
+        </div>
+        <div class="cell">
+          <div class="label">分解不足</div>
+          <div class="value">層/ゲート/投影のどこが支配かは未詳細</div>
+        </div>
+        <div class="cell">
+          <div class="label">体感未検証</div>
+          <div class="value">速度/安定性/長文挙動は別途確認が必要</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Process</div>
+      <div class="slide-num">12 / 17</div>
+      <div class="eyebrow">導入チェック</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 70px;">検証手順</h2>
+      <div class="lead">
+        導入時はVRAM見積り・同時実行・コンテキスト長に注意し、配置（token embedding / n-gram table）や実行オプションが意図通りになっているかを確認します。
+      </div>
+      <div class="grid-2">
+        <div class="cell">
+          <div class="label">i. リソース</div>
+          <div class="value">VRAM容量、コンテキスト長、同時実行数</div>
+        </div>
+        <div class="cell">
+          <div class="label">ii. 実行設定</div>
+          <div class="value">-ngl、バッチサイズ、量子化選択（IQ3_XXS/IQ2_S等）</div>
+        </div>
+        <div class="cell">
+          <div class="label">iii. 配置</div>
+          <div class="value">n-gram table のファイル名/置き場所ミス対策</div>
+        </div>
+        <div class="cell">
+          <div class="label">iv. 品質</div>
+          <div class="value">自分の用途プロンプトで小規模検証（失敗例の確認）</div>
+        </div>
+      </div>
+      <div class="subtle">入力文にあるリスク（VRAMズレ/品質劣化/n-gram取り扱い）を中心にしています</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Closing</div>
+      <div class="slide-num">13 / 17</div>
+      <div class="eyebrow">まとめ</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 76px;">結論</h2>
+      <div class="lead">
+        このセットは「非一様量子化×（GSQ+RCO）×MoE運用」と「VRAM外配置」という実務寄りの設計で、サイズ削減と精度維持を両立しようとしています。
+      </div>
+      <div class="grid-3">
+        <div class="cell">
+          <div class="label">技術</div>
+          <div class="value">GSQ（候補学習）→RCO（予算制約最適化）</div>
+        </div>
+        <div class="cell">
+          <div class="label">実測</div>
+          <div class="value">IQ3_XXS：タスク平均 100.2%（ノイズ内説明あり）</div>
+        </div>
+        <div class="cell">
+          <div class="label">実務</div>
+          <div class="value">embedding / n-gram をCPU/SSDへ→VRAM節約</div>
+        </div>
+      </div>
+      <div class="closing-line subtle">次の一手：自分のプロンプトでIQ3_XXS / IQ2_S / IQ3_S を比較し、速度と品質の両方を確認してください。</div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">References</div>
+      <div class="slide-num">14 / 17</div>
+      <div class="eyebrow">Sources（要約）</div>
+      <h2 class="title" style="font-style: italic; color: var(--rust); font-size: 66px;">参照元</h2>
+      <div class="lead">
+        このデッキは、ユーザー提示文と、その補足として挙げられているWeb/過去履歴の要約に基づいています（原文リンクは本入力内に含まれていません）。
+      </div>
+      <div class="references-list">
+        <div class="rule" style="margin: 14px 0 10px;"></div>
+        <div>(1) ISTA-DASLabによる Qwen4-35B-A3B 非一様GGUF量子化の説明（GSQ/RCO、IQ3_XXSの精度・サイズ観点）</div>
+        <div>(2) llama.cpp 要件・speculative decoding 関連（MTP層の言及があるという補足）</div>
+        <div>(3) 入力文内のQ&A/数値（bpw、IQ3_XXS 100.2%、差分のノイズ説明、token embedding/n-gramのVRAM外方針）</div>
+        <div>(4) 過去履歴（ローカル動作可否やMoE量子化運用の注意観点）</div>
+      </div>
+      <div class="subtle" style="margin-top:auto;">必要なら、元リポジトリURL/README/ベンチ表の転記をもらえれば、Referencesスライドを一次情報に置き換えられます。</div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://studio.aisa.one/explore/en/items/20261207-435b32594320" target="_blank" rel="noreferrer noopener">ISTA-DASLab releases GSQ-RCO GGUF quantizations of Qwen4-35B-A3B | AI news · AIsa Studio</a></h2>
+<p class="reference-note"># ISTA-DASLab releases GSQ-RCO GGUF quantizations of Qwen4-35B-A3B
+The IQ3\_XXS build (14.03 GB on GPU) recovers 99.6% o…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://news.micker.com.cn/?category=open-models&amp;tag=%E5%BC%80%E6%BA%90%E6%A8%A1%E5%9E%8B" target="_blank" rel="noreferrer noopener">麦式AI情报站 · MickerAI — AI 赛博灵魂体与开源无对齐模型能力评分</a></h2>
+<p class="reference-note"># ISTA-DASLab 发布 Qwen4-35B-A3B 的 GSQ-RCO 非均匀量化 GGUF，2.75 bpw 保留 95.3% 任务均值
+ISTA-DASLab 发布 Qwen4-35B-A3B 的 GSQ-RCO 量化 GGU…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://ai-tldr.dev/releases/ista-daslab-qwen4-35b-a3b-gsq-rco-gguf" target="_blank" rel="noreferrer noopener">Qwen4-35B-A3B GSQ-RCO GGUF — ISTA-DASLab&#39;s… | AI/TLDR</a></h2>
+<p class="reference-note"># Qwen4-35B-A3B GSQ-RCO GGUF — ISTA-DASLab&#39;s 2.75–3.5 bit builds
+## Why does it matter?
+At xhigh reasoning effort, the I…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://ai-tldr.dev/de/releases/ista-daslab-qwen4-35b-a3b-gsq-rco-gguf" target="_blank" rel="noreferrer noopener">Qwen4-35B-A3B GSQ-RCO GGUF: was ist das? 2.75–3.5 Bit</a></h2>
+<p class="reference-note"># Qwen4-35B-A3B GSQ-RCO GGUF — ISTA-DASLabs Builds mit 2.75–3.5 Bit
+## Wie funktioniert es?
+Jeder Tensor bekommt seinen …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://smokemonkey.in/solutions/qwen4-35b-a3b-gsq-rco-gguf-quantization" target="_blank" rel="noreferrer noopener">Qwen4-35B-A3B GSQ-RCO GGUF Quantization Guide | Smoke Monkey</a></h2>
+<p class="reference-note"># Qwen4-35B-A3B GSQ-RCO GGUFs: Non-Uniform 3.25 bpw Quantization With 100.2% Recovery
+Designed as a zero-dependency, ope…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
