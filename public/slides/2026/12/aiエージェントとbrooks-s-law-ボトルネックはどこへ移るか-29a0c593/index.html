@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIエージェントとBrooks’s law：ボトルネックはどこへ移るか</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+      display: block;
+    }
+    .slide{
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 20px solid transparent;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      padding: 0;
+      margin: 18px 0;
+      border-image: linear-gradient(var(--paper), var(--paper)) 1;
+      border-top-color: rgba(240, 232, 216, 0.10);
+      border-bottom-color: rgba(240, 232, 216, 0.10);
+      border-left-color: rgba(240, 232, 216, 0.10);
+      border-right-color: rgba(240, 232, 216, 0.10);
+      position: relative;
+      overflow: hidden;
+    }
+    /* Inset 20px border in --rule */
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule-strong);
+      pointer-events:none;
+    }
+    .inner{
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      padding: 56px 72px;
+      display:flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .topline{
+      display:flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .slide-tag{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      font-size: 16px;
+      color: var(--rust);
+      text-transform: uppercase;
+      position: relative;
+      padding-left: 14px;
+      line-height: 1.1;
+    }
+    .slide-tag::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 28px;
+      background: var(--rust);
+      opacity: 0.35;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-2);
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      margin-top: -4px;
+      white-space: nowrap;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      line-height: 1.1;
+      margin-top: -4px;
+    }
+    .title{
+      font-size: 76px;
+      font-weight: 500;
+      line-height: 0.95;
+      margin-top: -6px;
+      font-family: "Cormorant Garamond", serif;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust);
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+    }
+    .lead{
+      font-size: 22px;
+      color: var(--ink);
+      line-height: 1.45;
+      max-width: 760px;
+      margin-top: 6px;
+    }
+    .rule{
+      height: 1px;
+      background: var(--rule);
+      margin: 10px 0 0;
+      flex: 1 1 auto;
+    }
+    .small{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .grid{
+      display:grid;
+      gap: 14px;
+      margin-top: 4px;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.06);
+    }
+    .cell .k{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink-3);
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cell .v{
+      font-size: 20px;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 17px;
+      color: var(--ink-2);
+    }
+    .nowrap{ white-space: nowrap; }
+    ul { margin: 0; padding-left: 18px; }
+    li{ margin: 6px 0; }
+    .foot{
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule);
+      display:flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-end;
+    }
+    .jp-bilingual{
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.4;
+    }
+    .jp-bilingual .jp{
+      color: var(--ink-3);
+      font-weight: 400;
+      margin-left: 8px;
+      font-family: "Noto Serif JP", serif;
+    }
+    .closing-center{
+      margin-top: auto;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .closing-center .big{
+      font-size: 54px;
+      line-height: 1.02;
+      max-width: 920px;
+      color: var(--ink);
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- Slide 1 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">OVERVIEW</div>
+          <div class="slide-num">02 / 17</div>
+        </div>
+        <div class="eyebrow">人員と速度の逆転</div>
+        <div class="title">Brooks’s law</div>
+        <div class="lead">AIエージェントで並列化すると「作業」は速くなりやすい一方、ボトルネックは“同期（会話・意思決定）”へ移る──という主張を、要点だけ圧縮します。</div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">対象：チーム開発 / 多エージェント運用</div>
+          <div class="small nowrap">Key idea：同期コストの再配置</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">PROBLEM</div>
+          <div class="slide-num">03 / 17</div>
+        </div>
+        <div class="eyebrow">増やすと遅くなる</div>
+        <div class="title">Brooks’s law</div>
+        <div class="lead">遅れているプロジェクトに人を追加すると遅くなるのは、教育コストと連携（同期・報告・調整）コストが増えるため、とされます。</div>
+        <div class="grid two" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">主因</div>
+            <div class="v">教育（Onboarding）</div>
+          </div>
+          <div class="cell">
+            <div class="k">主因</div>
+            <div class="v">同期（会話・意思決定）</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">問い：AIエージェントでも同じ現象が起きるのか？</div>
+          <div class="small nowrap">結論は“形を変えて起きる”</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">CORE CLAIM</div>
+          <div class="slide-num">04 / 17</div>
+        </div>
+        <div class="eyebrow">非対称に変わる</div>
+        <div class="title">Agents ≠ Humans</div>
+        <div class="lead">エージェント増員は基本形では「作業」を遅くしにくいが、人間チームでは同期が残り続け、最終的にボトルネックが同期へ移ります。</div>
+        <div class="grid two" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">エージェント</div>
+            <div class="v">分割できる作業は並列化しやすい</div>
+          </div>
+          <div class="cell">
+            <div class="k">人間</div>
+            <div class="v">依存する変更の調整が増える</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">メッセージ：速くなるほど“会話”が律速になりやすい</div>
+          <div class="small nowrap">Bottleneck shift</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">MODEL</div>
+          <div class="slide-num">05 / 17</div>
+        </div>
+        <div class="eyebrow">速さの上限</div>
+        <div class="title">分割不能が支配</div>
+        <div class="lead">無限に加速はできません。計画・統合など“分割できない部分”が上限を作り、増員はそこへ波及していくからです。</div>
+        <div class="grid three" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k"><i>分割可能</i></div>
+            <div class="v">並列探索・実装の一部</div>
+          </div>
+          <div class="cell">
+            <div class="k"><i>分割不能</i></div>
+            <div class="v">統合 / 計画 / マージ</div>
+          </div>
+          <div class="cell">
+            <div class="k">結果</div>
+            <div class="v">一定の加速で頭打ち</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">理解の前提：分割できる割合が鍵</div>
+          <div class="small nowrap">Parameter-dependent</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">HUMANS</div>
+          <div class="slide-num">06 / 17</div>
+        </div>
+        <div class="eyebrow">同期は人数で増える</div>
+        <div class="title">Humans sync</div>
+        <div class="lead">人間同士は相互依存があるため、レビュー・会議・質問対応など“同期コスト”が人数に比例して増えます。</div>
+        <div class="grid two" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">必要</div>
+            <div class="v">変更の伝達（依存関係）</div>
+          </div>
+          <div class="cell">
+            <div class="k">発生</div>
+            <div class="v">レビュー / 意思決定 / 質問</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">重要：作業短縮が先に進むほど、相対的に同期が目立つ</div>
+          <div class="small nowrap">Rising share</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">BOTTLE NECK</div>
+          <div class="slide-num">07 / 17</div>
+        </div>
+        <div class="eyebrow">ボトルネック移動</div>
+        <div class="title">Work → Sync</div>
+        <div class="lead">作業が速くなるほど、全体時間に占める同期部分の割合が増えます。だから“人を増やすほど遅くなる”の形が、同期で再現されやすいのです。</div>
+        <div class="grid three" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">① 初期</div>
+            <div class="v">作業が律速</div>
+          </div>
+          <div class="cell">
+            <div class="k">② 加速</div>
+            <div class="v">作業は並列化で短縮</div>
+          </div>
+          <div class="cell">
+            <div class="k">③ 逆転</div>
+            <div class="v">同期が律速へ</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">Key：同じ“価格”の同期が残る</div>
+          <div class="small nowrap">逆転現象</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">AGENT DESIGN</div>
+          <div class="slide-num">08 / 17</div>
+        </div>
+        <div class="eyebrow">リード配下が条件</div>
+        <div class="title">Lead + Sub</div>
+        <div class="lead">エージェントが効く運用は「1人のリードが分割し、サブ同士は直接会話せず、結果だけをリードへ報告する」前提です。</div>
+        <div class="grid two" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">リード（統括）</div>
+            <div class="v">タスク分割 / 結合 / 意思決定</div>
+          </div>
+          <div class="cell">
+            <div class="k">サブ（代行）</div>
+            <div class="v">作業実行 / 結果をリードへ</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">逆に：サブ同士の自由な会話は悪化し得る</div>
+          <div class="small nowrap">Token / 複雑性増</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">COMMS</div>
+          <div class="slide-num">09 / 17</div>
+        </div>
+        <div class="eyebrow">同期を“安く運ぶ”</div>
+        <div class="title">Information Carrying</div>
+        <div class="lead">対策は「人を増やさない」だけでは不十分で、“人の間で必要情報を運ぶ”役割をエージェントに担わせ、同期コストの実効値を下げます。</div>
+        <div class="grid two" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">従来</div>
+            <div class="v">失敗の知見を人が掘る / 引き継ぐ</div>
+          </div>
+          <div class="cell">
+            <div class="k">提案</div>
+            <div class="v">相手エージェントが参照し要点を返す</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">必要：更新の伝達（情報流通設計）</div>
+          <div class="small nowrap">Sync cost ↓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">EVIDENCE</div>
+          <div class="slide-num">10 / 17</div>
+        </div>
+        <div class="eyebrow">関連する実験示唆</div>
+        <div class="title">Web evidence</div>
+        <div class="lead">多エージェントは評価や性能が上がる一方で、トークン（コスト）が増える報告があり、また統括不在の構成が悪化した例とも整合します。</div>
+        <div class="grid three" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">Anthropic</div>
+            <div class="v">内部評価改善 / トークン増（約15倍）</div>
+          </div>
+          <div class="cell">
+            <div class="k">Token cost</div>
+            <div class="v">性能差の大部分を説明する見方</div>
+          </div>
+          <div class="cell">
+            <div class="k">Worse Together</div>
+            <div class="v">統括なし・資源共有の構成が不利</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">読み替え：会話/分担の設計が効く</div>
+          <div class="small nowrap">Depends on setup</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">FAQ</div>
+          <div class="slide-num">11 / 17</div>
+        </div>
+        <div class="eyebrow">よくある誤解</div>
+        <div class="title">Clarify</div>
+        <div class="lead">要点だけ先回りします：Brooks’s lawは“人間の同期”に起因し、エージェントは条件付きで作業を速くするが、上限とコストは残ります。</div>
+        <div class="grid two" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">Q：Brooks’s lawはAIでも？</div>
+            <div class="v">主に“人間の同期”で再登場</div>
+          </div>
+          <div class="cell">
+            <div class="k">Q：無限に速い？</div>
+            <div class="v">分割不能部分の上限がある</div>
+          </div>
+          <div class="cell">
+            <div class="k">Q：エージェント同士が会話？</div>
+            <div class="v">増やすほど悪化し得る（複雑性/コスト）</div>
+          </div>
+          <div class="cell">
+            <div class="k">Q：人の承認は？</div>
+            <div class="v">失敗抑制のため段階的統制が合理的</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">Key：成功は“人数”ではなく“設計”</div>
+          <div class="small nowrap">Governance + Comms</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">PRACTICE</div>
+          <div class="slide-num">12 / 17</div>
+        </div>
+        <div class="eyebrow">coffeehouse運用</div>
+        <div class="title">Shared Room</div>
+        <div class="lead">具体策として“coffeehouse”を紹介：各リポジトリごとの共通ルームに各人のAIを参加させ、意思決定・進捗・質問を共有しつつ、コード反映は人の承認を経る想定です。</div>
+        <div class="grid two" style="margin-top:10px;">
+          <div class="cell">
+            <div class="k">狙い</div>
+            <div class="v">人間同士の同期コストを下げる</div>
+          </div>
+          <div class="cell">
+            <div class="k">制御</div>
+            <div class="v">変更はgit / 外部反映はyesで承認</div>
+          </div>
+        </div>
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">設計ポイント：情報の集約空間を先に作る</div>
+          <div class="small nowrap">Sync ↓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="topline">
+          <div class="slide-tag">CLOSING</div>
+          <div class="slide-num">13 / 17</div>
+        </div>
+        <div class="eyebrow">結論：同期を設計する</div>
+        <div class="title"><em>Speed</em>の出どころ</div>
+        <div class="lead">エージェント導入で速くなるのは主に“作業”で、全体の律速は“同期”へ移り得ます。したがって、効果を得る鍵はエージェント数ではなく、同期を安くする情報流通とガバナンス設計です。</div>
+
+        <div class="closing-center" style="margin-top: 18px;">
+          <div class="big" style="font-style: italic; font-family: 'Cormorant Garamond', serif;">
+            <span style="color: var(--rust); font-style: italic;">共通空間</span>と <span style="color: var(--rust); font-style: italic;">承認</span>が要点
+          </div>
+          <div class="jp-bilingual">
+            Sync design <span class="jp">同期設計</span> ≫ Agent count <span class="jp">エージェント数</span>
+          </div>
+        </div>
+
+        <div class="rule"></div>
+        <div class="foot">
+          <div class="small">あなたが次に見るべき指標：レビュー待ち / 意思決定待ち / 質問の滞留</div>
+          <div class="small nowrap">Bottleneck check</div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/FreezeSoul/agent-engineering-by-openclaw/blob/master/articles/orchestration/anthropic-multi-agent-research-system-architecture-2026.md" target="_blank" rel="noreferrer noopener">agent-engineering-by-openclaw/articles/orchestration/anthropic-multi-agent-research-system-architecture-2026.md at master · FreezeSoul/agent-engineering-by-openclaw · GitHub</a></h2>
+<p class="reference-note">&gt; 核心工程判断：多智能体系统的核心收益来源不是「更聪明的推理」，而是可独立扩展的 Token 预算。Token 使用量单独解释了 BrowseComp 评测中 80% 的性能方差——这意味着多智能体架构本质上是 Token 预算的横向扩展…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.fourfoldai.com/post/why-multi-agent-ai-systems-fail-anthropic-s-worse-together-study" target="_blank" rel="noreferrer noopener">Why Multi-Agent AI Systems Fail: Anthropic&#39;s Worse Together Study</a></h2>
+<p class="reference-note"># 5. Single-Agent vs. Multi-Agent AI: Which Architecture Is More Reliable?
+## Why Anthropic&#39;s findings do not invalidate…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.linkedin.com/posts/junrillg_anthropics-multi-agent-research-system-beat-activity-7523503834351063040-R7th" target="_blank" rel="noreferrer noopener">Anthropic&#39;s multi-agent research system beat a single agent by 90.2%. In its data, multi-agent systems use about 15× the tokens of chat. It&#39;s how the Research feature in Claude works. The pattern is… | Junrill G.</a></h2>
+<p class="reference-note"># Junrill G.’s Post
+Anthropic&#39;s multi-agent research system beat a single agent by 90.2%. In its data, multi-agent syste…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.linkedin.com/posts/unity-horizon_does-a-multi-agent-ai-system-beat-a-single-activity-7516033602799833088-Nyce" target="_blank" rel="noreferrer noopener">Anthropic&#39;s Multi-Agent System Beats Single Agent by 90.2% on Internal Eval | Unity Horizon posted on the topic | LinkedIn</a></h2>
+<p class="reference-note"># Anthropic&#39;s Multi-Agent System Beats Single Agent by 90.2% on Internal Eval
+The multi-agent number everyone quotes is …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://theaiengineer.substack.com/p/how-anthropic-built-multi-agent-deep" target="_blank" rel="noreferrer noopener">Anthropic&#39;s Multi-Agent Research Architecture Explained</a></h2>
+<p class="reference-note">The query is breadth-first by nature, and a single agent can only walk it sequentially, one company at a time.
+
+Anthropi…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
