@@ -99,6 +99,23 @@ gh api repos/KunihiroS/vvc-generated/pages --jq '{build_type, html_url, status}'
 
 The expected `build_type` is `workflow`.
 
+### WebP migration (KUN-6617)
+
+The archive uses WebP for migrated deck images (`deck-image.webp`) and standalone images (`public/images/.../*.webp`). Legacy PNG/JPEG files can remain until the migration runs and until the publisher switches to WebP. After a file is migrated, its old PNG/JPEG URL is not redirected.
+
+Run the conversion locally. It does not introduce a GitHub Actions workflow or require a new GitHub credential scope.
+
+1. Merge the tooling PR before converting real assets. Run only on the operator's instruction, one migration at a time. Record the full current `main` SHA in KUN-6617 **before running**. Start from this SHA on a new result branch in a clean, complete, dedicated checkout; do not run on `main` or an app-owned checkout.
+2. Use Node 24 and `npm ci`. Set `SOURCE_SHA` to the SHA recorded in Linear and `MANIFEST` to a new absolute path outside the checkout. Run the command below and save its output. The script checks `HEAD`, verifies the outputs, and records the fixed SHA and UTC start time. If it exits nonzero, reports an out-of-scope reference, or has no changes, **do not push**.
+3. Validate the manifest, diff scope, references and image quality as specified in KUN-6617. Retain the manifest and logs outside the repo. Push only the validated result branch, with a create-only lease: set `RESULT_REF` to the full new `refs/heads/...` ref and use `git push --force-with-lease="$RESULT_REF:" origin "HEAD:$RESULT_REF"`, which must not overwrite an existing ref. Open a separate PR for the operator to merge. After merge, verify the existing Pages deployment's artifact size and the WebP bytes served to the public.
+4. After new publications switch to WebP, repeat the procedure for any remaining legacy images, using a newly recorded `main` SHA.
+
+```bash
+node scripts/webp-migration.mjs --migrate --source-sha "$SOURCE_SHA" --manifest "$MANIFEST"
+```
+
+For read-only inspection of a complete checkout, use Node 24, run `npm ci`, then run `node scripts/webp-migration.mjs --check`. It reports missing local image references and remaining legacy images; missing references make the command exit non-zero. Use a committed snapshot so new images are part of the inspected tree.
+
 ## E2E Check
 
 1. Generate a slide from voicevox-calling.
