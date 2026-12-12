@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/gitspawn-aiコードエージェント-未検証git設定-セキュリティ要-350eac02/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/gitspawn-aiコードエージェント-未検証git設定-セキュリティ要-350eac02/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/gitspawn-aiコードエージェント-未検証git設定-セキュリティ要-350eac02/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/gitspawn-aiコードエージェント-未検証git設定-セキュリティ要-350eac02/index.html"
 ---

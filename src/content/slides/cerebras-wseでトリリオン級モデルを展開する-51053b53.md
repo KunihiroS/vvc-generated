@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cerebras-wseでトリリオン級モデルを展開する-51053b53/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cerebras-wseでトリリオン級モデルを展開する-51053b53/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cerebras-wseでトリリオン級モデルを展開する-51053b53/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/cerebras-wseでトリリオン級モデルを展開する-51053b53/index.html"
 ---

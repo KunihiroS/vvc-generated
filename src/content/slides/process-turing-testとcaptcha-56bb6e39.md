@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/process-turing-testとcaptcha-56bb6e39/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/process-turing-testとcaptcha-56bb6e39/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/process-turing-testとcaptcha-56bb6e39/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/05/process-turing-testとcaptcha-56bb6e39/index.html"
 ---

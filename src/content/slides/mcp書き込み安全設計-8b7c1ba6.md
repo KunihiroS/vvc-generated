@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/mcp書き込み安全設計-8b7c1ba6/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/mcp書き込み安全設計-8b7c1ba6/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/mcp書き込み安全設計-8b7c1ba6/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/mcp書き込み安全設計-8b7c1ba6/index.html"
 ---

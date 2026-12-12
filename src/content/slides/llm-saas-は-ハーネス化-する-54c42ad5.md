@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llm-saas-は-ハーネス化-する-54c42ad5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llm-saas-は-ハーネス化-する-54c42ad5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llm-saas-は-ハーネス化-する-54c42ad5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/llm-saas-は-ハーネス化-する-54c42ad5/index.html"
 ---

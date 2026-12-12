@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/1-393-agentsによる大規模リファクタリング-hermes事例-872eb1ab/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/1-393-agentsによる大規模リファクタリング-hermes事例-872eb1ab/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/1-393-agentsによる大規模リファクタリング-hermes事例-872eb1ab/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/1-393-agentsによる大規模リファクタリング-hermes事例-872eb1ab/index.html"
 ---

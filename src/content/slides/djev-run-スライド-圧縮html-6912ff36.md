@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/djev-run-スライド-圧縮html-6912ff36/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/djev-run-スライド-圧縮html-6912ff36/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/djev-run-スライド-圧縮html-6912ff36/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/djev-run-スライド-圧縮html-6912ff36/index.html"
 ---

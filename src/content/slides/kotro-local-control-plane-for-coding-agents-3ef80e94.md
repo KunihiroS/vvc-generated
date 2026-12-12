@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/kotro-local-control-plane-for-coding-agents-3ef80e94/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/kotro-local-control-plane-for-coding-agents-3ef80e94/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/kotro-local-control-plane-for-coding-agents-3ef80e94/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/kotro-local-control-plane-for-coding-agents-3ef80e94/index.html"
 ---

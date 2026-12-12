@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aiバブルは本当に存在するのか-2aaf2b27/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aiバブルは本当に存在するのか-2aaf2b27/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aiバブルは本当に存在するのか-2aaf2b27/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/aiバブルは本当に存在するのか-2aaf2b27/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hermes-agentの利用に否定的な理由-40d1fbb5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hermes-agentの利用に否定的な理由-40d1fbb5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hermes-agentの利用に否定的な理由-40d1fbb5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/hermes-agentの利用に否定的な理由-40d1fbb5/index.html"
 ---

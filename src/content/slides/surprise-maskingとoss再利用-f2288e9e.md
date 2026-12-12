@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/surprise-maskingとoss再利用-f2288e9e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/surprise-maskingとoss再利用-f2288e9e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/surprise-maskingとoss再利用-f2288e9e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/surprise-maskingとoss再利用-f2288e9e/index.html"
 ---

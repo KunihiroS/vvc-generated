@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/the-silent-critic-agent-coding-を安全にする評価-裁定設計-49903f7c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/the-silent-critic-agent-coding-を安全にする評価-裁定設計-49903f7c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/the-silent-critic-agent-coding-を安全にする評価-裁定設計-49903f7c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/05/the-silent-critic-agent-coding-を安全にする評価-裁定設計-49903f7c/index.html"
 ---

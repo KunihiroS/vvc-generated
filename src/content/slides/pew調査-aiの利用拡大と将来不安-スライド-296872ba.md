@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/pew調査-aiの利用拡大と将来不安-スライド-296872ba/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/pew調査-aiの利用拡大と将来不安-スライド-296872ba/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/pew調査-aiの利用拡大と将来不安-スライド-296872ba/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/pew調査-aiの利用拡大と将来不安-スライド-296872ba/index.html"
 ---

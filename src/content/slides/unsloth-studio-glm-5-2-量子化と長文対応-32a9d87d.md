@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/unsloth-studio-glm-5-2-量子化と長文対応-32a9d87d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/unsloth-studio-glm-5-2-量子化と長文対応-32a9d87d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/unsloth-studio-glm-5-2-量子化と長文対応-32a9d87d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/unsloth-studio-glm-5-2-量子化と長文対応-32a9d87d/index.html"
 ---

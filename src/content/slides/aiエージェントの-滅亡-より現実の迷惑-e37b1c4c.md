@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiエージェントの-滅亡-より現実の迷惑-e37b1c4c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiエージェントの-滅亡-より現実の迷惑-e37b1c4c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiエージェントの-滅亡-より現実の迷惑-e37b1c4c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/aiエージェントの-滅亡-より現実の迷惑-e37b1c4c/index.html"
 ---

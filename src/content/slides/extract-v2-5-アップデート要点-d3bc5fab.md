@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/extract-v2-5-アップデート要点-d3bc5fab/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/extract-v2-5-アップデート要点-d3bc5fab/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/extract-v2-5-アップデート要点-d3bc5fab/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/extract-v2-5-アップデート要点-d3bc5fab/index.html"
 ---

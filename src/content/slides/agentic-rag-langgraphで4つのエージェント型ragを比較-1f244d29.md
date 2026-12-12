@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-rag-langgraphで4つのエージェント型ragを比較-1f244d29/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-rag-langgraphで4つのエージェント型ragを比較-1f244d29/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-rag-langgraphで4つのエージェント型ragを比較-1f244d29/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/agentic-rag-langgraphで4つのエージェント型ragを比較-1f244d29/index.html"
 ---

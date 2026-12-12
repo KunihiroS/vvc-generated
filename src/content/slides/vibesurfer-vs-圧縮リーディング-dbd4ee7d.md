@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vibesurfer-vs-圧縮リーディング-dbd4ee7d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vibesurfer-vs-圧縮リーディング-dbd4ee7d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vibesurfer-vs-圧縮リーディング-dbd4ee7d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/vibesurfer-vs-圧縮リーディング-dbd4ee7d/index.html"
 ---

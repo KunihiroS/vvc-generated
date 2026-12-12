@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/feature-ledger-機能台帳-1c970276/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/feature-ledger-機能台帳-1c970276/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/feature-ledger-機能台帳-1c970276/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/feature-ledger-機能台帳-1c970276/index.html"
 ---

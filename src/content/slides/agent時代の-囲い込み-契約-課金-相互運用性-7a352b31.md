@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/agent時代の-囲い込み-契約-課金-相互運用性-7a352b31/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/agent時代の-囲い込み-契約-課金-相互運用性-7a352b31/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/agent時代の-囲い込み-契約-課金-相互運用性-7a352b31/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/agent時代の-囲い込み-契約-課金-相互運用性-7a352b31/index.html"
 ---

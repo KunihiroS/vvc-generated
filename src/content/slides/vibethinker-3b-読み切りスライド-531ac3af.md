@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vibethinker-3b-読み切りスライド-531ac3af/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vibethinker-3b-読み切りスライド-531ac3af/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vibethinker-3b-読み切りスライド-531ac3af/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/vibethinker-3b-読み切りスライド-531ac3af/index.html"
 ---

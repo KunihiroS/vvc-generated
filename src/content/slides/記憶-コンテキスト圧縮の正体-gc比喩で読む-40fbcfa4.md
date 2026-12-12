@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/記憶-コンテキスト圧縮の正体-gc比喩で読む-40fbcfa4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/記憶-コンテキスト圧縮の正体-gc比喩で読む-40fbcfa4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/記憶-コンテキスト圧縮の正体-gc比喩で読む-40fbcfa4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/記憶-コンテキスト圧縮の正体-gc比喩で読む-40fbcfa4/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/proof-oriented-programming-比較-verus-vs-lean-verified-bitset-11bd365e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/proof-oriented-programming-比較-verus-vs-lean-verified-bitset-11bd365e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/proof-oriented-programming-比較-verus-vs-lean-verified-bitset-11bd365e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/proof-oriented-programming-比較-verus-vs-lean-verified-bitset-11bd365e/index.html"
 ---

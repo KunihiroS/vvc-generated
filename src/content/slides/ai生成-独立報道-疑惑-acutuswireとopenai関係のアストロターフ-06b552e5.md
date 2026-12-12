@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/ai生成-独立報道-疑惑-acutuswireとopenai関係のアストロターフ-06b552e5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/ai生成-独立報道-疑惑-acutuswireとopenai関係のアストロターフ-06b552e5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/ai生成-独立報道-疑惑-acutuswireとopenai関係のアストロターフ-06b552e5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/ai生成-独立報道-疑惑-acutuswireとopenai関係のアストロターフ-06b552e5/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/agent-harness比較-pi-opencode-hermes-openclaw-402efc6f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/agent-harness比較-pi-opencode-hermes-openclaw-402efc6f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/agent-harness比較-pi-opencode-hermes-openclaw-402efc6f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/agent-harness比較-pi-opencode-hermes-openclaw-402efc6f/index.html"
 ---

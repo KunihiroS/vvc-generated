@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/wtable-lm-学習不要の知識編集レイヤ-16e9765e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/wtable-lm-学習不要の知識編集レイヤ-16e9765e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/wtable-lm-学習不要の知識編集レイヤ-16e9765e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/wtable-lm-学習不要の知識編集レイヤ-16e9765e/index.html"
 ---

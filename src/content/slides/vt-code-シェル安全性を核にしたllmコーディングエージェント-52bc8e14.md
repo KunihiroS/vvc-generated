@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/vt-code-シェル安全性を核にしたllmコーディングエージェント-52bc8e14/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/vt-code-シェル安全性を核にしたllmコーディングエージェント-52bc8e14/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/vt-code-シェル安全性を核にしたllmコーディングエージェント-52bc8e14/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/05/vt-code-シェル安全性を核にしたllmコーディングエージェント-52bc8e14/index.html"
 ---

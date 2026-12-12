@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/calfeed-報告スライド-a6e16938/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/calfeed-報告スライド-a6e16938/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/calfeed-報告スライド-a6e16938/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/calfeed-報告スライド-a6e16938/index.html"
 ---

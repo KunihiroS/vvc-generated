@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/sharebox-aiツールの安全な公開-共有-自己ホスト-c68155b6/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/sharebox-aiツールの安全な公開-共有-自己ホスト-c68155b6/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/sharebox-aiツールの安全な公開-共有-自己ホスト-c68155b6/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/sharebox-aiツールの安全な公開-共有-自己ホスト-c68155b6/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/rtx-spark-pcのaiエージェント時代へ-ffbeccf3/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/rtx-spark-pcのaiエージェント時代へ-ffbeccf3/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/rtx-spark-pcのaiエージェント時代へ-ffbeccf3/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/rtx-spark-pcのaiエージェント時代へ-ffbeccf3/index.html"
 ---

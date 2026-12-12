@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/self-check-feedback-loop-事後物語を防ぐ設計原則-cafc954e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/self-check-feedback-loop-事後物語を防ぐ設計原則-cafc954e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/self-check-feedback-loop-事後物語を防ぐ設計原則-cafc954e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/self-check-feedback-loop-事後物語を防ぐ設計原則-cafc954e/index.html"
 ---

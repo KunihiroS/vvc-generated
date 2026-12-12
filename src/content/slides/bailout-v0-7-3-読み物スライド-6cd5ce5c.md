@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/bailout-v0-7-3-読み物スライド-6cd5ce5c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/bailout-v0-7-3-読み物スライド-6cd5ce5c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/bailout-v0-7-3-読み物スライド-6cd5ce5c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/bailout-v0-7-3-読み物スライド-6cd5ce5c/index.html"
 ---

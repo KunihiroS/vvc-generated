@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/生成ai時代の大学評価再設計-mit論点要約-0c888b1a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/生成ai時代の大学評価再設計-mit論点要約-0c888b1a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/生成ai時代の大学評価再設計-mit論点要約-0c888b1a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/生成ai時代の大学評価再設計-mit論点要約-0c888b1a/index.html"
 ---

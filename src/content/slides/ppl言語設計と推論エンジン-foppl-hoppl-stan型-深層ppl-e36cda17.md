@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ppl言語設計と推論エンジン-foppl-hoppl-stan型-深層ppl-e36cda17/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ppl言語設計と推論エンジン-foppl-hoppl-stan型-深層ppl-e36cda17/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ppl言語設計と推論エンジン-foppl-hoppl-stan型-深層ppl-e36cda17/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/ppl言語設計と推論エンジン-foppl-hoppl-stan型-深層ppl-e36cda17/index.html"
 ---

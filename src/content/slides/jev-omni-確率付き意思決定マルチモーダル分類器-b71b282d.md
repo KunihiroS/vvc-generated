@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/jev-omni-確率付き意思決定マルチモーダル分類器-b71b282d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/jev-omni-確率付き意思決定マルチモーダル分類器-b71b282d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/jev-omni-確率付き意思決定マルチモーダル分類器-b71b282d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/jev-omni-確率付き意思決定マルチモーダル分類器-b71b282d/index.html"
 ---

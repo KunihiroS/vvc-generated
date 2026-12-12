@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/prインパクトを市場価格で集約できるか-be71a0c9/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/prインパクトを市場価格で集約できるか-be71a0c9/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/prインパクトを市場価格で集約できるか-be71a0c9/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/prインパクトを市場価格で集約できるか-be71a0c9/index.html"
 ---

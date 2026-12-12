@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/apache-burr-概要整理-readme読み解き-868e9fde/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/apache-burr-概要整理-readme読み解き-868e9fde/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/apache-burr-概要整理-readme読み解き-868e9fde/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/apache-burr-概要整理-readme読み解き-868e9fde/index.html"
 ---

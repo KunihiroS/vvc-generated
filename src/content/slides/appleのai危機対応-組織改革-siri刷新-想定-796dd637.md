@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/appleのai危機対応-組織改革-siri刷新-想定-796dd637/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/appleのai危機対応-組織改革-siri刷新-想定-796dd637/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/appleのai危機対応-組織改革-siri刷新-想定-796dd637/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/appleのai危機対応-組織改革-siri刷新-想定-796dd637/index.html"
 ---

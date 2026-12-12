@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/sf格納庫html生成ログ-モデル-ハーネス比較サマリ-950c0df4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/sf格納庫html生成ログ-モデル-ハーネス比較サマリ-950c0df4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/sf格納庫html生成ログ-モデル-ハーネス比較サマリ-950c0df4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/sf格納庫html生成ログ-モデル-ハーネス比較サマリ-950c0df4/index.html"
 ---

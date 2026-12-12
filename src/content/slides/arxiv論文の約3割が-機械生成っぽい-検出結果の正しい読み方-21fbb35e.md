@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/arxiv論文の約3割が-機械生成っぽい-検出結果の正しい読み方-21fbb35e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/arxiv論文の約3割が-機械生成っぽい-検出結果の正しい読み方-21fbb35e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/arxiv論文の約3割が-機械生成っぽい-検出結果の正しい読み方-21fbb35e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/arxiv論文の約3割が-機械生成っぽい-検出結果の正しい読み方-21fbb35e/index.html"
 ---

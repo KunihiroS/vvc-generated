@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/decision-model-の中国バイアスとパッチ検証-要約スライド-7a55718d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/decision-model-の中国バイアスとパッチ検証-要約スライド-7a55718d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/decision-model-の中国バイアスとパッチ検証-要約スライド-7a55718d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/decision-model-の中国バイアスとパッチ検証-要約スライド-7a55718d/index.html"
 ---

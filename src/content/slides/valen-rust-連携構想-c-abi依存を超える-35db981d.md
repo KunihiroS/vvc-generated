@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/valen-rust-連携構想-c-abi依存を超える-35db981d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/valen-rust-連携構想-c-abi依存を超える-35db981d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/valen-rust-連携構想-c-abi依存を超える-35db981d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/valen-rust-連携構想-c-abi依存を超える-35db981d/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ubuntu-canonical-のai時代-脆弱性戦略-e64d0111/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ubuntu-canonical-のai時代-脆弱性戦略-e64d0111/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ubuntu-canonical-のai時代-脆弱性戦略-e64d0111/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/ubuntu-canonical-のai時代-脆弱性戦略-e64d0111/index.html"
 ---

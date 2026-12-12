@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/zeroshot-v0-10-0-スキル再利用とセッション監視-dac7410f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/zeroshot-v0-10-0-スキル再利用とセッション監視-dac7410f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/zeroshot-v0-10-0-スキル再利用とセッション監視-dac7410f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/zeroshot-v0-10-0-スキル再利用とセッション監視-dac7410f/index.html"
 ---

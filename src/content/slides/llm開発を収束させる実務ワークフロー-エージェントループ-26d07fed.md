@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm開発を収束させる実務ワークフロー-エージェントループ-26d07fed/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm開発を収束させる実務ワークフロー-エージェントループ-26d07fed/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm開発を収束させる実務ワークフロー-エージェントループ-26d07fed/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/llm開発を収束させる実務ワークフロー-エージェントループ-26d07fed/index.html"
 ---

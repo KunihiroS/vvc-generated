@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/qwen4-35b-a3b-非一様gguf量子化-gsq-rco-整理-ebd1201d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/qwen4-35b-a3b-非一様gguf量子化-gsq-rco-整理-ebd1201d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/qwen4-35b-a3b-非一様gguf量子化-gsq-rco-整理-ebd1201d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/qwen4-35b-a3b-非一様gguf量子化-gsq-rco-整理-ebd1201d/index.html"
 ---

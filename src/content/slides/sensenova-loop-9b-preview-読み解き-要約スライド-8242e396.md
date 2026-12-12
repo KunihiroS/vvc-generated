@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/sensenova-loop-9b-preview-読み解き-要約スライド-8242e396/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/sensenova-loop-9b-preview-読み解き-要約スライド-8242e396/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/sensenova-loop-9b-preview-読み解き-要約スライド-8242e396/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/sensenova-loop-9b-preview-読み解き-要約スライド-8242e396/index.html"
 ---

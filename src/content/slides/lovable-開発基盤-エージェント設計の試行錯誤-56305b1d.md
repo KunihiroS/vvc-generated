@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/lovable-開発基盤-エージェント設計の試行錯誤-56305b1d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/lovable-開発基盤-エージェント設計の試行錯誤-56305b1d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/lovable-開発基盤-エージェント設計の試行錯誤-56305b1d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/lovable-開発基盤-エージェント設計の試行錯誤-56305b1d/index.html"
 ---

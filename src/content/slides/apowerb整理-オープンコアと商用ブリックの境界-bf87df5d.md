@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/apowerb整理-オープンコアと商用ブリックの境界-bf87df5d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/apowerb整理-オープンコアと商用ブリックの境界-bf87df5d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/apowerb整理-オープンコアと商用ブリックの境界-bf87df5d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/apowerb整理-オープンコアと商用ブリックの境界-bf87df5d/index.html"
 ---

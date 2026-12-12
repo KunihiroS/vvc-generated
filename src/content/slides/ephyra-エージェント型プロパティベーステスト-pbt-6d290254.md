@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ephyra-エージェント型プロパティベーステスト-pbt-6d290254/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ephyra-エージェント型プロパティベーステスト-pbt-6d290254/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ephyra-エージェント型プロパティベーステスト-pbt-6d290254/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/ephyra-エージェント型プロパティベーステスト-pbt-6d290254/index.html"
 ---

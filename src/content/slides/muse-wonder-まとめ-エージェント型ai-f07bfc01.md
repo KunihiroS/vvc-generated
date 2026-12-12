@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/muse-wonder-まとめ-エージェント型ai-f07bfc01/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/muse-wonder-まとめ-エージェント型ai-f07bfc01/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/muse-wonder-まとめ-エージェント型ai-f07bfc01/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/muse-wonder-まとめ-エージェント型ai-f07bfc01/index.html"
 ---

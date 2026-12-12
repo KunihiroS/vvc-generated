@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aws-quick-要約スライド-58884f01/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aws-quick-要約スライド-58884f01/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aws-quick-要約スライド-58884f01/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/aws-quick-要約スライド-58884f01/index.html"
 ---

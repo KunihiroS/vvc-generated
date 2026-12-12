@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ctx-ctx-pro-過去エージェント履歴の高速検索とgit-blame相当の-18e2de12/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ctx-ctx-pro-過去エージェント履歴の高速検索とgit-blame相当の-18e2de12/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ctx-ctx-pro-過去エージェント履歴の高速検索とgit-blame相当の-18e2de12/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/ctx-ctx-pro-過去エージェント履歴の高速検索とgit-blame相当の-18e2de12/index.html"
 ---

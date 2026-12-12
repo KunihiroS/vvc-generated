@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-次トークン予測器-の不完全さ-事後学習-rlvr-49d86f8d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-次トークン予測器-の不完全さ-事後学習-rlvr-49d86f8d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-次トークン予測器-の不完全さ-事後学習-rlvr-49d86f8d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/llm-次トークン予測器-の不完全さ-事後学習-rlvr-49d86f8d/index.html"
 ---

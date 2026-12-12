@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/リファクタリングの経済的便益-llm-エージェント開発-4d92db87/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/リファクタリングの経済的便益-llm-エージェント開発-4d92db87/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/リファクタリングの経済的便益-llm-エージェント開発-4d92db87/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/リファクタリングの経済的便益-llm-エージェント開発-4d92db87/index.html"
 ---

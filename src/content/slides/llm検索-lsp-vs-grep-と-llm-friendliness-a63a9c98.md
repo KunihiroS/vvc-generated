@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm検索-lsp-vs-grep-と-llm-friendliness-a63a9c98/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm検索-lsp-vs-grep-と-llm-friendliness-a63a9c98/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm検索-lsp-vs-grep-と-llm-friendliness-a63a9c98/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/llm検索-lsp-vs-grep-と-llm-friendliness-a63a9c98/index.html"
 ---

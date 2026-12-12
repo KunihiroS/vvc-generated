@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/comprehension-debt-理解負債-測定して改善する-f3c8666d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/comprehension-debt-理解負債-測定して改善する-f3c8666d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/comprehension-debt-理解負債-測定して改善する-f3c8666d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/comprehension-debt-理解負債-測定して改善する-f3c8666d/index.html"
 ---

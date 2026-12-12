@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/脅威フィード要約-cve対応の優先順位-f89b401f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/脅威フィード要約-cve対応の優先順位-f89b401f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/脅威フィード要約-cve対応の優先順位-f89b401f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/脅威フィード要約-cve対応の優先順位-f89b401f/index.html"
 ---

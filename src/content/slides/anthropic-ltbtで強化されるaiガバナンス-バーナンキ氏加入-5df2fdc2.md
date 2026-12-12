@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/anthropic-ltbtで強化されるaiガバナンス-バーナンキ氏加入-5df2fdc2/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/anthropic-ltbtで強化されるaiガバナンス-バーナンキ氏加入-5df2fdc2/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/anthropic-ltbtで強化されるaiガバナンス-バーナンキ氏加入-5df2fdc2/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/anthropic-ltbtで強化されるaiガバナンス-バーナンキ氏加入-5df2fdc2/index.html"
 ---

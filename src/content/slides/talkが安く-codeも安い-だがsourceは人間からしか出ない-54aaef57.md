@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/talkが安く-codeも安い-だがsourceは人間からしか出ない-54aaef57/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/talkが安く-codeも安い-だがsourceは人間からしか出ない-54aaef57/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/talkが安く-codeも安い-だがsourceは人間からしか出ない-54aaef57/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/talkが安く-codeも安い-だがsourceは人間からしか出ない-54aaef57/index.html"
 ---

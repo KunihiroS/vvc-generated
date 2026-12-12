@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/portable-computer-ローカルで動くエージェントai-1391a838/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/portable-computer-ローカルで動くエージェントai-1391a838/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/portable-computer-ローカルで動くエージェントai-1391a838/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/portable-computer-ローカルで動くエージェントai-1391a838/index.html"
 ---

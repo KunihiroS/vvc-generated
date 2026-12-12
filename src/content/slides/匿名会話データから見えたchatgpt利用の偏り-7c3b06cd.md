@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/匿名会話データから見えたchatgpt利用の偏り-7c3b06cd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/匿名会話データから見えたchatgpt利用の偏り-7c3b06cd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/匿名会話データから見えたchatgpt利用の偏り-7c3b06cd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/匿名会話データから見えたchatgpt利用の偏り-7c3b06cd/index.html"
 ---

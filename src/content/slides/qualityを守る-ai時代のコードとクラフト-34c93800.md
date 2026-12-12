@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/qualityを守る-ai時代のコードとクラフト-34c93800/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/qualityを守る-ai時代のコードとクラフト-34c93800/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/qualityを守る-ai時代のコードとクラフト-34c93800/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/qualityを守る-ai時代のコードとクラフト-34c93800/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/sellbonds-now-aiエージェントのオンチェーン債券-ボンド-89cfc49c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/sellbonds-now-aiエージェントのオンチェーン債券-ボンド-89cfc49c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/sellbonds-now-aiエージェントのオンチェーン債券-ボンド-89cfc49c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/sellbonds-now-aiエージェントのオンチェーン債券-ボンド-89cfc49c/index.html"
 ---

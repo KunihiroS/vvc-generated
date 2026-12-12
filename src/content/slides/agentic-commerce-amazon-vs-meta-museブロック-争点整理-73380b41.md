@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-commerce-amazon-vs-meta-museブロック-争点整理-73380b41/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-commerce-amazon-vs-meta-museブロック-争点整理-73380b41/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-commerce-amazon-vs-meta-museブロック-争点整理-73380b41/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/agentic-commerce-amazon-vs-meta-museブロック-争点整理-73380b41/index.html"
 ---

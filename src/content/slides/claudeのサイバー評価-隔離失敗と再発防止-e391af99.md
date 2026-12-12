@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/claudeのサイバー評価-隔離失敗と再発防止-e391af99/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/claudeのサイバー評価-隔離失敗と再発防止-e391af99/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/claudeのサイバー評価-隔離失敗と再発防止-e391af99/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/claudeのサイバー評価-隔離失敗と再発防止-e391af99/index.html"
 ---

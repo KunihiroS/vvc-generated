@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/agentic-development-と-点時間-c3330c2e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/agentic-development-と-点時間-c3330c2e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/agentic-development-と-点時間-c3330c2e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/agentic-development-と-点時間-c3330c2e/index.html"
 ---

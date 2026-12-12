@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/sloppiness-in-llm-code-ed8d0b7c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/sloppiness-in-llm-code-ed8d0b7c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/sloppiness-in-llm-code-ed8d0b7c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/sloppiness-in-llm-code-ed8d0b7c/index.html"
 ---

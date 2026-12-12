@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/敵対的-悪用-ai-プロンプトから自律エージェントへ-0b54aceb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/敵対的-悪用-ai-プロンプトから自律エージェントへ-0b54aceb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/敵対的-悪用-ai-プロンプトから自律エージェントへ-0b54aceb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/敵対的-悪用-ai-プロンプトから自律エージェントへ-0b54aceb/index.html"
 ---

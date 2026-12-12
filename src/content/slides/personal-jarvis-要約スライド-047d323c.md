@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/personal-jarvis-要約スライド-047d323c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/personal-jarvis-要約スライド-047d323c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/personal-jarvis-要約スライド-047d323c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/personal-jarvis-要約スライド-047d323c/index.html"
 ---

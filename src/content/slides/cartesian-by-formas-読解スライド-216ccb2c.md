@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/cartesian-by-formas-読解スライド-216ccb2c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/cartesian-by-formas-読解スライド-216ccb2c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/cartesian-by-formas-読解スライド-216ccb2c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/cartesian-by-formas-読解スライド-216ccb2c/index.html"
 ---

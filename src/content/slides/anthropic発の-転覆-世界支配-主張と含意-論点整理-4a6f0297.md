@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/anthropic発の-転覆-世界支配-主張と含意-論点整理-4a6f0297/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/anthropic発の-転覆-世界支配-主張と含意-論点整理-4a6f0297/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/anthropic発の-転覆-世界支配-主張と含意-論点整理-4a6f0297/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/anthropic発の-転覆-世界支配-主張と含意-論点整理-4a6f0297/index.html"
 ---

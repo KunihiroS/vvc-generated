@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/remotepower-読み取りデッキ-d4f21716/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/remotepower-読み取りデッキ-d4f21716/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/remotepower-読み取りデッキ-d4f21716/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/remotepower-読み取りデッキ-d4f21716/index.html"
 ---

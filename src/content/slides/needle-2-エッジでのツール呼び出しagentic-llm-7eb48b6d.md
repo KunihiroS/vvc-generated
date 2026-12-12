@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/needle-2-エッジでのツール呼び出しagentic-llm-7eb48b6d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/needle-2-エッジでのツール呼び出しagentic-llm-7eb48b6d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/needle-2-エッジでのツール呼び出しagentic-llm-7eb48b6d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/needle-2-エッジでのツール呼び出しagentic-llm-7eb48b6d/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hermes-と-yolo-モード-aiエージェントによる侵害後自動化-6a396a4c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hermes-と-yolo-モード-aiエージェントによる侵害後自動化-6a396a4c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hermes-と-yolo-モード-aiエージェントによる侵害後自動化-6a396a4c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/hermes-と-yolo-モード-aiエージェントによる侵害後自動化-6a396a4c/index.html"
 ---

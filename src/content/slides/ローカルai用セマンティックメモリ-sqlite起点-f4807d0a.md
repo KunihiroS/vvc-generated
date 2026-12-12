@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ローカルai用セマンティックメモリ-sqlite起点-f4807d0a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ローカルai用セマンティックメモリ-sqlite起点-f4807d0a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ローカルai用セマンティックメモリ-sqlite起点-f4807d0a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/ローカルai用セマンティックメモリ-sqlite起点-f4807d0a/index.html"
 ---

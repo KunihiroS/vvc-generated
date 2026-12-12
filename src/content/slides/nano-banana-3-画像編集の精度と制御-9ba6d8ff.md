@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/nano-banana-3-画像編集の精度と制御-9ba6d8ff/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/nano-banana-3-画像編集の精度と制御-9ba6d8ff/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/nano-banana-3-画像編集の精度と制御-9ba6d8ff/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/nano-banana-3-画像編集の精度と制御-9ba6d8ff/index.html"
 ---

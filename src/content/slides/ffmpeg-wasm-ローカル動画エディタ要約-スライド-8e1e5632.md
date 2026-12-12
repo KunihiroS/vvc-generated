@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ffmpeg-wasm-ローカル動画エディタ要約-スライド-8e1e5632/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ffmpeg-wasm-ローカル動画エディタ要約-スライド-8e1e5632/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ffmpeg-wasm-ローカル動画エディタ要約-スライド-8e1e5632/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/ffmpeg-wasm-ローカル動画エディタ要約-スライド-8e1e5632/index.html"
 ---

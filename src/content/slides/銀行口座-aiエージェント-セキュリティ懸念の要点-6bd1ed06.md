@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/銀行口座-aiエージェント-セキュリティ懸念の要点-6bd1ed06/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/銀行口座-aiエージェント-セキュリティ懸念の要点-6bd1ed06/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/銀行口座-aiエージェント-セキュリティ懸念の要点-6bd1ed06/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/銀行口座-aiエージェント-セキュリティ懸念の要点-6bd1ed06/index.html"
 ---

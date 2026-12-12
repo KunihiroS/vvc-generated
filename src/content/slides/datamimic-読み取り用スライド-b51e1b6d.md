@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/datamimic-読み取り用スライド-b51e1b6d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/datamimic-読み取り用スライド-b51e1b6d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/datamimic-読み取り用スライド-b51e1b6d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/datamimic-読み取り用スライド-b51e1b6d/index.html"
 ---

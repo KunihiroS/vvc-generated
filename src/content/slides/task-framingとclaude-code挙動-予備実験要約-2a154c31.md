@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/task-framingとclaude-code挙動-予備実験要約-2a154c31/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/task-framingとclaude-code挙動-予備実験要約-2a154c31/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/task-framingとclaude-code挙動-予備実験要約-2a154c31/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/task-framingとclaude-code挙動-予備実験要約-2a154c31/index.html"
 ---

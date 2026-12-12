@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/shirudo-要約スライド-読み物-abd511d7/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/shirudo-要約スライド-読み物-abd511d7/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/shirudo-要約スライド-読み物-abd511d7/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/shirudo-要約スライド-読み物-abd511d7/index.html"
 ---

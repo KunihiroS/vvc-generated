@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/クリーンコードの博物館-ai時代の注意経済批評-htmlスライド-fc6d4a32/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/クリーンコードの博物館-ai時代の注意経済批評-htmlスライド-fc6d4a32/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/クリーンコードの博物館-ai時代の注意経済批評-htmlスライド-fc6d4a32/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/クリーンコードの博物館-ai時代の注意経済批評-htmlスライド-fc6d4a32/index.html"
 ---

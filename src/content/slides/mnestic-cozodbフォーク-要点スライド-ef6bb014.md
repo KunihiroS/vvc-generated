@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/mnestic-cozodbフォーク-要点スライド-ef6bb014/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/mnestic-cozodbフォーク-要点スライド-ef6bb014/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/mnestic-cozodbフォーク-要点スライド-ef6bb014/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/mnestic-cozodbフォーク-要点スライド-ef6bb014/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/gsti-d-target-architecture-v0-reading-deck-8c1b0715/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/gsti-d-target-architecture-v0-reading-deck-8c1b0715/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/gsti-d-target-architecture-v0-reading-deck-8c1b0715/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/gsti-d-target-architecture-v0-reading-deck-8c1b0715/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aiエージェントとbrooks-s-law-ボトルネックはどこへ移るか-29a0c593/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aiエージェントとbrooks-s-law-ボトルネックはどこへ移るか-29a0c593/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aiエージェントとbrooks-s-law-ボトルネックはどこへ移るか-29a0c593/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/aiエージェントとbrooks-s-law-ボトルネックはどこへ移るか-29a0c593/index.html"
 ---

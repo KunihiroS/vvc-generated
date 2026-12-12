@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/relai-ai-agent-eval-loop-読みやすいスライド要約-736cbda4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/relai-ai-agent-eval-loop-読みやすいスライド要約-736cbda4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/relai-ai-agent-eval-loop-読みやすいスライド要約-736cbda4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/relai-ai-agent-eval-loop-読みやすいスライド要約-736cbda4/index.html"
 ---

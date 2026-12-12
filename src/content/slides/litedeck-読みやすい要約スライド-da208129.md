@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/litedeck-読みやすい要約スライド-da208129/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/litedeck-読みやすい要約スライド-da208129/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/litedeck-読みやすい要約スライド-da208129/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/litedeck-読みやすい要約スライド-da208129/index.html"
 ---

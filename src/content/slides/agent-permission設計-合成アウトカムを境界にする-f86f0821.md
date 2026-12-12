@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agent-permission設計-合成アウトカムを境界にする-f86f0821/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agent-permission設計-合成アウトカムを境界にする-f86f0821/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agent-permission設計-合成アウトカムを境界にする-f86f0821/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/agent-permission設計-合成アウトカムを境界にする-f86f0821/index.html"
 ---

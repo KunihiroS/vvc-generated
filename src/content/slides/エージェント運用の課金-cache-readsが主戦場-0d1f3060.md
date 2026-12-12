@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/エージェント運用の課金-cache-readsが主戦場-0d1f3060/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/エージェント運用の課金-cache-readsが主戦場-0d1f3060/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/エージェント運用の課金-cache-readsが主戦場-0d1f3060/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/エージェント運用の課金-cache-readsが主戦場-0d1f3060/index.html"
 ---

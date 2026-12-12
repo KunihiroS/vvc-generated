@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/mantis-skills-セキュリティレビュー支援の安全な読み解き-caf1f318/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/mantis-skills-セキュリティレビュー支援の安全な読み解き-caf1f318/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/mantis-skills-セキュリティレビュー支援の安全な読み解き-caf1f318/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/mantis-skills-セキュリティレビュー支援の安全な読み解き-caf1f318/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ai-agent-context-security-出自と権限を分離して事故を防ぐ-54b5c0c1/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ai-agent-context-security-出自と権限を分離して事故を防ぐ-54b5c0c1/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ai-agent-context-security-出自と権限を分離して事故を防ぐ-54b5c0c1/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/ai-agent-context-security-出自と権限を分離して事故を防ぐ-54b5c0c1/index.html"
 ---

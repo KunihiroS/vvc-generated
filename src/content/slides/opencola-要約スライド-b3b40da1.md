@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/opencola-要約スライド-b3b40da1/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/opencola-要約スライド-b3b40da1/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/opencola-要約スライド-b3b40da1/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/opencola-要約スライド-b3b40da1/index.html"
 ---

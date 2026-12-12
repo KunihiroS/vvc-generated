@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/strands-decider-2b-意思決定モデル入門-1bf92f51/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/strands-decider-2b-意思決定モデル入門-1bf92f51/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/strands-decider-2b-意思決定モデル入門-1bf92f51/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/strands-decider-2b-意思決定モデル入門-1bf92f51/index.html"
 ---

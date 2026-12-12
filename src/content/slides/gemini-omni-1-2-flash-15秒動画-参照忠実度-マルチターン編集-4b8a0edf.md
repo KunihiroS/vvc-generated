@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gemini-omni-1-2-flash-15秒動画-参照忠実度-マルチターン編集-4b8a0edf/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gemini-omni-1-2-flash-15秒動画-参照忠実度-マルチターン編集-4b8a0edf/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gemini-omni-1-2-flash-15秒動画-参照忠実度-マルチターン編集-4b8a0edf/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/gemini-omni-1-2-flash-15秒動画-参照忠実度-マルチターン編集-4b8a0edf/index.html"
 ---

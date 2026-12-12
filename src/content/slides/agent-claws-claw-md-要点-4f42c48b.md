@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/agent-claws-claw-md-要点-4f42c48b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/agent-claws-claw-md-要点-4f42c48b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/agent-claws-claw-md-要点-4f42c48b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/agent-claws-claw-md-要点-4f42c48b/index.html"
 ---

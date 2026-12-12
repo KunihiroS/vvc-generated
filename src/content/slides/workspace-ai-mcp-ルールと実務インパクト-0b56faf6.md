@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/workspace-ai-mcp-ルールと実務インパクト-0b56faf6/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/workspace-ai-mcp-ルールと実務インパクト-0b56faf6/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/workspace-ai-mcp-ルールと実務インパクト-0b56faf6/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/workspace-ai-mcp-ルールと実務インパクト-0b56faf6/index.html"
 ---

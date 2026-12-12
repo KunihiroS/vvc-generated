@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/patchloom-aiエージェントの安全な構造化ファイル編集-e8da3b0d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/patchloom-aiエージェントの安全な構造化ファイル編集-e8da3b0d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/patchloom-aiエージェントの安全な構造化ファイル編集-e8da3b0d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/patchloom-aiエージェントの安全な構造化ファイル編集-e8da3b0d/index.html"
 ---

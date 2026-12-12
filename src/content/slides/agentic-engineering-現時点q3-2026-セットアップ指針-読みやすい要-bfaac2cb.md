@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-engineering-現時点q3-2026-セットアップ指針-読みやすい要-bfaac2cb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-engineering-現時点q3-2026-セットアップ指針-読みやすい要-bfaac2cb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agentic-engineering-現時点q3-2026-セットアップ指針-読みやすい要-bfaac2cb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/agentic-engineering-現時点q3-2026-セットアップ指針-読みやすい要-bfaac2cb/index.html"
 ---

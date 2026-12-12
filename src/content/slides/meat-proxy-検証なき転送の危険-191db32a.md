@@ -7,7 +7,7 @@ slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/meat-proxy-�
 kind: "visual-summary-deck"
 featured: true
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/meat-proxy-検証なき転送の危険-191db32a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/meat-proxy-検証なき転送の危険-191db32a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/meat-proxy-検証なき転送の危険-191db32a/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/auto-ontology-読みものスライド-d4030a89/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/auto-ontology-読みものスライド-d4030a89/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/auto-ontology-読みものスライド-d4030a89/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/auto-ontology-読みものスライド-d4030a89/index.html"
 ---

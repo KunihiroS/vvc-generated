@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pi-jev-browser-観測ベース意思決定と停止-検証の境界-309a4077/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pi-jev-browser-観測ベース意思決定と停止-検証の境界-309a4077/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pi-jev-browser-観測ベース意思決定と停止-検証の境界-309a4077/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/pi-jev-browser-観測ベース意思決定と停止-検証の境界-309a4077/index.html"
 ---

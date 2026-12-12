@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ai-trains-ai-二重rlでaiをaiに訓練する-2393a8c1/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ai-trains-ai-二重rlでaiをaiに訓練する-2393a8c1/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ai-trains-ai-二重rlでaiをaiに訓練する-2393a8c1/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/ai-trains-ai-二重rlでaiをaiに訓練する-2393a8c1/index.html"
 ---

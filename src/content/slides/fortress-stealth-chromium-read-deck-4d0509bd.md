@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/fortress-stealth-chromium-read-deck-4d0509bd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/fortress-stealth-chromium-read-deck-4d0509bd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/fortress-stealth-chromium-read-deck-4d0509bd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/fortress-stealth-chromium-read-deck-4d0509bd/index.html"
 ---

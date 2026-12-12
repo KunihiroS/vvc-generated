@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/weird-の未来と-ai-による価値の移動-90c7dd9c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/weird-の未来と-ai-による価値の移動-90c7dd9c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/weird-の未来と-ai-による価値の移動-90c7dd9c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/weird-の未来と-ai-による価値の移動-90c7dd9c/index.html"
 ---

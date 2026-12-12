@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/harness-loop-graph-aiエージェント失敗の-場所-e9374dd6/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/harness-loop-graph-aiエージェント失敗の-場所-e9374dd6/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/harness-loop-graph-aiエージェント失敗の-場所-e9374dd6/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/harness-loop-graph-aiエージェント失敗の-場所-e9374dd6/index.html"
 ---

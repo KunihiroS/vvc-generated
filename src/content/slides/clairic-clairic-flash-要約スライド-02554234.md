@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/clairic-clairic-flash-要約スライド-02554234/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/clairic-clairic-flash-要約スライド-02554234/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/clairic-clairic-flash-要約スライド-02554234/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/clairic-clairic-flash-要約スライド-02554234/index.html"
 ---

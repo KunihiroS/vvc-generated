@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/meta-操作ログai学習の停止と信頼問題-0f999c74/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/meta-操作ログai学習の停止と信頼問題-0f999c74/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/meta-操作ログai学習の停止と信頼問題-0f999c74/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/meta-操作ログai学習の停止と信頼問題-0f999c74/index.html"
 ---

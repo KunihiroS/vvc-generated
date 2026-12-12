@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/圧縮で見る-研究エージェントはなぜ過学習しにくいのか-ddd28b5f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/圧縮で見る-研究エージェントはなぜ過学習しにくいのか-ddd28b5f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/圧縮で見る-研究エージェントはなぜ過学習しにくいのか-ddd28b5f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/圧縮で見る-研究エージェントはなぜ過学習しにくいのか-ddd28b5f/index.html"
 ---

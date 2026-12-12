@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/private-safety-processing-安全とプライバシーを両立する-信号だ-7d2c926e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/private-safety-processing-安全とプライバシーを両立する-信号だ-7d2c926e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/private-safety-processing-安全とプライバシーを両立する-信号だ-7d2c926e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/private-safety-processing-安全とプライバシーを両立する-信号だ-7d2c926e/index.html"
 ---

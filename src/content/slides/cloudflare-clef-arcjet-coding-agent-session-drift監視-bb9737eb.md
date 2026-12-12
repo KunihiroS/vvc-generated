@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cloudflare-clef-arcjet-coding-agent-session-drift監視-bb9737eb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cloudflare-clef-arcjet-coding-agent-session-drift監視-bb9737eb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cloudflare-clef-arcjet-coding-agent-session-drift監視-bb9737eb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/cloudflare-clef-arcjet-coding-agent-session-drift監視-bb9737eb/index.html"
 ---

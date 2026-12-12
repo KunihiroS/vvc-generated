@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/codemode-読みものスライド-48432e86/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/codemode-読みものスライド-48432e86/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/codemode-読みものスライド-48432e86/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/codemode-読みものスライド-48432e86/index.html"
 ---

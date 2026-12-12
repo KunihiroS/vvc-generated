@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm脆弱性パッチの安全性検証-flawedとは何か-ef2b5b44/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm脆弱性パッチの安全性検証-flawedとは何か-ef2b5b44/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm脆弱性パッチの安全性検証-flawedとは何か-ef2b5b44/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/llm脆弱性パッチの安全性検証-flawedとは何か-ef2b5b44/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/英国-カードなし決済-aiエージェント実購入-fcaサンドボック-501f75e9/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/英国-カードなし決済-aiエージェント実購入-fcaサンドボック-501f75e9/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/英国-カードなし決済-aiエージェント実購入-fcaサンドボック-501f75e9/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/英国-カードなし決済-aiエージェント実購入-fcaサンドボック-501f75e9/index.html"
 ---

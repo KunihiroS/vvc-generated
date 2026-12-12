@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/eval-hillclimbing-自分を騙さない運用-54ffaebb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/eval-hillclimbing-自分を騙さない運用-54ffaebb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/eval-hillclimbing-自分を騙さない運用-54ffaebb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/eval-hillclimbing-自分を騙さない運用-54ffaebb/index.html"
 ---

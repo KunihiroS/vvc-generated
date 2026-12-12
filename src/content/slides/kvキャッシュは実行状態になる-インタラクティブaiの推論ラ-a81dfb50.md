@@ -7,7 +7,7 @@ slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/kvキャッ�
 kind: "visual-summary-deck"
 featured: true
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/kvキャッシュは実行状態になる-インタラクティブaiの推論ラ-a81dfb50/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/kvキャッシュは実行状態になる-インタラクティブaiの推論ラ-a81dfb50/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/kvキャッシュは実行状態になる-インタラクティブaiの推論ラ-a81dfb50/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llmエージェント比較-muse-wonder-vs-claude-fable-5-1-性能-コスト-拒-f2b966dd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llmエージェント比較-muse-wonder-vs-claude-fable-5-1-性能-コスト-拒-f2b966dd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llmエージェント比較-muse-wonder-vs-claude-fable-5-1-性能-コスト-拒-f2b966dd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/llmエージェント比較-muse-wonder-vs-claude-fable-5-1-性能-コスト-拒-f2b966dd/index.html"
 ---

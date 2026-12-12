@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/圧縮とllm-同じ数理の上で-c8f0419e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/圧縮とllm-同じ数理の上で-c8f0419e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/圧縮とllm-同じ数理の上で-c8f0419e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/圧縮とllm-同じ数理の上で-c8f0419e/index.html"
 ---

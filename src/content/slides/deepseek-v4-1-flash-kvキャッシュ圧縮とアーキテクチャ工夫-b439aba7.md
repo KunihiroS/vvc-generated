@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/deepseek-v4-1-flash-kvキャッシュ圧縮とアーキテクチャ工夫-b439aba7/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/deepseek-v4-1-flash-kvキャッシュ圧縮とアーキテクチャ工夫-b439aba7/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/deepseek-v4-1-flash-kvキャッシュ圧縮とアーキテクチャ工夫-b439aba7/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/deepseek-v4-1-flash-kvキャッシュ圧縮とアーキテクチャ工夫-b439aba7/index.html"
 ---

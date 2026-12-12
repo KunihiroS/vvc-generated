@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/jepaで学んだのに制御できない理由-lemario教訓-8b13750a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/jepaで学んだのに制御できない理由-lemario教訓-8b13750a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/jepaで学んだのに制御できない理由-lemario教訓-8b13750a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/jepaで学んだのに制御できない理由-lemario教訓-8b13750a/index.html"
 ---

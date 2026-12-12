@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/freebuff-codebuffai-freebuff-整理-マルチエージェント開発支援-74407826/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/freebuff-codebuffai-freebuff-整理-マルチエージェント開発支援-74407826/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/freebuff-codebuffai-freebuff-整理-マルチエージェント開発支援-74407826/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/freebuff-codebuffai-freebuff-整理-マルチエージェント開発支援-74407826/index.html"
 ---

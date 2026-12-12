@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openspec-仕様-変更単位で固めるaiコーディング-fdf8521c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openspec-仕様-変更単位で固めるaiコーディング-fdf8521c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openspec-仕様-変更単位で固めるaiコーディング-fdf8521c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/openspec-仕様-変更単位で固めるaiコーディング-fdf8521c/index.html"
 ---

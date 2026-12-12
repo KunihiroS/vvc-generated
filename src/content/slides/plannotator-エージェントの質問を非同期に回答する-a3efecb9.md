@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/plannotator-エージェントの質問を非同期に回答する-a3efecb9/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/plannotator-エージェントの質問を非同期に回答する-a3efecb9/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/plannotator-エージェントの質問を非同期に回答する-a3efecb9/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/plannotator-エージェントの質問を非同期に回答する-a3efecb9/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/qdata-v1-6-0-読解デッキ-cebce244/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/qdata-v1-6-0-読解デッキ-cebce244/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/qdata-v1-6-0-読解デッキ-cebce244/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/qdata-v1-6-0-読解デッキ-cebce244/index.html"
 ---

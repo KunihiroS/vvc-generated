@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/pentimento-planの状態と系譜を取り戻すcli-c28365be/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/pentimento-planの状態と系譜を取り戻すcli-c28365be/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/pentimento-planの状態と系譜を取り戻すcli-c28365be/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/pentimento-planの状態と系譜を取り戻すcli-c28365be/index.html"
 ---

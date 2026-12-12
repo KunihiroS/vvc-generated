@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/openai安全研究者解雇-萎縮効果かポリシー違反か-58c2b5ab/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/openai安全研究者解雇-萎縮効果かポリシー違反か-58c2b5ab/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/openai安全研究者解雇-萎縮効果かポリシー違反か-58c2b5ab/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/openai安全研究者解雇-萎縮効果かポリシー違反か-58c2b5ab/index.html"
 ---

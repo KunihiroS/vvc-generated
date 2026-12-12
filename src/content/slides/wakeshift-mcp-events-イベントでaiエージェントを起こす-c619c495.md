@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/wakeshift-mcp-events-イベントでaiエージェントを起こす-c619c495/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/wakeshift-mcp-events-イベントでaiエージェントを起こす-c619c495/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/wakeshift-mcp-events-イベントでaiエージェントを起こす-c619c495/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/wakeshift-mcp-events-イベントでaiエージェントを起こす-c619c495/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/panel-研究者向け統合エージェント作業環境-要点スライド-97f665e8/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/panel-研究者向け統合エージェント作業環境-要点スライド-97f665e8/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/panel-研究者向け統合エージェント作業環境-要点スライド-97f665e8/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/panel-研究者向け統合エージェント作業環境-要点スライド-97f665e8/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/rsa破綻の噂-論点整理-c23fc823/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/rsa破綻の噂-論点整理-c23fc823/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/rsa破綻の噂-論点整理-c23fc823/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/rsa破綻の噂-論点整理-c23fc823/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/plato-s-key-回転-スケールで表現転移-184d49a5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/plato-s-key-回転-スケールで表現転移-184d49a5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/plato-s-key-回転-スケールで表現転移-184d49a5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/plato-s-key-回転-スケールで表現転移-184d49a5/index.html"
 ---

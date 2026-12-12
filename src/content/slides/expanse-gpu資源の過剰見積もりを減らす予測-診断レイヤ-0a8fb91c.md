@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/expanse-gpu資源の過剰見積もりを減らす予測-診断レイヤ-0a8fb91c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/expanse-gpu資源の過剰見積もりを減らす予測-診断レイヤ-0a8fb91c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/expanse-gpu資源の過剰見積もりを減らす予測-診断レイヤ-0a8fb91c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/expanse-gpu資源の過剰見積もりを減らす予測-診断レイヤ-0a8fb91c/index.html"
 ---

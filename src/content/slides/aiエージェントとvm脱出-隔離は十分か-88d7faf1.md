@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/aiエージェントとvm脱出-隔離は十分か-88d7faf1/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/aiエージェントとvm脱出-隔離は十分か-88d7faf1/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/aiエージェントとvm脱出-隔離は十分か-88d7faf1/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/aiエージェントとvm脱出-隔離は十分か-88d7faf1/index.html"
 ---

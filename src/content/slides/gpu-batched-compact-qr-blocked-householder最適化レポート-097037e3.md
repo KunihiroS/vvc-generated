@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/gpu-batched-compact-qr-blocked-householder最適化レポート-097037e3/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/gpu-batched-compact-qr-blocked-householder最適化レポート-097037e3/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/gpu-batched-compact-qr-blocked-householder最適化レポート-097037e3/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/gpu-batched-compact-qr-blocked-householder最適化レポート-097037e3/index.html"
 ---

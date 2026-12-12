@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ai文章生成は当面-脅威になりにくい-のか-3dfd51f8/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ai文章生成は当面-脅威になりにくい-のか-3dfd51f8/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/ai文章生成は当面-脅威になりにくい-のか-3dfd51f8/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/ai文章生成は当面-脅威になりにくい-のか-3dfd51f8/index.html"
 ---

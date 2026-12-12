@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/mcpセキュリティ論争の転換点-7e65b87c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/mcpセキュリティ論争の転換点-7e65b87c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/mcpセキュリティ論争の転換点-7e65b87c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/mcpセキュリティ論争の転換点-7e65b87c/index.html"
 ---

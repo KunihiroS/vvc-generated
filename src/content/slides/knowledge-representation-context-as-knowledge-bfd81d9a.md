@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/knowledge-representation-context-as-knowledge-bfd81d9a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/knowledge-representation-context-as-knowledge-bfd81d9a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/knowledge-representation-context-as-knowledge-bfd81d9a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/knowledge-representation-context-as-knowledge-bfd81d9a/index.html"
 ---

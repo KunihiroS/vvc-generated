@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/doory-要点スライド-a43e79ba/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/doory-要点スライド-a43e79ba/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/doory-要点スライド-a43e79ba/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/doory-要点スライド-a43e79ba/index.html"
 ---

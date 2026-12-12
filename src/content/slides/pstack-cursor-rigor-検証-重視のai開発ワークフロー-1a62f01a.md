@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pstack-cursor-rigor-検証-重視のai開発ワークフロー-1a62f01a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pstack-cursor-rigor-検証-重視のai開発ワークフロー-1a62f01a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pstack-cursor-rigor-検証-重視のai開発ワークフロー-1a62f01a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/pstack-cursor-rigor-検証-重視のai開発ワークフロー-1a62f01a/index.html"
 ---

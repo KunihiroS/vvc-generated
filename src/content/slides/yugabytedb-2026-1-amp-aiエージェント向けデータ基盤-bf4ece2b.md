@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/yugabytedb-2026-1-amp-aiエージェント向けデータ基盤-bf4ece2b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/yugabytedb-2026-1-amp-aiエージェント向けデータ基盤-bf4ece2b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/yugabytedb-2026-1-amp-aiエージェント向けデータ基盤-bf4ece2b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/yugabytedb-2026-1-amp-aiエージェント向けデータ基盤-bf4ece2b/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/pydantic-deepagents-live-run-forking入門-2f6e23b7/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/pydantic-deepagents-live-run-forking入門-2f6e23b7/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/pydantic-deepagents-live-run-forking入門-2f6e23b7/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/pydantic-deepagents-live-run-forking入門-2f6e23b7/index.html"
 ---

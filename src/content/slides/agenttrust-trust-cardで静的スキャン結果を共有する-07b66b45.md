@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agenttrust-trust-cardで静的スキャン結果を共有する-07b66b45/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agenttrust-trust-cardで静的スキャン結果を共有する-07b66b45/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/agenttrust-trust-cardで静的スキャン結果を共有する-07b66b45/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/agenttrust-trust-cardで静的スキャン結果を共有する-07b66b45/index.html"
 ---

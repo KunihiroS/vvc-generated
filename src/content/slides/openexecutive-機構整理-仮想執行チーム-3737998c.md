@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/openexecutive-機構整理-仮想執行チーム-3737998c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/openexecutive-機構整理-仮想執行チーム-3737998c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/openexecutive-機構整理-仮想執行チーム-3737998c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/openexecutive-機構整理-仮想執行チーム-3737998c/index.html"
 ---

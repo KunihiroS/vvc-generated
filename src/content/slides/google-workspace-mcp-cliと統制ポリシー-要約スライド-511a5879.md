@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/google-workspace-mcp-cliと統制ポリシー-要約スライド-511a5879/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/google-workspace-mcp-cliと統制ポリシー-要約スライド-511a5879/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/google-workspace-mcp-cliと統制ポリシー-要約スライド-511a5879/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/google-workspace-mcp-cliと統制ポリシー-要約スライド-511a5879/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/nano-banana-gemini-api画像生成を制作基盤として読む-2d8cf472/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/nano-banana-gemini-api画像生成を制作基盤として読む-2d8cf472/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/nano-banana-gemini-api画像生成を制作基盤として読む-2d8cf472/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/nano-banana-gemini-api画像生成を制作基盤として読む-2d8cf472/index.html"
 ---

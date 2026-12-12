@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/中国版-hugging-face-模力方舟-moark-の-算力適応-と-エコシステ-fa0b85dd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/中国版-hugging-face-模力方舟-moark-の-算力適応-と-エコシステ-fa0b85dd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/中国版-hugging-face-模力方舟-moark-の-算力適応-と-エコシステ-fa0b85dd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/中国版-hugging-face-模力方舟-moark-の-算力適応-と-エコシステ-fa0b85dd/index.html"
 ---

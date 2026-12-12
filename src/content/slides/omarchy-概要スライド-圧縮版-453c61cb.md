@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/omarchy-概要スライド-圧縮版-453c61cb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/omarchy-概要スライド-圧縮版-453c61cb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/omarchy-概要スライド-圧縮版-453c61cb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/omarchy-概要スライド-圧縮版-453c61cb/index.html"
 ---
