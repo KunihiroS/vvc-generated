@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/velorn統合ai動画ワークステーション-edce9a7a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/velorn統合ai動画ワークステーション-edce9a7a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/velorn統合ai動画ワークステーション-edce9a7a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/velorn統合ai動画ワークステーション-edce9a7a/index.html"
 ---

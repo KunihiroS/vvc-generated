@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/tuiをやめ-ネイティブuiへ戻るべき理由-6e6cdb9f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/tuiをやめ-ネイティブuiへ戻るべき理由-6e6cdb9f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/tuiをやめ-ネイティブuiへ戻るべき理由-6e6cdb9f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/tuiをやめ-ネイティブuiへ戻るべき理由-6e6cdb9f/index.html"
 ---

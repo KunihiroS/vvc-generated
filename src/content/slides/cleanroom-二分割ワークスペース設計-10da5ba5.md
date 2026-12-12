@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/cleanroom-二分割ワークスペース設計-10da5ba5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/cleanroom-二分割ワークスペース設計-10da5ba5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/cleanroom-二分割ワークスペース設計-10da5ba5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/cleanroom-二分割ワークスペース設計-10da5ba5/index.html"
 ---

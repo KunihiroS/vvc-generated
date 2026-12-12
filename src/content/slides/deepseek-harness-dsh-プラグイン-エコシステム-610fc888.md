@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/deepseek-harness-dsh-プラグイン-エコシステム-610fc888/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/deepseek-harness-dsh-プラグイン-エコシステム-610fc888/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/deepseek-harness-dsh-プラグイン-エコシステム-610fc888/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/deepseek-harness-dsh-プラグイン-エコシステム-610fc888/index.html"
 ---

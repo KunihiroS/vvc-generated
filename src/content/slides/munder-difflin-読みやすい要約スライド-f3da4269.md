@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/munder-difflin-読みやすい要約スライド-f3da4269/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/munder-difflin-読みやすい要約スライド-f3da4269/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/munder-difflin-読みやすい要約スライド-f3da4269/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/munder-difflin-読みやすい要約スライド-f3da4269/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/coasty-computer-use-api-設計指針まとめ-圧縮スライド-5f2a1a72/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/coasty-computer-use-api-設計指針まとめ-圧縮スライド-5f2a1a72/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/coasty-computer-use-api-設計指針まとめ-圧縮スライド-5f2a1a72/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/coasty-computer-use-api-設計指針まとめ-圧縮スライド-5f2a1a72/index.html"
 ---

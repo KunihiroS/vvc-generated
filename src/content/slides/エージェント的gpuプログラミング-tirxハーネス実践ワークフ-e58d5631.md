@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/エージェント的gpuプログラミング-tirxハーネス実践ワークフ-e58d5631/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/エージェント的gpuプログラミング-tirxハーネス実践ワークフ-e58d5631/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/エージェント的gpuプログラミング-tirxハーネス実践ワークフ-e58d5631/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/エージェント的gpuプログラミング-tirxハーネス実践ワークフ-e58d5631/index.html"
 ---

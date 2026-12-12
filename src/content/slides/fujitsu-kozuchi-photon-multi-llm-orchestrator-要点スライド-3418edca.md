@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/fujitsu-kozuchi-photon-multi-llm-orchestrator-要点スライド-3418edca/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/fujitsu-kozuchi-photon-multi-llm-orchestrator-要点スライド-3418edca/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/fujitsu-kozuchi-photon-multi-llm-orchestrator-要点スライド-3418edca/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/fujitsu-kozuchi-photon-multi-llm-orchestrator-要点スライド-3418edca/index.html"
 ---

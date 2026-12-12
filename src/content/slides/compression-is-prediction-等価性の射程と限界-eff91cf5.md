@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/compression-is-prediction-等価性の射程と限界-eff91cf5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/compression-is-prediction-等価性の射程と限界-eff91cf5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/compression-is-prediction-等価性の射程と限界-eff91cf5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/compression-is-prediction-等価性の射程と限界-eff91cf5/index.html"
 ---

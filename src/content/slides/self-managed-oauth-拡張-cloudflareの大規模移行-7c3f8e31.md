@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/self-managed-oauth-拡張-cloudflareの大規模移行-7c3f8e31/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/self-managed-oauth-拡張-cloudflareの大規模移行-7c3f8e31/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/self-managed-oauth-拡張-cloudflareの大規模移行-7c3f8e31/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/self-managed-oauth-拡張-cloudflareの大規模移行-7c3f8e31/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hail-aiエージェント通信基盤-電話-sms-メール-38c289de/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hail-aiエージェント通信基盤-電話-sms-メール-38c289de/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/hail-aiエージェント通信基盤-電話-sms-メール-38c289de/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/hail-aiエージェント通信基盤-電話-sms-メール-38c289de/index.html"
 ---

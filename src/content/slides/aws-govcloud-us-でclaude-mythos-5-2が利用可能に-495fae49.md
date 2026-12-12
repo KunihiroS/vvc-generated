@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aws-govcloud-us-でclaude-mythos-5-2が利用可能に-495fae49/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aws-govcloud-us-でclaude-mythos-5-2が利用可能に-495fae49/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aws-govcloud-us-でclaude-mythos-5-2が利用可能に-495fae49/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/aws-govcloud-us-でclaude-mythos-5-2が利用可能に-495fae49/index.html"
 ---

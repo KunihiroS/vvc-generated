@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/attentionが切り拓いた言語ai-d94b3e3a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/attentionが切り拓いた言語ai-d94b3e3a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/attentionが切り拓いた言語ai-d94b3e3a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/attentionが切り拓いた言語ai-d94b3e3a/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/lix-cppnix派生-要約スライド-a0275e8e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/lix-cppnix派生-要約スライド-a0275e8e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/lix-cppnix派生-要約スライド-a0275e8e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/lix-cppnix派生-要約スライド-a0275e8e/index.html"
 ---

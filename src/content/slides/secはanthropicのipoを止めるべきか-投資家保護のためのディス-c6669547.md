@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/secはanthropicのipoを止めるべきか-投資家保護のためのディス-c6669547/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/secはanthropicのipoを止めるべきか-投資家保護のためのディス-c6669547/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/secはanthropicのipoを止めるべきか-投資家保護のためのディス-c6669547/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/secはanthropicのipoを止めるべきか-投資家保護のためのディス-c6669547/index.html"
 ---

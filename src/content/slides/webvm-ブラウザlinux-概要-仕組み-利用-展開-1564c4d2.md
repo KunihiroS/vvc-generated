@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/webvm-ブラウザlinux-概要-仕組み-利用-展開-1564c4d2/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/webvm-ブラウザlinux-概要-仕組み-利用-展開-1564c4d2/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/webvm-ブラウザlinux-概要-仕組み-利用-展開-1564c4d2/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/webvm-ブラウザlinux-概要-仕組み-利用-展開-1564c4d2/index.html"
 ---

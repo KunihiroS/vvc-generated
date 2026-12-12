@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/ostoyae-dag化するコーディングエージェント-ジョブランナー-db73f1eb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/ostoyae-dag化するコーディングエージェント-ジョブランナー-db73f1eb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/ostoyae-dag化するコーディングエージェント-ジョブランナー-db73f1eb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/ostoyae-dag化するコーディングエージェント-ジョブランナー-db73f1eb/index.html"
 ---

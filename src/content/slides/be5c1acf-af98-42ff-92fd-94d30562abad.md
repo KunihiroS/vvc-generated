@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/be5c1acf-af98-42ff-92fd-94d30562abad/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/be5c1acf-af98-42ff-92fd-94d30562abad/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/be5c1acf-af98-42ff-92fd-94d30562abad/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/be5c1acf-af98-42ff-92fd-94d30562abad/index.html"
 ---

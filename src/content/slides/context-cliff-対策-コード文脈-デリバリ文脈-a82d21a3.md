@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/context-cliff-対策-コード文脈-デリバリ文脈-a82d21a3/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/context-cliff-対策-コード文脈-デリバリ文脈-a82d21a3/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/context-cliff-対策-コード文脈-デリバリ文脈-a82d21a3/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/context-cliff-対策-コード文脈-デリバリ文脈-a82d21a3/index.html"
 ---

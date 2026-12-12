@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/transformers-vllm-手書き最適化の自動化-3ea2c333/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/transformers-vllm-手書き最適化の自動化-3ea2c333/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/transformers-vllm-手書き最適化の自動化-3ea2c333/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/transformers-vllm-手書き最適化の自動化-3ea2c333/index.html"
 ---

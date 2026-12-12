@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/memorysync-永続メモリの仕組み-圧縮スライド-ea95ce7d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/memorysync-永続メモリの仕組み-圧縮スライド-ea95ce7d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/memorysync-永続メモリの仕組み-圧縮スライド-ea95ce7d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/memorysync-永続メモリの仕組み-圧縮スライド-ea95ce7d/index.html"
 ---

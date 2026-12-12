@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/seacat開発-aiエージェント運用の一年-要旨スライド-76cf6f59/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/seacat開発-aiエージェント運用の一年-要旨スライド-76cf6f59/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/seacat開発-aiエージェント運用の一年-要旨スライド-76cf6f59/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/seacat開発-aiエージェント運用の一年-要旨スライド-76cf6f59/index.html"
 ---

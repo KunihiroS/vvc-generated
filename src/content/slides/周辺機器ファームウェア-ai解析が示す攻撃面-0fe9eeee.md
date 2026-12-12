@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/周辺機器ファームウェア-ai解析が示す攻撃面-0fe9eeee/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/周辺機器ファームウェア-ai解析が示す攻撃面-0fe9eeee/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/周辺機器ファームウェア-ai解析が示す攻撃面-0fe9eeee/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/周辺機器ファームウェア-ai解析が示す攻撃面-0fe9eeee/index.html"
 ---

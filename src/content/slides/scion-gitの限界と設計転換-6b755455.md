@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/scion-gitの限界と設計転換-6b755455/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/scion-gitの限界と設計転換-6b755455/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/scion-gitの限界と設計転換-6b755455/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/scion-gitの限界と設計転換-6b755455/index.html"
 ---

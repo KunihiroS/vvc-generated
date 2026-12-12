@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/llm自己書き換え-推論から重み編集へ-2eedd0b8/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/llm自己書き換え-推論から重み編集へ-2eedd0b8/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/llm自己書き換え-推論から重み編集へ-2eedd0b8/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/llm自己書き換え-推論から重み編集へ-2eedd0b8/index.html"
 ---

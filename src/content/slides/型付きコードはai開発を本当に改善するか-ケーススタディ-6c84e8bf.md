@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/型付きコードはai開発を本当に改善するか-ケーススタディ-6c84e8bf/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/型付きコードはai開発を本当に改善するか-ケーススタディ-6c84e8bf/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/型付きコードはai開発を本当に改善するか-ケーススタディ-6c84e8bf/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/型付きコードはai開発を本当に改善するか-ケーススタディ-6c84e8bf/index.html"
 ---

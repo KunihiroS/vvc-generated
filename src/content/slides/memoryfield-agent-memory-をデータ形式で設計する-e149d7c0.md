@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/memoryfield-agent-memory-をデータ形式で設計する-e149d7c0/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/memoryfield-agent-memory-をデータ形式で設計する-e149d7c0/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/memoryfield-agent-memory-をデータ形式で設計する-e149d7c0/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/memoryfield-agent-memory-をデータ形式で設計する-e149d7c0/index.html"
 ---

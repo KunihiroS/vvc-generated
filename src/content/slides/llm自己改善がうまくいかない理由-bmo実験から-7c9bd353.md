@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/llm自己改善がうまくいかない理由-bmo実験から-7c9bd353/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/llm自己改善がうまくいかない理由-bmo実験から-7c9bd353/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/llm自己改善がうまくいかない理由-bmo実験から-7c9bd353/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/llm自己改善がうまくいかない理由-bmo実験から-7c9bd353/index.html"
 ---

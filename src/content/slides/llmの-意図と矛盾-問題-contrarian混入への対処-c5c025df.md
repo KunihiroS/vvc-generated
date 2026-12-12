@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llmの-意図と矛盾-問題-contrarian混入への対処-c5c025df/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llmの-意図と矛盾-問題-contrarian混入への対処-c5c025df/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llmの-意図と矛盾-問題-contrarian混入への対処-c5c025df/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/llmの-意図と矛盾-問題-contrarian混入への対処-c5c025df/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/llmの位置埋め込み-rope中心の整理-ea7cbd67/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/llmの位置埋め込み-rope中心の整理-ea7cbd67/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/llmの位置埋め込み-rope中心の整理-ea7cbd67/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/llmの位置埋め込み-rope中心の整理-ea7cbd67/index.html"
 ---

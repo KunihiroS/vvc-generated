@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/skillset要約スライド-88f8c6ba/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/skillset要約スライド-88f8c6ba/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/skillset要約スライド-88f8c6ba/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/skillset要約スライド-88f8c6ba/index.html"
 ---

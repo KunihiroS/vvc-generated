@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/albertcode-swe-agent-読みやすい概要-94016597/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/albertcode-swe-agent-読みやすい概要-94016597/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/albertcode-swe-agent-読みやすい概要-94016597/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/albertcode-swe-agent-読みやすい概要-94016597/index.html"
 ---

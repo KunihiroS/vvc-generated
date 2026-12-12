@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiと知的労働-thinkingが趣味になる-要約スライド-baa8cd02/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiと知的労働-thinkingが趣味になる-要約スライド-baa8cd02/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiと知的労働-thinkingが趣味になる-要約スライド-baa8cd02/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/aiと知的労働-thinkingが趣味になる-要約スライド-baa8cd02/index.html"
 ---

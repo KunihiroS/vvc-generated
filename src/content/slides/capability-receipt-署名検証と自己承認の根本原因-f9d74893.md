@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/capability-receipt-署名検証と自己承認の根本原因-f9d74893/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/capability-receipt-署名検証と自己承認の根本原因-f9d74893/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/capability-receipt-署名検証と自己承認の根本原因-f9d74893/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/capability-receipt-署名検証と自己承認の根本原因-f9d74893/index.html"
 ---

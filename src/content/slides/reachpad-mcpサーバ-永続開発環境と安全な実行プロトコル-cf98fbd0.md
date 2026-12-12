@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/reachpad-mcpサーバ-永続開発環境と安全な実行プロトコル-cf98fbd0/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/reachpad-mcpサーバ-永続開発環境と安全な実行プロトコル-cf98fbd0/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/reachpad-mcpサーバ-永続開発環境と安全な実行プロトコル-cf98fbd0/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/reachpad-mcpサーバ-永続開発環境と安全な実行プロトコル-cf98fbd0/index.html"
 ---

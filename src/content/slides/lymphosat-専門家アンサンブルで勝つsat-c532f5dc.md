@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/lymphosat-専門家アンサンブルで勝つsat-c532f5dc/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/lymphosat-専門家アンサンブルで勝つsat-c532f5dc/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/lymphosat-専門家アンサンブルで勝つsat-c532f5dc/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/lymphosat-専門家アンサンブルで勝つsat-c532f5dc/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/lasm-lean-4-webassembly-aot-で多ランタイム展開-42992fdd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/lasm-lean-4-webassembly-aot-で多ランタイム展開-42992fdd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/lasm-lean-4-webassembly-aot-で多ランタイム展開-42992fdd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/lasm-lean-4-webassembly-aot-で多ランタイム展開-42992fdd/index.html"
 ---

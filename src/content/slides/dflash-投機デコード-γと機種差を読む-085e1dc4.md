@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/dflash-投機デコード-γと機種差を読む-085e1dc4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/dflash-投機デコード-γと機種差を読む-085e1dc4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/dflash-投機デコード-γと機種差を読む-085e1dc4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/dflash-投機デコード-γと機種差を読む-085e1dc4/index.html"
 ---

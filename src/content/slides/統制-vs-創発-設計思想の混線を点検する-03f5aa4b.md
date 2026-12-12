@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/統制-vs-創発-設計思想の混線を点検する-03f5aa4b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/統制-vs-創発-設計思想の混線を点検する-03f5aa4b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/統制-vs-創発-設計思想の混線を点検する-03f5aa4b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/統制-vs-創発-設計思想の混線を点検する-03f5aa4b/index.html"
 ---

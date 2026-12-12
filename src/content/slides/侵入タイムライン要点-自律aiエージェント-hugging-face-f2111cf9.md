@@ -7,7 +7,7 @@ slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/侵入タイ
 kind: "visual-summary-deck"
 featured: true
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/侵入タイムライン要点-自律aiエージェント-hugging-face-f2111cf9/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/侵入タイムライン要点-自律aiエージェント-hugging-face-f2111cf9/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/侵入タイムライン要点-自律aiエージェント-hugging-face-f2111cf9/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-classification-as-feature-engineering-0517249d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-classification-as-feature-engineering-0517249d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-classification-as-feature-engineering-0517249d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/llm-classification-as-feature-engineering-0517249d/index.html"
 ---

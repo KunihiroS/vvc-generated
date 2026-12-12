@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/selfbench-読書用スライド-1aadb7e7/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/selfbench-読書用スライド-1aadb7e7/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/selfbench-読書用スライド-1aadb7e7/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/selfbench-読書用スライド-1aadb7e7/index.html"
 ---

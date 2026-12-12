@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/agent-duel-elo投影-gemini-4-neonの見立て-635b3bfa/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/agent-duel-elo投影-gemini-4-neonの見立て-635b3bfa/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/agent-duel-elo投影-gemini-4-neonの見立て-635b3bfa/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/agent-duel-elo投影-gemini-4-neonの見立て-635b3bfa/index.html"
 ---

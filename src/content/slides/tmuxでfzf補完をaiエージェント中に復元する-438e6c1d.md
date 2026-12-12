@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/tmuxでfzf補完をaiエージェント中に復元する-438e6c1d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/tmuxでfzf補完をaiエージェント中に復元する-438e6c1d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/tmuxでfzf補完をaiエージェント中に復元する-438e6c1d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/tmuxでfzf補完をaiエージェント中に復元する-438e6c1d/index.html"
 ---

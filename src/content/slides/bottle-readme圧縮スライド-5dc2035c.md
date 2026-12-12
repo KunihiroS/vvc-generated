@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/bottle-readme圧縮スライド-5dc2035c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/bottle-readme圧縮スライド-5dc2035c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/bottle-readme圧縮スライド-5dc2035c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/bottle-readme圧縮スライド-5dc2035c/index.html"
 ---

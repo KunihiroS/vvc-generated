@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/cloudflare-cli-cf-1-0-要約-htmlスライド-c005748f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/cloudflare-cli-cf-1-0-要約-htmlスライド-c005748f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/cloudflare-cli-cf-1-0-要約-htmlスライド-c005748f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/cloudflare-cli-cf-1-0-要約-htmlスライド-c005748f/index.html"
 ---

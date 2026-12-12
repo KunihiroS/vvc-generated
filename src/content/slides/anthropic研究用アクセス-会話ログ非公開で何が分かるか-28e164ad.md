@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/anthropic研究用アクセス-会話ログ非公開で何が分かるか-28e164ad/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/anthropic研究用アクセス-会話ログ非公開で何が分かるか-28e164ad/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/anthropic研究用アクセス-会話ログ非公開で何が分かるか-28e164ad/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/anthropic研究用アクセス-会話ログ非公開で何が分かるか-28e164ad/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/idr-過剰マージ監査-aiのハイブリッド監査-c852e3f4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/idr-過剰マージ監査-aiのハイブリッド監査-c852e3f4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/idr-過剰マージ監査-aiのハイブリッド監査-c852e3f4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/idr-過剰マージ監査-aiのハイブリッド監査-c852e3f4/index.html"
 ---

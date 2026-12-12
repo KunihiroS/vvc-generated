@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/microsoft-decision-1-読みもの要約-366d11fa/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/microsoft-decision-1-読みもの要約-366d11fa/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/microsoft-decision-1-読みもの要約-366d11fa/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/microsoft-decision-1-読みもの要約-366d11fa/index.html"
 ---

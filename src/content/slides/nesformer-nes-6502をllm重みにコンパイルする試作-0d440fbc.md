@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/nesformer-nes-6502をllm重みにコンパイルする試作-0d440fbc/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/nesformer-nes-6502をllm重みにコンパイルする試作-0d440fbc/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/nesformer-nes-6502をllm重みにコンパイルする試作-0d440fbc/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/nesformer-nes-6502をllm重みにコンパイルする試作-0d440fbc/index.html"
 ---

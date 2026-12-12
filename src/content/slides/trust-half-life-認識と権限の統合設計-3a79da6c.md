@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/trust-half-life-認識と権限の統合設計-3a79da6c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/trust-half-life-認識と権限の統合設計-3a79da6c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/trust-half-life-認識と権限の統合設計-3a79da6c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/trust-half-life-認識と権限の統合設計-3a79da6c/index.html"
 ---

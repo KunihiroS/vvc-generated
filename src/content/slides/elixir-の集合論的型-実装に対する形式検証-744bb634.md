@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/elixir-の集合論的型-実装に対する形式検証-744bb634/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/elixir-の集合論的型-実装に対する形式検証-744bb634/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/elixir-の集合論的型-実装に対する形式検証-744bb634/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/elixir-の集合論的型-実装に対する形式検証-744bb634/index.html"
 ---

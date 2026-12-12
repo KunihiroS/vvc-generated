@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/rivet-actors-要約スライド-1b14378d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/rivet-actors-要約スライド-1b14378d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/rivet-actors-要約スライド-1b14378d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/rivet-actors-要約スライド-1b14378d/index.html"
 ---

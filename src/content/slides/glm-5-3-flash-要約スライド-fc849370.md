@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/glm-5-3-flash-要約スライド-fc849370/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/glm-5-3-flash-要約スライド-fc849370/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/glm-5-3-flash-要約スライド-fc849370/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/glm-5-3-flash-要約スライド-fc849370/index.html"
 ---

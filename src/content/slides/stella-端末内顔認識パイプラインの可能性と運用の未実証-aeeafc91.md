@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/stella-端末内顔認識パイプラインの可能性と運用の未実証-aeeafc91/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/stella-端末内顔認識パイプラインの可能性と運用の未実証-aeeafc91/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/stella-端末内顔認識パイプラインの可能性と運用の未実証-aeeafc91/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/stella-端末内顔認識パイプラインの可能性と運用の未実証-aeeafc91/index.html"
 ---

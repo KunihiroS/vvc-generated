@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/aiが数学で-勝っている-理由-作業記憶ボトルネック仮説-bf5ece7e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/aiが数学で-勝っている-理由-作業記憶ボトルネック仮説-bf5ece7e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/aiが数学で-勝っている-理由-作業記憶ボトルネック仮説-bf5ece7e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/aiが数学で-勝っている-理由-作業記憶ボトルネック仮説-bf5ece7e/index.html"
 ---

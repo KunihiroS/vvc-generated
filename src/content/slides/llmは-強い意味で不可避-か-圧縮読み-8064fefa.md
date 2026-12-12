@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llmは-強い意味で不可避-か-圧縮読み-8064fefa/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llmは-強い意味で不可避-か-圧縮読み-8064fefa/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/llmは-強い意味で不可避-か-圧縮読み-8064fefa/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/llmは-強い意味で不可避-か-圧縮読み-8064fefa/index.html"
 ---

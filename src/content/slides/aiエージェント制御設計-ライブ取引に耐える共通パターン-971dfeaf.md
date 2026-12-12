@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/aiエージェント制御設計-ライブ取引に耐える共通パターン-971dfeaf/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/aiエージェント制御設計-ライブ取引に耐える共通パターン-971dfeaf/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/aiエージェント制御設計-ライブ取引に耐える共通パターン-971dfeaf/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/aiエージェント制御設計-ライブ取引に耐える共通パターン-971dfeaf/index.html"
 ---

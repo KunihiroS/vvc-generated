@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aws-lambda-web-functions-httpネイティブな新実行形態-0e012e4c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aws-lambda-web-functions-httpネイティブな新実行形態-0e012e4c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aws-lambda-web-functions-httpネイティブな新実行形態-0e012e4c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/aws-lambda-web-functions-httpネイティブな新実行形態-0e012e4c/index.html"
 ---

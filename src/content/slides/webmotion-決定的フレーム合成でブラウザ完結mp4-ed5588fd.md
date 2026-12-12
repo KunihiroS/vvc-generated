@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/webmotion-決定的フレーム合成でブラウザ完結mp4-ed5588fd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/webmotion-決定的フレーム合成でブラウザ完結mp4-ed5588fd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/webmotion-決定的フレーム合成でブラウザ完結mp4-ed5588fd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/webmotion-決定的フレーム合成でブラウザ完結mp4-ed5588fd/index.html"
 ---

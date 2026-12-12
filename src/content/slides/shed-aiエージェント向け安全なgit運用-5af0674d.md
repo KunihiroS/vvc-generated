@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/shed-aiエージェント向け安全なgit運用-5af0674d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/shed-aiエージェント向け安全なgit運用-5af0674d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/shed-aiエージェント向け安全なgit運用-5af0674d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/shed-aiエージェント向け安全なgit運用-5af0674d/index.html"
 ---

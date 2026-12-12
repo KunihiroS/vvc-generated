@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/apple-silicon-macos-vm-llama-cpp-11-16-高速化-metal-capability-shim-ab5e5292/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/apple-silicon-macos-vm-llama-cpp-11-16-高速化-metal-capability-shim-ab5e5292/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/apple-silicon-macos-vm-llama-cpp-11-16-高速化-metal-capability-shim-ab5e5292/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/apple-silicon-macos-vm-llama-cpp-11-16-高速化-metal-capability-shim-ab5e5292/index.html"
 ---

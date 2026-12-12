@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/mcp-vs-cli-コンテキスト消費は-eager-lazy-で決まる-9725ea01/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/mcp-vs-cli-コンテキスト消費は-eager-lazy-で決まる-9725ea01/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/mcp-vs-cli-コンテキスト消費は-eager-lazy-で決まる-9725ea01/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/mcp-vs-cli-コンテキスト消費は-eager-lazy-で決まる-9725ea01/index.html"
 ---

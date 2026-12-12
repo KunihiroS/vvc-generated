@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/oak-aiエージェント向け次世代vcs-798a3f7f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/oak-aiエージェント向け次世代vcs-798a3f7f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/oak-aiエージェント向け次世代vcs-798a3f7f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/oak-aiエージェント向け次世代vcs-798a3f7f/index.html"
 ---

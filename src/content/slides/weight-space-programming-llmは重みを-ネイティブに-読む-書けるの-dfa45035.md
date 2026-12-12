@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/weight-space-programming-llmは重みを-ネイティブに-読む-書けるの-dfa45035/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/weight-space-programming-llmは重みを-ネイティブに-読む-書けるの-dfa45035/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/weight-space-programming-llmは重みを-ネイティブに-読む-書けるの-dfa45035/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/weight-space-programming-llmは重みを-ネイティブに-読む-書けるの-dfa45035/index.html"
 ---

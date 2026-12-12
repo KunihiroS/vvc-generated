@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/signal-picker-core-spc-読みデッキ-c6a835dc/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/signal-picker-core-spc-読みデッキ-c6a835dc/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/signal-picker-core-spc-読みデッキ-c6a835dc/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/signal-picker-core-spc-読みデッキ-c6a835dc/index.html"
 ---

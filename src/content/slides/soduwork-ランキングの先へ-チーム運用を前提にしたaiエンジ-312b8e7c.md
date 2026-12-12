@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/soduwork-ランキングの先へ-チーム運用を前提にしたaiエンジ-312b8e7c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/soduwork-ランキングの先へ-チーム運用を前提にしたaiエンジ-312b8e7c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/soduwork-ランキングの先へ-チーム運用を前提にしたaiエンジ-312b8e7c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/soduwork-ランキングの先へ-チーム運用を前提にしたaiエンジ-312b8e7c/index.html"
 ---

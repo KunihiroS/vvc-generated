@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/trynix-preview-nix成果物をブラウザで起動するprレビュー-c13595d7/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/trynix-preview-nix成果物をブラウザで起動するprレビュー-c13595d7/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/trynix-preview-nix成果物をブラウザで起動するprレビュー-c13595d7/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/trynix-preview-nix成果物をブラウザで起動するprレビュー-c13595d7/index.html"
 ---

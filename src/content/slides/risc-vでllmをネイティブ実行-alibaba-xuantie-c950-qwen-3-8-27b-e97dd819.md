@@ -7,7 +7,7 @@ slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/risc-vでllm
 kind: "visual-summary-deck"
 featured: true
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/risc-vでllmをネイティブ実行-alibaba-xuantie-c950-qwen-3-8-27b-e97dd819/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/risc-vでllmをネイティブ実行-alibaba-xuantie-c950-qwen-3-8-27b-e97dd819/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/risc-vでllmをネイティブ実行-alibaba-xuantie-c950-qwen-3-8-27b-e97dd819/index.html"
 ---

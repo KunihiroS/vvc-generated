@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/gsd-task-manager-gsd-task-manager-要約スライド-6be8cd83/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/gsd-task-manager-gsd-task-manager-要約スライド-6be8cd83/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/gsd-task-manager-gsd-task-manager-要約スライド-6be8cd83/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/gsd-task-manager-gsd-task-manager-要約スライド-6be8cd83/index.html"
 ---

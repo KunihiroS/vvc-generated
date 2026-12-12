@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aiとprobable-cause-第4条の境界-f2a3f9e5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aiとprobable-cause-第4条の境界-f2a3f9e5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/aiとprobable-cause-第4条の境界-f2a3f9e5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/aiとprobable-cause-第4条の境界-f2a3f9e5/index.html"
 ---

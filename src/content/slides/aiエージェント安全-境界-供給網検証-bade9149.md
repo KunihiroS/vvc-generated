@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiエージェント安全-境界-供給網検証-bade9149/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiエージェント安全-境界-供給網検証-bade9149/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiエージェント安全-境界-供給網検証-bade9149/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/aiエージェント安全-境界-供給網検証-bade9149/index.html"
 ---

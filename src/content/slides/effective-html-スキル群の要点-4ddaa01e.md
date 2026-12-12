@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/effective-html-スキル群の要点-4ddaa01e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/effective-html-スキル群の要点-4ddaa01e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/effective-html-スキル群の要点-4ddaa01e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/effective-html-スキル群の要点-4ddaa01e/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiコーディングエージェント-定額の罠と価格設計-83fdf0c0/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiコーディングエージェント-定額の罠と価格設計-83fdf0c0/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aiコーディングエージェント-定額の罠と価格設計-83fdf0c0/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/aiコーディングエージェント-定額の罠と価格設計-83fdf0c0/index.html"
 ---

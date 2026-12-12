@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/agent-lightning-v1-0-rlで-ハーネス維持-を狙う軽量フレームワー-7fbc45a1/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/agent-lightning-v1-0-rlで-ハーネス維持-を狙う軽量フレームワー-7fbc45a1/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/agent-lightning-v1-0-rlで-ハーネス維持-を狙う軽量フレームワー-7fbc45a1/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/agent-lightning-v1-0-rlで-ハーネス維持-を狙う軽量フレームワー-7fbc45a1/index.html"
 ---

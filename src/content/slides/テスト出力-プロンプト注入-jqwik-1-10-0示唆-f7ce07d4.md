@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/テスト出力-プロンプト注入-jqwik-1-10-0示唆-f7ce07d4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/テスト出力-プロンプト注入-jqwik-1-10-0示唆-f7ce07d4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/05/テスト出力-プロンプト注入-jqwik-1-10-0示唆-f7ce07d4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/05/テスト出力-プロンプト注入-jqwik-1-10-0示唆-f7ce07d4/index.html"
 ---

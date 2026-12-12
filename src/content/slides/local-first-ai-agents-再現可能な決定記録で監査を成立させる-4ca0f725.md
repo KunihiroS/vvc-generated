@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/local-first-ai-agents-再現可能な決定記録で監査を成立させる-4ca0f725/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/local-first-ai-agents-再現可能な決定記録で監査を成立させる-4ca0f725/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/local-first-ai-agents-再現可能な決定記録で監査を成立させる-4ca0f725/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/local-first-ai-agents-再現可能な決定記録で監査を成立させる-4ca0f725/index.html"
 ---

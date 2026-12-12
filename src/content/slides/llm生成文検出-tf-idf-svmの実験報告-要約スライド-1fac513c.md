@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/llm生成文検出-tf-idf-svmの実験報告-要約スライド-1fac513c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/llm生成文検出-tf-idf-svmの実験報告-要約スライド-1fac513c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/llm生成文検出-tf-idf-svmの実験報告-要約スライド-1fac513c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/llm生成文検出-tf-idf-svmの実験報告-要約スライド-1fac513c/index.html"
 ---

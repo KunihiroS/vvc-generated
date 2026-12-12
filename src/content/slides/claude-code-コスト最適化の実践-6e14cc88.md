@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/claude-code-コスト最適化の実践-6e14cc88/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/claude-code-コスト最適化の実践-6e14cc88/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/claude-code-コスト最適化の実践-6e14cc88/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/claude-code-コスト最適化の実践-6e14cc88/index.html"
 ---

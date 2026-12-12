@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aws-strands-harness-汎用aiエージェントの-周辺機構-をオープン-25bd2cf2/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aws-strands-harness-汎用aiエージェントの-周辺機構-をオープン-25bd2cf2/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aws-strands-harness-汎用aiエージェントの-周辺機構-をオープン-25bd2cf2/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/aws-strands-harness-汎用aiエージェントの-周辺機構-をオープン-25bd2cf2/index.html"
 ---

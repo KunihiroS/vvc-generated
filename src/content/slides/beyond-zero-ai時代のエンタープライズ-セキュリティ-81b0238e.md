@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/beyond-zero-ai時代のエンタープライズ-セキュリティ-81b0238e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/beyond-zero-ai時代のエンタープライズ-セキュリティ-81b0238e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/beyond-zero-ai時代のエンタープライズ-セキュリティ-81b0238e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/beyond-zero-ai時代のエンタープライズ-セキュリティ-81b0238e/index.html"
 ---

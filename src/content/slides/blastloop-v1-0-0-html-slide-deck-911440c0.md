@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/blastloop-v1-0-0-html-slide-deck-911440c0/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/blastloop-v1-0-0-html-slide-deck-911440c0/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/blastloop-v1-0-0-html-slide-deck-911440c0/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/blastloop-v1-0-0-html-slide-deck-911440c0/index.html"
 ---

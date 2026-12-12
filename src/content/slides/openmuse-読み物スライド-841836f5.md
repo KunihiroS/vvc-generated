@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openmuse-読み物スライド-841836f5/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openmuse-読み物スライド-841836f5/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openmuse-読み物スライド-841836f5/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/openmuse-読み物スライド-841836f5/index.html"
 ---

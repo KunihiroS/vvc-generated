@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/prompt-injection-as-capability-boundary-failure-6bf7d4fd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/prompt-injection-as-capability-boundary-failure-6bf7d4fd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/prompt-injection-as-capability-boundary-failure-6bf7d4fd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/prompt-injection-as-capability-boundary-failure-6bf7d4fd/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/subetha-aiエージェント決済の公開台帳プライバシー-c385e96b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/subetha-aiエージェント決済の公開台帳プライバシー-c385e96b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/subetha-aiエージェント決済の公開台帳プライバシー-c385e96b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/subetha-aiエージェント決済の公開台帳プライバシー-c385e96b/index.html"
 ---

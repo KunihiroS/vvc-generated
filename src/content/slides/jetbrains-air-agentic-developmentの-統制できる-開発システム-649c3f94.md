@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/jetbrains-air-agentic-developmentの-統制できる-開発システム-649c3f94/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/jetbrains-air-agentic-developmentの-統制できる-開発システム-649c3f94/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/jetbrains-air-agentic-developmentの-統制できる-開発システム-649c3f94/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/jetbrains-air-agentic-developmentの-統制できる-開発システム-649c3f94/index.html"
 ---

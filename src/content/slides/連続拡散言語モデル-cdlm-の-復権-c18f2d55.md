@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/連続拡散言語モデル-cdlm-の-復権-c18f2d55/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/連続拡散言語モデル-cdlm-の-復権-c18f2d55/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/連続拡散言語モデル-cdlm-の-復権-c18f2d55/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/連続拡散言語モデル-cdlm-の-復権-c18f2d55/index.html"
 ---

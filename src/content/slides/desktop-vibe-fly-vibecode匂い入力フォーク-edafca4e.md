@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/desktop-vibe-fly-vibecode匂い入力フォーク-edafca4e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/desktop-vibe-fly-vibecode匂い入力フォーク-edafca4e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/desktop-vibe-fly-vibecode匂い入力フォーク-edafca4e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/desktop-vibe-fly-vibecode匂い入力フォーク-edafca4e/index.html"
 ---

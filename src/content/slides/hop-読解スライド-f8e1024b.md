@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/hop-読解スライド-f8e1024b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/hop-読解スライド-f8e1024b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/hop-読解スライド-f8e1024b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/hop-読解スライド-f8e1024b/index.html"
 ---

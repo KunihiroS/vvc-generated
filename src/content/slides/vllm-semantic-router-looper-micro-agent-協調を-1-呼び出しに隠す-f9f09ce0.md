@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vllm-semantic-router-looper-micro-agent-協調を-1-呼び出しに隠す-f9f09ce0/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vllm-semantic-router-looper-micro-agent-協調を-1-呼び出しに隠す-f9f09ce0/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/vllm-semantic-router-looper-micro-agent-協調を-1-呼び出しに隠す-f9f09ce0/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/vllm-semantic-router-looper-micro-agent-協調を-1-呼び出しに隠す-f9f09ce0/index.html"
 ---

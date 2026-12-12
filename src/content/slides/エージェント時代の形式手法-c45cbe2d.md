@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/エージェント時代の形式手法-c45cbe2d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/エージェント時代の形式手法-c45cbe2d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/エージェント時代の形式手法-c45cbe2d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/エージェント時代の形式手法-c45cbe2d/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/albertcode-swe-agent-隔離-承認-証跡で統治するaiコーディング-af4e6cd0/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/albertcode-swe-agent-隔離-承認-証跡で統治するaiコーディング-af4e6cd0/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/albertcode-swe-agent-隔離-承認-証跡で統治するaiコーディング-af4e6cd0/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/albertcode-swe-agent-隔離-承認-証跡で統治するaiコーディング-af4e6cd0/index.html"
 ---

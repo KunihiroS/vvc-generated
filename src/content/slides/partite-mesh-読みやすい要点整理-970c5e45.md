@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/partite-mesh-読みやすい要点整理-970c5e45/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/partite-mesh-読みやすい要点整理-970c5e45/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/partite-mesh-読みやすい要点整理-970c5e45/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/partite-mesh-読みやすい要点整理-970c5e45/index.html"
 ---

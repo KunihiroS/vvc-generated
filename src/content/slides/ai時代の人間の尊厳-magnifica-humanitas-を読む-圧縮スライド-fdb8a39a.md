@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/ai時代の人間の尊厳-magnifica-humanitas-を読む-圧縮スライド-fdb8a39a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/ai時代の人間の尊厳-magnifica-humanitas-を読む-圧縮スライド-fdb8a39a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/ai時代の人間の尊厳-magnifica-humanitas-を読む-圧縮スライド-fdb8a39a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/ai時代の人間の尊厳-magnifica-humanitas-を読む-圧縮スライド-fdb8a39a/index.html"
 ---

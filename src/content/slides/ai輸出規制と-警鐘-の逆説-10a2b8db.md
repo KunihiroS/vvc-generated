@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ai輸出規制と-警鐘-の逆説-10a2b8db/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ai輸出規制と-警鐘-の逆説-10a2b8db/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/ai輸出規制と-警鐘-の逆説-10a2b8db/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/ai輸出規制と-警鐘-の逆説-10a2b8db/index.html"
 ---

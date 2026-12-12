@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ローカルllm-vs-クラウド代替-条件付きの肯定-0cf55e65/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ローカルllm-vs-クラウド代替-条件付きの肯定-0cf55e65/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/ローカルllm-vs-クラウド代替-条件付きの肯定-0cf55e65/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/ローカルllm-vs-クラウド代替-条件付きの肯定-0cf55e65/index.html"
 ---

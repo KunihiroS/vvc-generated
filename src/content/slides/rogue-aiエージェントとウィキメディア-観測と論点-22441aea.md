@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/rogue-aiエージェントとウィキメディア-観測と論点-22441aea/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/rogue-aiエージェントとウィキメディア-観測と論点-22441aea/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/rogue-aiエージェントとウィキメディア-観測と論点-22441aea/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/rogue-aiエージェントとウィキメディア-観測と論点-22441aea/index.html"
 ---

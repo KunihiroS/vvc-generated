@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/etherpk-カンバン-mcp-aiに文脈を引き渡す-d94a103f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/etherpk-カンバン-mcp-aiに文脈を引き渡す-d94a103f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/etherpk-カンバン-mcp-aiに文脈を引き渡す-d94a103f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/etherpk-カンバン-mcp-aiに文脈を引き渡す-d94a103f/index.html"
 ---

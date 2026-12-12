@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/anthropicの理論研究はpqcの安全性に直ちに影響しない-cloudflare-40e95050/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/anthropicの理論研究はpqcの安全性に直ちに影響しない-cloudflare-40e95050/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/anthropicの理論研究はpqcの安全性に直ちに影響しない-cloudflare-40e95050/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/anthropicの理論研究はpqcの安全性に直ちに影響しない-cloudflare-40e95050/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/the-session-you-cannot-take-with-you-slide-deck-ff83635e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/the-session-you-cannot-take-with-you-slide-deck-ff83635e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/the-session-you-cannot-take-with-you-slide-deck-ff83635e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/the-session-you-cannot-take-with-you-slide-deck-ff83635e/index.html"
 ---

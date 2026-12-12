@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/deltadb-コミットから会話へ-b5b44b1f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/deltadb-コミットから会話へ-b5b44b1f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/deltadb-コミットから会話へ-b5b44b1f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/deltadb-コミットから会話へ-b5b44b1f/index.html"
 ---

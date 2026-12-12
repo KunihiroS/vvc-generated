@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/clickhouse-rowbinary-生成パーサで高速-安全-609e5ffb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/clickhouse-rowbinary-生成パーサで高速-安全-609e5ffb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/clickhouse-rowbinary-生成パーサで高速-安全-609e5ffb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/clickhouse-rowbinary-生成パーサで高速-安全-609e5ffb/index.html"
 ---

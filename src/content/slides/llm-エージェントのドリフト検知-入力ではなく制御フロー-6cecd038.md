@@ -7,7 +7,7 @@ slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm-エー�
 kind: "visual-summary-deck"
 featured: true
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm-エージェントのドリフト検知-入力ではなく制御フロー-6cecd038/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/llm-エージェントのドリフト検知-入力ではなく制御フロー-6cecd038/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/llm-エージェントのドリフト検知-入力ではなく制御フロー-6cecd038/index.html"
 ---

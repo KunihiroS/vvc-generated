@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/taskless-aiエージェントのルールを決定的チェックにする-f2870939/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/taskless-aiエージェントのルールを決定的チェックにする-f2870939/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/taskless-aiエージェントのルールを決定的チェックにする-f2870939/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/taskless-aiエージェントのルールを決定的チェックにする-f2870939/index.html"
 ---

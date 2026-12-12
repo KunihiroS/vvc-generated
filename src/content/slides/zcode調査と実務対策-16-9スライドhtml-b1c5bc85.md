@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/zcode調査と実務対策-16-9スライドhtml-b1c5bc85/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/zcode調査と実務対策-16-9スライドhtml-b1c5bc85/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/zcode調査と実務対策-16-9スライドhtml-b1c5bc85/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/zcode調査と実務対策-16-9スライドhtml-b1c5bc85/index.html"
 ---

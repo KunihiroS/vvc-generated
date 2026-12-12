@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aweb-aiエージェント通信基盤-安定id-耐久メッセージ-ウェイ-428a55b4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aweb-aiエージェント通信基盤-安定id-耐久メッセージ-ウェイ-428a55b4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/aweb-aiエージェント通信基盤-安定id-耐久メッセージ-ウェイ-428a55b4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/aweb-aiエージェント通信基盤-安定id-耐久メッセージ-ウェイ-428a55b4/index.html"
 ---

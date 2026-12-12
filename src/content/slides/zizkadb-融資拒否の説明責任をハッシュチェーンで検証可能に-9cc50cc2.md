@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/zizkadb-融資拒否の説明責任をハッシュチェーンで検証可能に-9cc50cc2/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/zizkadb-融資拒否の説明責任をハッシュチェーンで検証可能に-9cc50cc2/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/zizkadb-融資拒否の説明責任をハッシュチェーンで検証可能に-9cc50cc2/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/zizkadb-融資拒否の説明責任をハッシュチェーンで検証可能に-9cc50cc2/index.html"
 ---

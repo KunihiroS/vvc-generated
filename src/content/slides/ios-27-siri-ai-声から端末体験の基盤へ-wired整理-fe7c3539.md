@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ios-27-siri-ai-声から端末体験の基盤へ-wired整理-fe7c3539/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ios-27-siri-ai-声から端末体験の基盤へ-wired整理-fe7c3539/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/ios-27-siri-ai-声から端末体験の基盤へ-wired整理-fe7c3539/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/ios-27-siri-ai-声から端末体験の基盤へ-wired整理-fe7c3539/index.html"
 ---

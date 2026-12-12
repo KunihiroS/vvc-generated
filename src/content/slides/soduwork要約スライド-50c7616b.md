@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/soduwork要約スライド-50c7616b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/soduwork要約スライド-50c7616b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/soduwork要約スライド-50c7616b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/soduwork要約スライド-50c7616b/index.html"
 ---

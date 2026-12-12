@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/gpty-読みやすい要約スライド-df4f2d15/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/gpty-読みやすい要約スライド-df4f2d15/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/gpty-読みやすい要約スライド-df4f2d15/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/gpty-読みやすい要約スライド-df4f2d15/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/pi-for-each-v0-1-2-学習用スライド-d6b6732a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/pi-for-each-v0-1-2-学習用スライド-d6b6732a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/pi-for-each-v0-1-2-学習用スライド-d6b6732a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/pi-for-each-v0-1-2-学習用スライド-d6b6732a/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/beeper-ebpfで実現するl7パーサ-htmlスライド-95b795ac/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/beeper-ebpfで実現するl7パーサ-htmlスライド-95b795ac/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/beeper-ebpfで実現するl7パーサ-htmlスライド-95b795ac/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/beeper-ebpfで実現するl7パーサ-htmlスライド-95b795ac/index.html"
 ---

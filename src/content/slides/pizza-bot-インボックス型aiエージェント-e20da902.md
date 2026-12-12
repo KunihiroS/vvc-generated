@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pizza-bot-インボックス型aiエージェント-e20da902/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pizza-bot-インボックス型aiエージェント-e20da902/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/pizza-bot-インボックス型aiエージェント-e20da902/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/pizza-bot-インボックス型aiエージェント-e20da902/index.html"
 ---

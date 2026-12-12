@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/agent-policy-manifest-アカウント作成の許可を機械判読する新規-125cbe1c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/agent-policy-manifest-アカウント作成の許可を機械判読する新規-125cbe1c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/agent-policy-manifest-アカウント作成の許可を機械判読する新規-125cbe1c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/agent-policy-manifest-アカウント作成の許可を機械判読する新規-125cbe1c/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/zero-trust-for-ai-agents-企業で自律エージェントを安全に展開す-82b63ab7/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/zero-trust-for-ai-agents-企業で自律エージェントを安全に展開す-82b63ab7/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/zero-trust-for-ai-agents-企業で自律エージェントを安全に展開す-82b63ab7/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/zero-trust-for-ai-agents-企業で自律エージェントを安全に展開す-82b63ab7/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/tdd-and-coding-agents-is-it-theater-コーディングエージェントにtdd-5067c6ef/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/tdd-and-coding-agents-is-it-theater-コーディングエージェントにtdd-5067c6ef/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/tdd-and-coding-agents-is-it-theater-コーディングエージェントにtdd-5067c6ef/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/tdd-and-coding-agents-is-it-theater-コーディングエージェントにtdd-5067c6ef/index.html"
 ---

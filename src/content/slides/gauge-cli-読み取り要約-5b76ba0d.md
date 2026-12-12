@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gauge-cli-読み取り要約-5b76ba0d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gauge-cli-読み取り要約-5b76ba0d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gauge-cli-読み取り要約-5b76ba0d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/gauge-cli-読み取り要約-5b76ba0d/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/code-is-cheap-er-読み解きスライド-9454274b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/code-is-cheap-er-読み解きスライド-9454274b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/code-is-cheap-er-読み解きスライド-9454274b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/code-is-cheap-er-読み解きスライド-9454274b/index.html"
 ---

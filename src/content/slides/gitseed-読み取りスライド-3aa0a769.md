@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gitseed-読み取りスライド-3aa0a769/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gitseed-読み取りスライド-3aa0a769/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gitseed-読み取りスライド-3aa0a769/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/gitseed-読み取りスライド-3aa0a769/index.html"
 ---

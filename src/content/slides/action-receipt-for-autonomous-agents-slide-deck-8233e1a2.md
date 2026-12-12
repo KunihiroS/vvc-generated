@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/action-receipt-for-autonomous-agents-slide-deck-8233e1a2/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/action-receipt-for-autonomous-agents-slide-deck-8233e1a2/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/action-receipt-for-autonomous-agents-slide-deck-8233e1a2/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/action-receipt-for-autonomous-agents-slide-deck-8233e1a2/index.html"
 ---

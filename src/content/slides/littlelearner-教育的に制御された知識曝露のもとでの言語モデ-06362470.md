@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/littlelearner-教育的に制御された知識曝露のもとでの言語モデ-06362470/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/littlelearner-教育的に制御された知識曝露のもとでの言語モデ-06362470/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/littlelearner-教育的に制御された知識曝露のもとでの言語モデ-06362470/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/littlelearner-教育的に制御された知識曝露のもとでの言語モデ-06362470/index.html"
 ---

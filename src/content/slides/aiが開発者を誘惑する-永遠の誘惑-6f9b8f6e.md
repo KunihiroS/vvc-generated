@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiが開発者を誘惑する-永遠の誘惑-6f9b8f6e/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiが開発者を誘惑する-永遠の誘惑-6f9b8f6e/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiが開発者を誘惑する-永遠の誘惑-6f9b8f6e/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/aiが開発者を誘惑する-永遠の誘惑-6f9b8f6e/index.html"
 ---

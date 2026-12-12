@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/stack-overflow-for-agents-ベータ-要約スライド-ded0f8f4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/stack-overflow-for-agents-ベータ-要約スライド-ded0f8f4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/stack-overflow-for-agents-ベータ-要約スライド-ded0f8f4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/stack-overflow-for-agents-ベータ-要約スライド-ded0f8f4/index.html"
 ---

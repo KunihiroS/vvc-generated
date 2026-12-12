@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiトークン価格と収益モデル-価格形成リスク-f09fa48c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiトークン価格と収益モデル-価格形成リスク-f09fa48c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/aiトークン価格と収益モデル-価格形成リスク-f09fa48c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/aiトークン価格と収益モデル-価格形成リスク-f09fa48c/index.html"
 ---

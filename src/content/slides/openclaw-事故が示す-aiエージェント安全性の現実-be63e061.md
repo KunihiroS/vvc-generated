@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/openclaw-事故が示す-aiエージェント安全性の現実-be63e061/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/openclaw-事故が示す-aiエージェント安全性の現実-be63e061/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/openclaw-事故が示す-aiエージェント安全性の現実-be63e061/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/openclaw-事故が示す-aiエージェント安全性の現実-be63e061/index.html"
 ---

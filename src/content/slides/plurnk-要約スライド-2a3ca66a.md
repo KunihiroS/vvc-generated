@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/plurnk-要約スライド-2a3ca66a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/plurnk-要約スライド-2a3ca66a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/plurnk-要約スライド-2a3ca66a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/plurnk-要約スライド-2a3ca66a/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-attention可視化-生成トークンが参照した過去トークンを追-1c48dd72/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-attention可視化-生成トークンが参照した過去トークンを追-1c48dd72/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/llm-attention可視化-生成トークンが参照した過去トークンを追-1c48dd72/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/llm-attention可視化-生成トークンが参照した過去トークンを追-1c48dd72/index.html"
 ---

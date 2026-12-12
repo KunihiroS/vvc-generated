@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/sigil-スキルを読むだけでなくコンパイルして強制する-f2cecf84/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/sigil-スキルを読むだけでなくコンパイルして強制する-f2cecf84/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/sigil-スキルを読むだけでなくコンパイルして強制する-f2cecf84/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/sigil-スキルを読むだけでなくコンパイルして強制する-f2cecf84/index.html"
 ---

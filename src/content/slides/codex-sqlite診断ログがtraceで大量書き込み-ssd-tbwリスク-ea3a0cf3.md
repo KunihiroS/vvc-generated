@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/codex-sqlite診断ログがtraceで大量書き込み-ssd-tbwリスク-ea3a0cf3/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/codex-sqlite診断ログがtraceで大量書き込み-ssd-tbwリスク-ea3a0cf3/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/codex-sqlite診断ログがtraceで大量書き込み-ssd-tbwリスク-ea3a0cf3/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/codex-sqlite診断ログがtraceで大量書き込み-ssd-tbwリスク-ea3a0cf3/index.html"
 ---

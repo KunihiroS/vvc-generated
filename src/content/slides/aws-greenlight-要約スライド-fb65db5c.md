@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aws-greenlight-要約スライド-fb65db5c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aws-greenlight-要約スライド-fb65db5c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/aws-greenlight-要約スライド-fb65db5c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/aws-greenlight-要約スライド-fb65db5c/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/emacs文化と生成ai-実装から指示へ-ae6c618d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/emacs文化と生成ai-実装から指示へ-ae6c618d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/emacs文化と生成ai-実装から指示へ-ae6c618d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/emacs文化と生成ai-実装から指示へ-ae6c618d/index.html"
 ---

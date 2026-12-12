@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/kitesurf-workers上のエージェント向けブラウザ-圧縮スライド-79aaa2d8/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/kitesurf-workers上のエージェント向けブラウザ-圧縮スライド-79aaa2d8/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/kitesurf-workers上のエージェント向けブラウザ-圧縮スライド-79aaa2d8/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/kitesurf-workers上のエージェント向けブラウザ-圧縮スライド-79aaa2d8/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/pi-rust-rpi-rustネイティブ-コーディングエージェント実行ラン-4f2edafd/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/pi-rust-rpi-rustネイティブ-コーディングエージェント実行ラン-4f2edafd/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/pi-rust-rpi-rustネイティブ-コーディングエージェント実行ラン-4f2edafd/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/pi-rust-rpi-rustネイティブ-コーディングエージェント実行ラン-4f2edafd/index.html"
 ---

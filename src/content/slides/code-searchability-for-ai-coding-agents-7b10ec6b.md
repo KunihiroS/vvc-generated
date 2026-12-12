@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/code-searchability-for-ai-coding-agents-7b10ec6b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/code-searchability-for-ai-coding-agents-7b10ec6b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/code-searchability-for-ai-coding-agents-7b10ec6b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/code-searchability-for-ai-coding-agents-7b10ec6b/index.html"
 ---

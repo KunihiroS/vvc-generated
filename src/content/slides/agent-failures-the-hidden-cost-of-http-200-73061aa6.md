@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/agent-failures-the-hidden-cost-of-http-200-73061aa6/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/agent-failures-the-hidden-cost-of-http-200-73061aa6/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/agent-failures-the-hidden-cost-of-http-200-73061aa6/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/agent-failures-the-hidden-cost-of-http-200-73061aa6/index.html"
 ---

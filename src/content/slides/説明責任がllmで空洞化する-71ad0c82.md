@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/説明責任がllmで空洞化する-71ad0c82/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/説明責任がllmで空洞化する-71ad0c82/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/説明責任がllmで空洞化する-71ad0c82/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/説明責任がllmで空洞化する-71ad0c82/index.html"
 ---

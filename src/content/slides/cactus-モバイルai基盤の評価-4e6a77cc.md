@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/cactus-モバイルai基盤の評価-4e6a77cc/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/cactus-モバイルai基盤の評価-4e6a77cc/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/cactus-モバイルai基盤の評価-4e6a77cc/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/cactus-モバイルai基盤の評価-4e6a77cc/index.html"
 ---

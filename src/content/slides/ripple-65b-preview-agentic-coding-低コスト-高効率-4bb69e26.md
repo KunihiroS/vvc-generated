@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/ripple-65b-preview-agentic-coding-低コスト-高効率-4bb69e26/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/ripple-65b-preview-agentic-coding-低コスト-高効率-4bb69e26/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/ripple-65b-preview-agentic-coding-低コスト-高効率-4bb69e26/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/ripple-65b-preview-agentic-coding-低コスト-高効率-4bb69e26/index.html"
 ---

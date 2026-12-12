@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cern-mistral-lhc向け基盤モデル-53b759d4/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cern-mistral-lhc向け基盤モデル-53b759d4/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/10/cern-mistral-lhc向け基盤モデル-53b759d4/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/10/cern-mistral-lhc向け基盤モデル-53b759d4/index.html"
 ---

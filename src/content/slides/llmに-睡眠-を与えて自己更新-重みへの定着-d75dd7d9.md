@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/llmに-睡眠-を与えて自己更新-重みへの定着-d75dd7d9/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/llmに-睡眠-を与えて自己更新-重みへの定着-d75dd7d9/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/llmに-睡眠-を与えて自己更新-重みへの定着-d75dd7d9/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/llmに-睡眠-を与えて自己更新-重みへの定着-d75dd7d9/index.html"
 ---

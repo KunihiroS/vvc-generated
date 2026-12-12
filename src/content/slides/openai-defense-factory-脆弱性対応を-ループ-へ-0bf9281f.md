@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openai-defense-factory-脆弱性対応を-ループ-へ-0bf9281f/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openai-defense-factory-脆弱性対応を-ループ-へ-0bf9281f/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/09/openai-defense-factory-脆弱性対応を-ループ-へ-0bf9281f/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/09/openai-defense-factory-脆弱性対応を-ループ-へ-0bf9281f/index.html"
 ---

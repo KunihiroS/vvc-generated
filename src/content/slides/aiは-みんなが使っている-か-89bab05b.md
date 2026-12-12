@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/aiは-みんなが使っている-か-89bab05b/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/aiは-みんなが使っている-か-89bab05b/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/aiは-みんなが使っている-か-89bab05b/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/aiは-みんなが使っている-か-89bab05b/index.html"
 ---

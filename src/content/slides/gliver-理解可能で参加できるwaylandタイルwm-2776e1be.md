@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gliver-理解可能で参加できるwaylandタイルwm-2776e1be/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gliver-理解可能で参加できるwaylandタイルwm-2776e1be/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/gliver-理解可能で参加できるwaylandタイルwm-2776e1be/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/gliver-理解可能で参加できるwaylandタイルwm-2776e1be/index.html"
 ---

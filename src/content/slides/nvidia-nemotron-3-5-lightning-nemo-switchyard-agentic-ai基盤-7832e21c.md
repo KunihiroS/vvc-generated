@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/nvidia-nemotron-3-5-lightning-nemo-switchyard-agentic-ai基盤-7832e21c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/nvidia-nemotron-3-5-lightning-nemo-switchyard-agentic-ai基盤-7832e21c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/nvidia-nemotron-3-5-lightning-nemo-switchyard-agentic-ai基盤-7832e21c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/nvidia-nemotron-3-5-lightning-nemo-switchyard-agentic-ai基盤-7832e21c/index.html"
 ---

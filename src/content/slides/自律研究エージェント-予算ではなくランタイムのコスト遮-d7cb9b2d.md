@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/自律研究エージェント-予算ではなくランタイムのコスト遮-d7cb9b2d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/自律研究エージェント-予算ではなくランタイムのコスト遮-d7cb9b2d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/自律研究エージェント-予算ではなくランタイムのコスト遮-d7cb9b2d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/自律研究エージェント-予算ではなくランタイムのコスト遮-d7cb9b2d/index.html"
 ---

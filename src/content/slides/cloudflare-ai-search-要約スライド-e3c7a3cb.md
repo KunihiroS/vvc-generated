@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/cloudflare-ai-search-要約スライド-e3c7a3cb/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/cloudflare-ai-search-要約スライド-e3c7a3cb/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/cloudflare-ai-search-要約スライド-e3c7a3cb/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/cloudflare-ai-search-要約スライド-e3c7a3cb/index.html"
 ---

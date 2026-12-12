@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/nvidia-openai-データセンター保証縮小-資金調達とリスク分担-a81816ba/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/nvidia-openai-データセンター保証縮小-資金調達とリスク分担-a81816ba/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/08/nvidia-openai-データセンター保証縮小-資金調達とリスク分担-a81816ba/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/08/nvidia-openai-データセンター保証縮小-資金調達とリスク分担-a81816ba/index.html"
 ---

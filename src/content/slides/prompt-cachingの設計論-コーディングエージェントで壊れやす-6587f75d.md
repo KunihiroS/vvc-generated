@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/prompt-cachingの設計論-コーディングエージェントで壊れやす-6587f75d/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/prompt-cachingの設計論-コーディングエージェントで壊れやす-6587f75d/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/prompt-cachingの設計論-コーディングエージェントで壊れやす-6587f75d/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/prompt-cachingの設計論-コーディングエージェントで壊れやす-6587f75d/index.html"
 ---

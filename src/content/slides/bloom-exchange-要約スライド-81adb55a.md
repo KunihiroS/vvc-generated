@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/bloom-exchange-要約スライド-81adb55a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/bloom-exchange-要約スライド-81adb55a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/11/bloom-exchange-要約スライド-81adb55a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/11/bloom-exchange-要約スライド-81adb55a/index.html"
 ---

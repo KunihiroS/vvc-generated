@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/glm-5-2-1mコンテキスト-段階提供-mit-oss化-bc785c5c/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/glm-5-2-1mコンテキスト-段階提供-mit-oss化-bc785c5c/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/06/glm-5-2-1mコンテキスト-段階提供-mit-oss化-bc785c5c/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/06/glm-5-2-1mコンテキスト-段階提供-mit-oss化-bc785c5c/index.html"
 ---

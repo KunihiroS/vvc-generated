@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/control-plane-was-the-point-revisiting-autofz-in-the-llm-era-6b35625a/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/control-plane-was-the-point-revisiting-autofz-in-the-llm-era-6b35625a/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/07/control-plane-was-the-point-revisiting-autofz-in-the-llm-era-6b35625a/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/07/control-plane-was-the-point-revisiting-autofz-in-the-llm-era-6b35625a/index.html"
 ---

@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/gaberil解読-言語学的手がかりと-検証の限界-7f7dd302/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/gaberil解読-言語学的手がかりと-検証の限界-7f7dd302/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/gaberil解読-言語学的手がかりと-検証の限界-7f7dd302/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/gaberil解読-言語学的手がかりと-検証の限界-7f7dd302/index.html"
 ---

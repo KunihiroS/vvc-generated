@@ -6,7 +6,7 @@ tags: ["Slides", "Visual Summary"]
 slideUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/voicevox-calling-概要スライド-91870bad/"
 kind: "visual-summary-deck"
 summary: ""
-thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/voicevox-calling-概要スライド-91870bad/deck-image.png"
+thumbnailUrl: "https://kunihiros.github.io/vvc-generated/slides/2026/12/voicevox-calling-概要スライド-91870bad/deck-image.webp"
 sourceSessionId: null
 objectPath: "slides/2026/12/voicevox-calling-概要スライド-91870bad/index.html"
 ---
