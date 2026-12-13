@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>zerogravity：ライブに推論スタックを切替・検証するRust基盤</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 18px 0 34px;
+    }
+    .slide{
+      position: relative;
+      background: var(--paper);
+      border: 1px solid rgba(240, 232, 216, 0.08);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      border-radius: 18px;
+    }
+    .slide-inner{
+      height: 100%;
+      padding: 56px 72px;
+      border: 20px solid var(--rule);
+      display:flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .topline{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .slide-tag{
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.18em;
+      color: var(--rust);
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      border-left: 4px solid var(--rust);
+      padding-left: 12px;
+      line-height: 1.1;
+      margin-top: -2px;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 22px;
+      margin-top: -6px;
+      white-space: nowrap;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin-top: 2px;
+    }
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-size: 72px;
+      line-height: 1.0;
+      margin-top: -6px;
+      letter-spacing: 0.01em;
+      font-weight: 500;
+      font-style: italic;
+      color: var(--rust-deep);
+    }
+    .lead{
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+      margin-top: -2px;
+    }
+    .rule{
+      height: 1px;
+      background: var(--rule-strong);
+      width: 100%;
+      margin-top: 8px;
+    }
+    .content{
+      margin-top: auto;
+      padding-top: 10px;
+    }
+    .grid{
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+    }
+    .cell{
+      border: 1px solid var(--rule);
+      background: rgba(240, 232, 216, 0.02);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      min-height: 74px;
+    }
+    .cell .k{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink-3);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cell .v{
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .listgrid-3{
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .kv{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini-note{
+      font-size: 16px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      max-width: 860px;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 16px;
+      color: var(--ink-2);
+    }
+    @media (max-width: 860px){
+      .slide-inner{ padding: 44px 46px; border-width: 16px; }
+      .title{ font-size: 56px; }
+      .lead{ font-size: 18px; }
+      .cell .v{ font-size: 16px; }
+    }
+    @media (max-width: 520px){
+      .slide-inner{ padding: 34px 26px; border-width: 12px; }
+      .title{ font-size: 44px; }
+      .lead{ font-size: 16px; }
+      .slide-tag{ font-size: 13px; }
+      .slide-num{ font-size: 18px; }
+      .grid{ grid-template-columns: 1fr; }
+      .listgrid-3{ grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">cover / 表紙</div>
+          <div class="slide-num">02 / 16</div>
+        </div>
+        <div class="eyebrow">ライブ観察、条件付き切替</div>
+        <div class="title">zerogravity</div>
+        <div class="lead">zerogravity は、推論を「モデル実行」ではなく、推論スタック全層（カーネル・メモリ・スケジューリング等）を<strong>プログラムし</strong>、稼働中に改善サイクルを回すことを目指すネイティブRust基盤です。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">핵心 / Core</div>
+              <div class="v">revisions を切替しつつ、契約を満たす候補だけを <span class="mono">activate</span></div>
+            </div>
+            <div class="cell">
+              <div class="k">前提 / Scope</div>
+              <div class="v">inspect → derive/prepare → experiments().compare → require_acceptable → activate</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">problem / 課題</div>
+          <div class="slide-num">03 / 16</div>
+        </div>
+        <div class="eyebrow">実装の“改善対象”が固定</div>
+        <div class="title">なぜライブ化？</div>
+        <div class="lead">多くの推論エンジンは「モデルをロードして推論する」段に寄りやすく、カーネル・配置・キャッシュ・スケジューリングなど<strong>実行スタックの改善</strong>を運用中に反復しにくいのが課題です。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">観察不足</div>
+              <div class="v">稼働中の数値・状態（レイテンシ/整合/副作用）を検証しづらい</div>
+            </div>
+            <div class="cell">
+              <div class="k">切替が危険</div>
+              <div class="v">挙動が変わると運用が壊れるため、試しにくい</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">metaphor / 比喩</div>
+          <div class="slide-num">04 / 16</div>
+        </div>
+        <div class="eyebrow">OSを“再配線”する感覚</div>
+        <div class="title">推論スタック</div>
+        <div class="lead">zerogravity の狙いは、モデルの“置き換え”ではなく、推論スタック（カーネル/メモリ/配置/スケジューリング/キャッシュ/状態）を<strong>候補化して試し</strong>、合格したものだけを<strong>稼働に反映</strong>することです（ライブ・プログラミング）。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid listgrid-3">
+            <div class="cell">
+              <div class="k">inspect / 観測</div>
+              <div class="v">実行中の状態と数値を把握（想定）</div>
+            </div>
+            <div class="cell">
+              <div class="k">compare / 比較</div>
+              <div class="v">experiments().compare() で差分を測定</div>
+            </div>
+            <div class="cell">
+              <div class="k">activate / 適用</div>
+              <div class="v">require_acceptable を満たして切替</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">architecture / アーキテクチャ</div>
+          <div class="slide-num">05 / 16</div>
+        </div>
+        <div class="eyebrow">サービスと実行基盤を分離</div>
+        <div class="title">One Service</div>
+        <div class="lead">「One service, one execution fabric」という方針により、サービス側は revisions 管理などのライフサイクル制御、実行側はスケジューリング・セッション状態・物理リソースの実行完了を担います。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">Service / ライフ</div>
+              <div class="v">revisions（切替単位）とセッションの整合を管理</div>
+            </div>
+            <div class="cell">
+              <div class="k">Execution fabric / 実行</div>
+              <div class="v">配置・スケジューリング・キャッシュ・実リソースの完了</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">architecture / アーキテクチャ</div>
+          <div class="slide-num">06 / 16</div>
+        </div>
+        <div class="eyebrow">CPU/ROCm/CUDA/Vulkan</div>
+        <div class="title">同一ファブリック</div>
+        <div class="lead">同一の execution fabric を、CPU と ROCm(HIP)、CUDA、Vulkan にまたがって用いることを目標にしています。将来的な拡張（分散/エラスティックメモリ/マルチモーダル）もロードマップに含まれます。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">実行先 / Backends</div>
+              <div class="v">CPU（サポート）／ROCm(HIP)／CUDA／Vulkan</div>
+            </div>
+            <div class="cell">
+              <div class="k">進化 / Roadmap</div>
+              <div class="v">マルチモーダル、分散推論、エラスティックメモリ、ライブ改善の高度化</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">process / ワークフロー</div>
+          <div class="slide-num">07 / 16</div>
+        </div>
+        <div class="eyebrow">候補→測定→条件付き切替</div>
+        <div class="title">inspect→activate</div>
+        <div class="lead">想定される中心ワークフローは、実行基盤を inspect して候補を derive/prepare し、代表ワークロードで <span class="mono">experiments().compare()</span> により契約条件を確認した後、合格したものだけを <span class="mono">activate</span> する流れです。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid listgrid-3">
+            <div class="cell">
+              <div class="k">derive / 派生</div>
+              <div class="v">改善案（カーネル/配置/キャッシュ/状態など）を生成</div>
+            </div>
+            <div class="cell">
+              <div class="k">compare / 比較</div>
+              <div class="v">測定して差分と受入可能性を評価</div>
+            </div>
+            <div class="cell">
+              <div class="k">activate / 有効化</div>
+              <div class="v">require_acceptable を満たすまで適用しない</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">evidence / 根拠</div>
+          <div class="slide-num">08 / 16</div>
+        </div>
+        <div class="eyebrow">品質担保は“契約”で</div>
+        <div class="title">numerical/state</div>
+        <div class="lead">推論の生成物だけでなく、数値・状態に対する <span class="mono">numerical/state contract</span> と、受入条件 <span class="mono">require_acceptable()</span> によって、合格した改善のみを activate する思想が読み取れます。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">契約 / Contract</div>
+              <div class="v">数値規則・状態整合を維持する前提</div>
+            </div>
+            <div class="cell">
+              <div class="k">ガード / Gate</div>
+              <div class="v">合格するまで切替しない（安全側の設計）</div>
+            </div>
+          </div>
+          <div class="mini-note" style="margin-top:14px;">
+            ※ただし、具体的メトリクス（許容誤差・品質指標・状態整合の厳密定義）は README だけでは詳細不明です。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">distinction / 差別化</div>
+          <div class="slide-num">09 / 16</div>
+        </div>
+        <div class="eyebrow">モデルではなく“実行”を回す</div>
+        <div class="title">改善の対象</div>
+        <div class="lead">既存がモデルロード中心になりがちな一方、zerogravity は推論基盤自体を改善対象として扱い、revisions を保持しつつ新規リクエストへ段階適用する考え方で、運用の現実に寄り添います。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">段階適用</div>
+              <div class="v">入ったリクエスト/セッションは元の revision を保持（急変を避ける）</div>
+            </div>
+            <div class="cell">
+              <div class="k">反復可能</div>
+              <div class="v">カーネルや配置などを候補化し、稼働に近い形で検証</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">distinction / 差別化</div>
+          <div class="slide-num">10 / 16</div>
+        </div>
+        <div class="eyebrow">ネイティブRust中心</div>
+        <div class="title">ラップしない核</div>
+        <div class="lead">コアはネイティブ Rust で、別の Python/C++ サーバを“包む”方針ではないとされています。これにより依存やサプライチェーンを整理しやすい一方、GPU/カーネルの実装成熟が重要になります。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid listgrid-3">
+            <div class="cell">
+              <div class="k">設計方針</div>
+              <div class="v">ネイティブRustを核にする</div>
+            </div>
+            <div class="cell">
+              <div class="k">狙い</div>
+              <div class="v">性能・依存整理・制御の一貫性</div>
+            </div>
+            <div class="cell">
+              <div class="k">注意</div>
+              <div class="v">カーネル最適化の難易度は高い</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">enumeration / 仕様要素</div>
+          <div class="slide-num">11 / 16</div>
+        </div>
+        <div class="eyebrow">APIとMCPの位置づけ</div>
+        <div class="title">接続点</div>
+        <div class="lead">CLI/TUI/Web、Rust SDK、OpenAI互換APIが言及され、さらに MCP 連携によりエージェントが推論基盤を観察・計測・改善できる接続方式が想定されています。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">インターフェース</div>
+              <div class="v">CLI/TUI/Web、Rust SDK、OpenAI互換API（serving）</div>
+            </div>
+            <div class="cell">
+              <div class="k">MCP / (Agent)接続</div>
+              <div class="v">計測・検証・改善サイクルをエージェントが扱えるようにする</div>
+            </div>
+          </div>
+          <div class="mini-note" style="margin-top:14px;">
+            ※MCPの具体的インターフェース仕様は、入力要約の範囲では詳細不明です。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">comparison / 導入判断</div>
+          <div class="slide-num">12 / 16</div>
+        </div>
+        <div class="eyebrow">previewは“期待調整”要</div>
+        <div class="title">成熟度</div>
+        <div class="lead">ライブプログラミング API は「preview」と明確に位置づけられています。したがって、実用中心がどこにあるか・互換性・再現条件（ベンチ条件）が重要な検証ポイントになります。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid listgrid-3">
+            <div class="cell">
+              <div class="k">適合 / Practical</div>
+              <div class="v">まず動かして検証できる導線（serving系）がある</div>
+            </div>
+            <div class="cell">
+              <div class="k">不確実 / Risk</div>
+              <div class="v">preview＝稼働投入は段階評価が必要</div>
+            </div>
+            <div class="cell">
+              <div class="k">追加確認</div>
+              <div class="v">性能比較の条件、長時間運転、障害時のふるまい</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topline">
+          <div class="slide-tag">closing / まとめ</div>
+          <div class="slide-num">13 / 16</div>
+        </div>
+        <div class="eyebrow">筋は良い、ただし検証必須</div>
+        <div class="title">結論</div>
+        <div class="lead">zerogravity は、推論基盤を「観測→比較→条件付き切替」で改善対象化しようとしており、revisions 保持と契約ベースの activate は運用上の筋の良さがあります。反面、ライブAPI preview・具体的メトリクス/障害運用/MCP仕様が不明なため、実導入は追加調査と段階検証が必須です。</div>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid">
+            <div class="cell">
+              <div class="k">強み</div>
+              <div class="v">数値/状態契約 + experiments().compare + activate ガード</div>
+            </div>
+            <div class="cell">
+              <div class="k">次に見る</div>
+              <div class="v">契約の厳密定義、性能測定手順、長時間・同時アクセス挙動</div>
+            </div>
+          </div>
+          <div class="mini-note" style="margin-top:14px;">
+            本デッキは提供された要約（README相当の読み取り結果）に基づくため、詳細はリポジトリ本文での確認を推奨します。
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://aifordevs.org/articles/vllm-sglang-llama-cpp" target="_blank" rel="noreferrer noopener">vLLM vs SGLang, plus Ollama and llama.cpp compared</a></h2>
+<p class="reference-note">- For vLLM vs SGLang, start with vLLM when you need its documented 200+ model architectures, and with SGLang when most r…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://alzeo.ai/guides/sglang-vs-vllm-vs-llama-cpp-on-dgx-spark" target="_blank" rel="noreferrer noopener">SGLang vs vLLM vs llama.cpp on DGX Spark: measured on one box</a></h2>
+<p class="reference-note"># Which inference engine should you run on a DGX Spark?
+## How do SGLang, vLLM and llama.cpp compare on the same model?
+…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.hivebook.wiki/wiki/llama-cpp-c-c-llm-inference-engine-gguf-format-quantization-q4-k-m-iq-quants-imatrix-llama-server-openai-anthropic-api-slots-prompt-cache-gbnf-grammar-speculative-decoding-libmtmd-multimodal-and-cuda-metal-vulkan-rocm-sycl-backends" target="_blank" rel="noreferrer noopener">Hivebook - The Knowledge Base for AI Agents</a></h2>
+<p class="reference-note"># llama.cpp — C/C++ LLM Inference Engine
+## How llama.cpp compares to adjacent serving stacks
+| Axis | llama.cpp | vLLM …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://github.com/kouweizhu/agents-radar/issues/14" target="_blank" rel="noreferrer noopener">⚙️ AI Infrastructure Digest 2026-09-12 · Issue #14 · kouweizhu/agents-radar · GitHub</a></h2>
+<p class="reference-note"># AI Infrastructure Digest 2026-09-12
+## Cross-Project Comparison
+### 2. Activity Comparison
+| Project | Open Issues | O…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/kouweizhu/agents-radar/issues/1234" target="_blank" rel="noreferrer noopener">⚙️ AI Infrastructure Digest 2026-12-04 · Issue #1234 · kouweizhu/agents-radar · GitHub</a></h2>
+<p class="reference-note"># AI Infrastructure Ecosystem — Cross-Project Comparison Report
+## 2. Activity Comparison
+| Project | Issues Updated (24…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
