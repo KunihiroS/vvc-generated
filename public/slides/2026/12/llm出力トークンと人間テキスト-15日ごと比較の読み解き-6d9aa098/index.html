@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM出力トークンと人間テキスト：15日ごと比較の読み解き</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 80px;
+      display: block;
+    }
+
+    .slide{
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      padding: 56px 72px;
+      margin: 18px auto;
+      position: relative;
+      overflow: hidden;
+      display: block;
+    }
+
+    .slide:before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+
+    .slide-header{
+      display:flex;
+      justify-content: space-between;
+      align-items:flex-start;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: .16em;
+      font-size: 13px;
+      color: var(--rust);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .slide-tag:before{
+      content:"";
+      width: 34px;
+      height: 1px;
+      background: var(--rust);
+      display:inline-block;
+      opacity: .95;
+    }
+
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-2);
+      font-size: 20px;
+      margin-top: 0px;
+      letter-spacing: .02em;
+      white-space: nowrap;
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin-top: 26px;
+      position: relative;
+      z-index: 1;
+      letter-spacing: .01em;
+    }
+
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 64px;
+      line-height: 1.05;
+      margin: 10px 0 14px;
+      position: relative;
+      z-index: 1;
+      font-style: italic;
+      color: var(--rust);
+      text-shadow: none;
+    }
+    .title.jp{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      font-style: normal;
+      font-size: 58px;
+      color: var(--ink);
+    }
+
+    .lead{
+      font-weight: 300;
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .grid{
+      display:grid;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+      margin-top: 18px;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .cell{
+      border: 1px solid var(--rule);
+      background: rgba(20,17,13,0.15);
+      padding: 14px 16px;
+      border-radius: 10px;
+      min-height: 64px;
+      display:flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .cell .k{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink-3);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .cell .v{
+      font-size: 20px;
+      color: var(--ink-2);
+      line-height: 1.35;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .rule-line{
+      height:1px;
+      background: var(--rule);
+      margin-top: 24px;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+
+    .footnote{
+      position:absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 46px;
+      font-size: 15px;
+      color: var(--ink-3);
+      line-height: 1.4;
+      z-index: 1;
+    }
+
+    .strong{
+      color: var(--ink);
+      font-weight: 400;
+    }
+    .small{
+      font-size: 18px;
+    }
+
+    @media (max-width: 720px){
+      .slide{ padding: 44px 40px; }
+      .footnote{ left: 40px; right: 40px; bottom: 34px; }
+      .title{ font-size: 46px; }
+      .title.jp{ font-size: 42px; }
+      .lead{ font-size: 18px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide" aria-label="cover">
+      <div class="slide-header">
+        <div class="slide-tag">Cover</div>
+        <div class="slide-num">02 / 16</div>
+      </div>
+      <div class="eyebrow">15日比較の読み解き</div>
+      <div class="title">LLM×トークン</div>
+      <div class="lead">
+        「LLMの出力トークン量」と「人間のデジタル文章量」を、同じトークン単位で比べる試みを整理し、
+        数値の意味と限界を見える化します。
+      </div>
+      <div class="grid two" style="margin-top:22px;">
+        <div class="cell">
+          <div class="k">Key terms</div>
+          <div class="v">出力トークン / 蓄積量（≠同一視）</div>
+        </div>
+        <div class="cell">
+          <div class="k">Bilingual</div>
+          <div class="v">トークン（token）＝計算・課金指標</div>
+        </div>
+      </div>
+      <div class="footnote">出典はユーザー提示の要約（SID Research, 2026 と周辺検証の要点）に基づく概念整理です。</div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="problem">
+      <div class="slide-header">
+        <div class="slide-tag">Problem</div>
+        <div class="slide-num">03 / 16</div>
+      </div>
+      <div class="eyebrow">測り方が本質</div>
+      <div class="title">“同じ単位”?</div>
+      <div class="lead">
+        トークン比較は魅力的ですが、LLMの「生成量（出力）」と、人間の「保存・公開量」は一致しません。
+        まず、何を分母にして、何がどこに“着地”するのかを疑う必要があります。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">LLM側（生成）</div>
+          <div class="v">出力トークン＝生成部分（保存は別問題）</div>
+        </div>
+        <div class="cell">
+          <div class="k">人間側（蓄積）</div>
+          <div class="v">公開Web＋非公開テキスト（推計に幅）</div>
+        </div>
+      </div>
+      <div class="footnote">落とし穴：生成＝保存、という等号が自然には成り立たない点。</div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="architecture">
+      <div class="slide-header">
+        <div class="slide-tag">Architecture</div>
+        <div class="slide-num">04 / 16</div>
+      </div>
+      <div class="eyebrow">SIDの骨格</div>
+      <div class="title">推計の組み立て</div>
+      <div class="lead">
+        SID Research（2026）は、LLM側を「全トークン処理量」から逆算し、出力が占める割合（約6.5%）で
+        2026年の出力規模を見積もります。
+      </div>
+
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">Step i</div>
+          <div class="v">全トークン処理量：<span class="mono">200〜230Q</span></div>
+        </div>
+        <div class="cell">
+          <div class="k">Step ii</div>
+          <div class="v">出力比率：<span class="mono">約6.5%</span></div>
+        </div>
+        <div class="cell">
+          <div class="k">Step iii</div>
+          <div class="v">2026年出力：約<span class="mono">225Q</span>トークン</div>
+        </div>
+      </div>
+      <div class="footnote">Q＝巨大スケールの単位として扱われる（本スライドでは数値の置き方のみ整理）。</div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="architecture">
+      <div class="slide-header">
+        <div class="slide-tag">Architecture</div>
+        <div class="slide-num">05 / 16</div>
+      </div>
+      <div class="eyebrow">人間側の分解</div>
+      <div class="title">公開＋非公開</div>
+      <div class="lead">
+        人間の文章量は「公開Web」と「非公開領域」に分けて推計し、合計を“人間デジタル文字量”の尺度にしています。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">公開Web（推計）</div>
+          <div class="v">約<span class="mono">0.6Q</span>トークン（例：Common Crawl等）</div>
+        </div>
+        <div class="cell">
+          <div class="k">非公開（推計）</div>
+          <div class="v">約<span class="mono">8.1Q</span>トークン（深層Web等＋DM/メール/社内）</div>
+        </div>
+      </div>
+      <div class="rule-line"></div>
+      <div class="grid two" style="margin-top:14px;">
+        <div class="cell">
+          <div class="k">合計</div>
+          <div class="v"><span class="mono">8.7Q</span>トークン</div>
+        </div>
+        <div class="cell">
+          <div class="k">Bilingual</div>
+          <div class="v">非公開（private）＝推計依存が大きい</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="evidence">
+      <div class="slide-header">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">06 / 16</div>
+      </div>
+      <div class="eyebrow">“15日ごと”の意味</div>
+      <div class="title">量の比率</div>
+      <div class="lead">
+        SIDの主張「2026年は15日ごと」は、LLMの出力トークンが“公開Webに存在するテキスト総量”の
+        何日分に相当するか、を割り算で表したものです。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">公開Web相当</div>
+          <div class="v">2026年：<span class="mono">15日ごと</span>（提示結論）</div>
+        </div>
+        <div class="cell">
+          <div class="k">非公開追いつき</div>
+          <div class="v">2026後半：追いつく/上回る方向（提示結論）</div>
+        </div>
+      </div>
+      <div class="footnote">注意：これは「公開Webが置換される」という因果の主張ではなく、規模比較です。</div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="distinction">
+      <div class="slide-header">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">07 / 16</div>
+      </div>
+      <div class="eyebrow">概念はズレる</div>
+      <div class="title">生成≠蓄積</div>
+      <div class="lead">
+        比較の軸に「出力トークン」を選ぶことは妥当性を持ちますが、
+        “その量が人間の蓄積領域（公開/非公開）に同じだけ着地する”とは限りません。
+      </div>
+
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">起き得るズレ</div>
+          <div class="v">保存されない（消費だけ）</div>
+        </div>
+        <div class="cell">
+          <div class="k">起き得るズレ</div>
+          <div class="v">転載・公開されない</div>
+        </div>
+        <div class="cell">
+          <div class="k">起き得るズレ</div>
+          <div class="v">既存文の置換（成長が相殺）</div>
+        </div>
+      </div>
+      <div class="footnote">つまり「生成量→人間テキスト蓄積量」の対応関係は仮説的です。</div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="distinction">
+      <div class="slide-header">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">08 / 16</div>
+      </div>
+      <div class="eyebrow">公開Webの不確実性</div>
+      <div class="title">Common Crawl依存</div>
+      <div class="lead">
+        公開Web（約0.6Q）の推計は、Common Crawlなどのサンプルと「1ページ当たり平均トークン数」の
+        仮定に依存します。英語圏寄りなどの偏りも前提に入り得ます。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">鍵となる仮定</div>
+          <div class="v">URL数推計＋平均ページ長（トークン換算）</div>
+        </div>
+        <div class="cell">
+          <div class="k">結果の性格</div>
+          <div class="v">信頼区間（レンジ）が広がり得る</div>
+        </div>
+      </div>
+      <div class="footnote">結論の“精密さ”は限定的になりやすい、という読み方が安全です。</div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="distinction">
+      <div class="slide-header">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">09 / 16</div>
+      </div>
+      <div class="eyebrow">非公開の不確実性</div>
+      <div class="title">深層Web比率</div>
+      <div class="lead">
+        非公開（約8.1Q）は、深層Web比率などの行動・構成の前提に強く依存します。
+        著者は感度分析でタイムラインが“数か月”程度に収まる可能性を示します。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">依存の中心</div>
+          <div class="v">深層Web比率（例：40%）</div>
+        </div>
+        <div class="cell">
+          <div class="k">積み上げ要素</div>
+          <div class="v">人口・知識労働者数・1人当たり執筆量（トークン換算）</div>
+        </div>
+      </div>
+      <div class="footnote">“どの人がどれだけ書くか”は実測しづらく、偏りの可能性が残ります。</div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="evidence">
+      <div class="slide-header">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">10 / 16</div>
+      </div>
+      <div class="eyebrow">結論の強さ</div>
+      <div class="title">複数手法の整合</div>
+      <div class="lead">
+        著者らはトップダウン、ボトムアップ、第三者推計の突き合わせで、
+        桁レベルの主張は概ね整合する、と述べています。ただし最大の不確実性は中国要因です。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">補強ポイント</div>
+          <div class="v">異なる推計経路でオーダーが揃う</div>
+        </div>
+        <div class="cell">
+          <div class="k">最大の穴</div>
+          <div class="v">中国のトークン推計：検証困難</div>
+        </div>
+      </div>
+      <div class="footnote">技術的サニティチェックはあっても、因果の確証には届かない可能性。</div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="comparison">
+      <div class="slide-header">
+        <div class="slide-tag">Comparison</div>
+        <div class="slide-num">11 / 16</div>
+      </div>
+      <div class="eyebrow">誤解を避ける</div>
+      <div class="title">“本当に書き換え？”</div>
+      <div class="lead">
+        重要な含意は、LLM出力が人間の公開/非公開テキストへ“そのまま着地”するとは限らず、
+        既存の増加を相殺・置換しているかもしれない点です。
+      </div>
+
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">誤解1</div>
+          <div class="v">全出力が必ず公開される</div>
+        </div>
+        <div class="cell">
+          <div class="k">誤解2</div>
+          <div class="v">出力＝新規テキスト</div>
+        </div>
+        <div class="cell">
+          <div class="k">現実寄り</div>
+          <div class="v">重複・保存率・置換で影響が変わる</div>
+        </div>
+      </div>
+      <div class="footnote">読み方のコツ：因果ではなく“規模の指標”として解釈する。</div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="process">
+      <div class="slide-header">
+        <div class="slide-tag">Process</div>
+        <div class="slide-num">12 / 16</div>
+      </div>
+      <div class="eyebrow">あなたの評価手順</div>
+      <div class="title">3点チェック</div>
+      <div class="lead">
+        主張（15日ごと）を鵜呑みにせず、概念の対応関係・推計の前提・誤差の影響範囲を切り分けて確認します。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">① 対応の同等性</div>
+          <div class="v">出力トークン≒保存される文章量？（保存/公開率）</div>
+        </div>
+        <div class="cell">
+          <div class="k">② 前提の強さ</div>
+          <div class="v">公開＝Common Crawl偏り / 非公開＝深層Web40%依存</div>
+        </div>
+      </div>
+      <div class="grid two" style="margin-top:14px;">
+        <div class="cell">
+          <div class="k">③ 誤差の影響</div>
+          <div class="v">桁は合う？タイムラインは“数か月”で揺れる？</div>
+        </div>
+        <div class="cell">
+          <div class="k">Bilingual</div>
+          <div class="v">不確実性（uncertainty）＝“いつ当たるか”がブレる</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="closing">
+      <div class="slide-header">
+        <div class="slide-tag">Closing</div>
+        <div class="slide-num">13 / 16</div>
+      </div>
+      <div class="eyebrow">要点まとめ</div>
+      <div class="title">結論は“方向性”</div>
+      <div class="lead">
+        この種の比較は、「桁レベルの急増」までは支持し得ますが、
+        生成量がそのまま人間の蓄積へ等号で結びつくとは限りません。従って“15日ごと”は方向性の目安として慎重に扱うのが安全です。
+      </div>
+
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">支持しやすい</div>
+          <div class="v">複数手法の整合 → 急増の規模感</div>
+        </div>
+        <div class="cell">
+          <div class="k">要注意</div>
+          <div class="v">概念のズレ＋中国・非公開前提 → タイムラインの精度</div>
+        </div>
+      </div>
+
+      <div class="footnote">必要なら次は「生成物の保存率」「公開される確率」「置換の割合」を別指標で見積もるのが良い。</div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://explainx.ai/blog/sid-research-llm-output-tokens-public-web-every-15-days-claimed-vs-verified-december-2026" target="_blank" rel="noreferrer noopener">Is AI Writing a Public Web Every 15 Days? SID Research Claim Checked</a></h2>
+<p class="reference-note"># Is AI Writing a Public Web Every 15 Days? SID Research Claim Checked
+Image 7: Is AI Writing a Public Web Every 15 Days…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.sid.ai/research/llm-output-vs-human-text" target="_blank" rel="noreferrer noopener">SID: AI Is Outwriting Humans</a></h2>
+<p class="reference-note"># AI is writing the equivalent of the public internet every 15 days
+## How many output tokens are LLMs producing?
+### Th…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.facebook.com/interestingengineering/posts/a-government-backed-report-from-the-china-centre-for-information-industry-develo/1593696422801789" target="_blank" rel="noreferrer noopener">Interesting Engineering on Facebook: &quot;A government-backed report from the China Centre for Information Industry Development says the amoun…&quot;</a></h2>
+<p class="reference-note"># Interesting Engineering on Facebook: &quot;A government-backed report from the China Centre for Information Industry Develo…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://tokensperday.com/" target="_blank" rel="noreferrer noopener">Tokens Per Day · the AI inference demand index</a></h2>
+<p class="reference-note"># AI tokens processed today
+Tokens are the “barrels per day” of artificial intelligence. There is no official meter for …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://cryptorank.io/news/feed/4c29a-china-standardizes-ciyuan-official-ai-token" target="_blank" rel="noreferrer noopener">China standardizes “ci yuan” as official term for AI tokens, calling it the settlement unit of the intelligent era | CryptoRank.io</a></h2>
+<p class="reference-note"># China standardizes “ci yuan” as official term for AI tokens, calling it the settlement unit of the intelligent era
+- D…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
