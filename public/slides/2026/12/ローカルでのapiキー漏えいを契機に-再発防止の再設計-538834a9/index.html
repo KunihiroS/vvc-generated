@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ローカルでのAPIキー漏えいを契機に：再発防止の再設計</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+      line-height: 1.35;
+    }
+    .deck {
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 20px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .slide {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 0px;
+      padding: 56px 72px;
+      position: relative;
+      overflow: hidden;
+      inset: 0;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset:20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+    .tag {
+      position: absolute;
+      left: 44px;
+      top: 34px;
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.16em;
+      font-size: 20px;
+      color: var(--rust);
+      font-style: italic;
+      text-transform: uppercase;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tag::before{
+      content:"";
+      width: 18px;
+      height: 2px;
+      background: var(--rust);
+      display: inline-block;
+      border-radius: 2px;
+      margin-right: 2px;
+      box-shadow: 0 0 0 1px rgba(232,129,74,0.18);
+    }
+    .slide-num {
+      position: absolute;
+      right: 44px;
+      top: 34px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-2);
+      letter-spacing: 0.02em;
+      font-size: 22px;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin: 0 0 10px 0;
+    }
+    .title {
+      margin: 0 0 18px 0;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 70px;
+      color: var(--ink);
+      line-height: 1.0;
+      font-style: italic;
+    }
+    .title .jp { font-family: "Noto Serif JP", serif; font-weight: 500; font-style: normal; font-size: 62px; display: inline-block; transform: translateY(2px); }
+    .lead{
+      margin: 0;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--ink);
+      max-width: 760px;
+    }
+
+    .grid {
+      margin-top: 26px;
+      display: grid;
+      gap: 14px;
+      width: 100%;
+    }
+    .grid.two { grid-template-columns: 1fr 1fr; }
+    .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .cell {
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+      background: rgba(240,232,216,0.02);
+      min-height: 84px;
+    }
+    .cell .k {
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink-3);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cell .v {
+      font-size: 20px;
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+    }
+
+    .smallrule{
+      height: 1px;
+      background: var(--rule);
+      margin: 18px 0;
+      width: 100%;
+      border-radius: 1px;
+    }
+
+    .no-wrap{ white-space: nowrap; }
+    .tight{ font-size: 20px; }
+    .centered {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 44%;
+      transform: translateY(-50%);
+      text-align: left;
+    }
+    @media (max-width: 720px){
+      .slide{ padding: 36px 22px; }
+      .slide::before{ inset: 14px; }
+      .tag{ left: 18px; top: 18px; font-size: 16px; }
+      .slide-num{ right: 18px; top: 18px; font-size: 18px; }
+      .title{ font-size: 46px; }
+      .title .jp{ font-size: 40px; }
+      .eyebrow{ font-size: 18px; }
+      .lead{ font-size: 18px; max-width: none; }
+      .grid.two, .grid.three{ grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide" aria-label="cover">
+      <div class="tag">COVER</div>
+      <div class="slide-num">02 / 16</div>
+      <div class="eyebrow">ローカルの再発防止</div>
+      <div class="title"><span class="jp">設計</span>再構築</div>
+      <p class="lead">ローカルでAIエージェントを使っていたところ、APIキー漏えいの疑いに直面。失効・上限・秘匿・許可制・監査・サプライチェーン対策まで、運用を作り直した記録です。</p>
+      <div class="smallrule"></div>
+      <div class="mono">Bilingual: ローカル / Local（ローカル環境）</div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="problem">
+      <div class="tag">PROBLEM</div>
+      <div class="slide-num">03 / 16</div>
+      <div class="eyebrow">自由度＝露出面</div>
+      <div class="title"><span class="jp">問題</span>の核</div>
+      <p class="lead">エージェントは端末でファイルを読み書きし、コマンドを実行できます。その自由度が高いほど、意図せずとも <span class="mono">.env</span> 等の機密が読まれて外部へ送られるリスクが増えます。</p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">起点</div>
+          <div class="v">不審通知 → キー漏えい疑い</div>
+        </div>
+        <div class="cell">
+          <div class="k">盲点</div>
+          <div class="v">「送信するつもり」ではなく「参照できる」が本質</div>
+        </div>
+        <div class="cell">
+          <div class="k">二次被害</div>
+          <div class="v">課金超過だけでなく転用・不正アクセス</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="evidence">
+      <div class="tag">EVIDENCE</div>
+      <div class="slide-num">04 / 16</div>
+      <div class="eyebrow">確証はない</div>
+      <div class="title"><span class="jp">推定</span>ルート</div>
+      <p class="lead">直接の証拠はなく、ログや履歴からの推測です。それでも最有力は、<span class="mono">pi</span> を通じて <span class="mono">DeepSeek</span> を利用する際に、<span class="mono">.env</span> に平文で置いた <span class="mono">OpenAIキー</span> が参照され、ルータ経由で露出した可能性です。</p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">想定される流れ</div>
+          <div class="v">.env（平文）→ エージェント参照 → ルータ経由の外部露出</div>
+        </div>
+        <div class="cell">
+          <div class="k">結論の扱い</div>
+          <div class="v">断定せず、可能性の高い弱点を潰す</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="metaphor">
+      <div class="tag">METAPHOR</div>
+      <div class="slide-num">05 / 16</div>
+      <div class="eyebrow">鍵は「保管」だけ</div>
+      <div class="title"><span class="jp">失敗</span>前提</div>
+      <p class="lead">鍵はゼロ化できません。だから設計は「漏えいしたら終わり」ではなく、「漏えいしても被害を小さくする」方向に寄せます（blast radius reduction / 被害封じ込め）。</p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">被害封じ込め</div>
+          <div class="v">失効・上限・モデル許可</div>
+        </div>
+        <div class="cell">
+          <div class="k">露出低減</div>
+          <div class="v">ディスク平文を減らす</div>
+        </div>
+        <div class="cell">
+          <div class="k">検知と抑止</div>
+          <div class="v">deny・サンドボックス・監査ログ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="architecture">
+      <div class="tag">ARCHITECTURE</div>
+      <div class="slide-num">06 / 16</div>
+      <div class="eyebrow">多層のガードレール</div>
+      <div class="title">再設計<span class="jp">設計図</span></div>
+      <p class="lead">対策は一発必中ではなく、同時に効く層を積みます。キーの保護、利用制限、実行権限、監査、サプライチェーン安全化をセットで実装しました。</p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">I. キー</div>
+          <div class="v">失効・hard limit・予算制限</div>
+        </div>
+        <div class="cell">
+          <div class="k">II. 実行</div>
+          <div class="v">denyルール・サンドボックス・通信ログ</div>
+        </div>
+        <div class="cell">
+          <div class="k">III. 取得</div>
+          <div class="v">バージョン固定・SHAピン・curl|sh禁止</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="process">
+      <div class="tag">PROCESS</div>
+      <div class="slide-num">07 / 16</div>
+      <div class="eyebrow">即時に効く：失効・上限</div>
+      <div class="title"><span class="jp">封じ込め</span>設計</div>
+      <p class="lead">漏えいが起きても被害を増やさない仕組みに切り替えました。キーの失効に加え、組織/プロジェクトのhard limits、モデル許可リスト、ルータ側の予算制限を適用します。</p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">キー周り</div>
+          <div class="v">漏えいキーは失効／利用可能性をゼロへ</div>
+        </div>
+        <div class="cell">
+          <div class="k">利用周り</div>
+          <div class="v">許可リスト＋上限で不正利用の「伸び」を止める</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="enumeration">
+      <div class="tag">ENUMERATION</div>
+      <div class="slide-num">08 / 16</div>
+      <div class="eyebrow">平文を消す：Secret Injection</div>
+      <div class="title"><span class="jp">運用</span>変更</div>
+      <p class="lead">最重要の弱点だった「平文キーの存在」を物理的に減らします。<span class="mono">1Password</span> を唯一の保管先にし、<span class="mono">.env</span> は <span class="mono">.env.tpl</span> に置換して実行時に注入します。</p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">Before</div>
+          <div class="v"><span class="mono">.env</span> に平文で APIキー（参照されうる状態）</div>
+        </div>
+        <div class="cell">
+          <div class="k">After</div>
+          <div class="v">実行時に <span class="mono">op inject</span> / <span class="mono">op run</span> で注入（ディスク平文を削減）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="distinction">
+      <div class="tag">DISTINCTION</div>
+      <div class="slide-num">09 / 16</div>
+      <div class="eyebrow">「保管」と「権限」は別</div>
+      <div class="title"><span class="jp">権限</span>制御</div>
+      <p class="lead">秘密の保管だけでは不十分です。エージェントに与える操作範囲（ファイル、コマンド、通信）を絞り、deny/サンドボックス/監査で事故の起点を遠ざけます。</p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">Claude Code</div>
+          <div class="v">denyルールで実行/参照を抑制</div>
+        </div>
+        <div class="cell">
+          <div class="k">pi</div>
+          <div class="v">サンドボックス実行</div>
+        </div>
+        <div class="cell">
+          <div class="k">検知</div>
+          <div class="v">ネットワーク通信ログの監査</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="evidence">
+      <div class="tag">EVIDENCE</div>
+      <div class="slide-num">10 / 16</div>
+      <div class="eyebrow">サプライチェーンは同時多発</div>
+      <div class="title"><span class="jp">対策</span>の継ぎ目</div>
+      <p class="lead">漏えいとは別系統の脅威でも、エージェント環境では同時に起きやすいです。だからインストールスクリプト抑止、バージョン固定、<span class="mono">curl|sh</span> や unpinned 実行の禁止、SHAピンニング、GitHub Actions固定などをデフォルト化しました。</p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">実行の禁止</div>
+          <div class="v">悪性/改変スクリプト混入の確率を下げる</div>
+        </div>
+        <div class="cell">
+          <div class="k">改ざん耐性</div>
+          <div class="v">unpinned・SHA未固定を排除して再現性を確保</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="process">
+      <div class="tag">PROCESS</div>
+      <div class="slide-num">11 / 16</div>
+      <div class="eyebrow">仕組みで封じる</div>
+      <div class="title"><span class="jp">自動</span>ゲート</div>
+      <p class="lead">再発を「チェックで頼らない」ため、コミット前や運用中の漏れを止めます。<span class="mono">gitleaks</span> の事前コミットフック、秘密を含むエージェントのトランスクリプト削除、dotfilesを <span class="mono">chezmoi</span> で復元可能にする運用を追加しました。</p>
+      <div class="grid three">
+        <div class="cell">
+          <div class="k">コミット</div>
+          <div class="v"><span class="mono">gitleaks</span> 事前フック</div>
+        </div>
+        <div class="cell">
+          <div class="k">実行物</div>
+          <div class="v">秘密混入トランスクリプトを削除</div>
+        </div>
+        <div class="cell">
+          <div class="k">復元性</div>
+          <div class="v">dotfilesを秘密管理前提で管理</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="distinction">
+      <div class="tag">DISTINCTION</div>
+      <div class="slide-num">12 / 16</div>
+      <div class="eyebrow">完全防御は無理</div>
+      <div class="title"><span class="jp">残る</span>前提</div>
+      <p class="lead">OSカーネル侵害、サンドボックス脱出、人為ミス、リモート機のバックドア等は“理論上”残ります。だから目標は完全な遮断ではなく、今回の脅威に対する対策レベルを確実に引き上げることです。</p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">認める限界</div>
+          <div class="v">破られうる（ゼロリスクではない）</div>
+        </div>
+        <div class="cell">
+          <div class="k">目標</div>
+          <div class="v">被害の確率・規模・継続時間を下げる</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="closing">
+      <div class="tag">CLOSING</div>
+      <div class="slide-num">13 / 16</div>
+      <div class="eyebrow">結論：運用をセキュリティ化する</div>
+      <div class="title"><span class="jp">再発</span>防止</div>
+      <p class="lead">今回の学びは「秘密の場所」「許可する範囲」「漏えい後の上限」を一体で設計すること。ローカルエージェント時代は、設定（許可リスト/上限/失効）と運用（平文排除/監査）を同時に整えるのが現実的です。</p>
+      <div class="grid two">
+        <div class="cell">
+          <div class="k">キー対策</div>
+          <div class="v">失効＋hard limit＋モデル許可</div>
+        </div>
+        <div class="cell">
+          <div class="k">運用対策</div>
+          <div class="v">1Password注入＋deny/サンドボックス＋サプライチェーン安全化</div>
+        </div>
+      </div>
+      <div class="mono" style="margin-top:18px; color: var(--ink-3);">
+        Bilingual: 防止 / Prevention（再発を止める）
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.securityweek.com/1password-teams-with-openai-to-stop-ai-coding-agents-from-leaking-credentials" target="_blank" rel="noreferrer noopener">1Password Teams With OpenAI to Stop AI Coding Agents From Leaking Credentials - SecurityWeek</a></h2>
+<p class="reference-note">1Password has partnered with OpenAI to address one of the growing security concerns surrounding AI-powered software deve…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://1password.com/blog/openai-chatgpt-exposed-api-keys" target="_blank" rel="noreferrer noopener">Developers: Stop exposing your OpenAI API keys | 1Password</a></h2>
+<p class="reference-note"># Developers: Stop exposing your OpenAI API keys
+## How you can protect developer secrets with 1Password
+Hardcoding secr…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://support.cmts.jhu.edu/hc/en-us/articles/38383798293133-Managing-API-Keys-and-Usage-Limits-on-the-OpenAI-Platform" target="_blank" rel="noreferrer noopener">Managing API Keys and Usage Limits on the OpenAI Platform – Johns Hopkins Engineering</a></h2>
+<p class="reference-note"># Project Provisioning and Default Budget
+1. Sign in to the OpenAI Platform and select your project.
+2. Open
+Limits.Limi…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://platform.openai.com/docs/guides/agents-api/environments/security" target="_blank" rel="noreferrer noopener">Sandbox security | OpenAI API</a></h2>
+<p class="reference-note"># Separate credentials
+Agent-generated code can read the environment key. Keep your application API key outside the envi…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://cryptorank.io/news/feed/147c3-anthropic-restricts-claude-api" target="_blank" rel="noreferrer noopener">Anthropic restricts Claude API access for OpenAI | Tech anthropic | CryptoRank.io</a></h2>
+<p class="reference-note"># Anthropic restricts Claude API access for OpenAI
+## Anthropic to enforce weekly usage caps on Claude code
+The company …</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
