@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ilogs：LLMベース可逆テキスト圧縮を実用速度へ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    .slide{
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 56px 72px;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+    .slide-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: var(--rust);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      padding-top: 2px;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 34px;
+      height: 0;
+      border-top: 1px solid var(--rust);
+      transform: translateY(2px);
+      opacity: 0.75;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 28px;
+      color: var(--ink-2);
+      opacity: 0.95;
+      white-space: nowrap;
+    }
+    .eyebrow{
+      margin-top: 26px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 22px;
+      color: var(--rust);
+      position: relative;
+      z-index: 1;
+    }
+    .title{
+      margin-top: 10px;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 74px;
+      line-height: 1.02;
+      letter-spacing: 0.01em;
+      position: relative;
+      z-index: 1;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust);
+    }
+    .lead{
+      margin-top: 18px;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--ink);
+      max-width: 760px;
+      line-height: 1.55;
+      position: relative;
+      z-index: 1;
+    }
+    .grid{
+      position: relative;
+      z-index: 1;
+      margin-top: 22px;
+      display: grid;
+      gap: 14px;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 14px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.08);
+    }
+    .cell .label{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.10em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cell .text{
+      font-size: 18px;
+      color: var(--ink);
+      line-height: 1.45;
+      font-weight: 300;
+    }
+    .smallnote{
+      font-size: 18px;
+      color: var(--ink-3);
+      font-weight: 300;
+      margin-top: 18px;
+      max-width: 760px;
+      position: relative;
+      z-index: 1;
+      line-height: 1.55;
+    }
+    .divider{
+      height:1px; background: var(--rule-strong);
+      margin-top: 18px; max-width: 760px; position: relative; z-index: 1;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Cover</div>
+        <div class="slide-num">02 / 19</div>
+      </div>
+      <div class="eyebrow">可逆を速くする挑戦</div>
+      <div class="title">ilogs <em>実用</em></div>
+      <div class="lead">LLMベース可逆テキスト圧縮を、zip/unzipの時間が許容できる領域へ押し上げる取り組みを要点整理します。</div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Problem</div>
+        <div class="slide-num">03 / 19</div>
+      </div>
+      <div class="eyebrow">遅さが実運用を止める</div>
+      <div class="title">圧縮率より <em>時間</em></div>
+      <div class="lead">可逆圧縮では「伸長（unzip）の遅さ」が致命的になりやすく、圧縮率だけでは実データ運用に耐えません。</div>
+      <div class="smallnote">
+        LLM圧縮は確率（次トークン）を使い算術符号化（arithmetic coding）するため、計算コストが重くなりがちです。
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Architecture</div>
+        <div class="slide-num">04 / 19</div>
+      </div>
+      <div class="eyebrow">LLM圧縮の骨格</div>
+      <div class="title">確率 × <em>符号化</em></div>
+      <div class="lead">LLMが次トークンの確率分布を出し、その確率に基づいて算術符号化で表現することで、可逆圧縮を実現します。</div>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">圧縮（zip）</div>
+          <div class="text">入力を見ながら確率を評価し、確率が高いほど短く表現。</div>
+        </div>
+        <div class="cell">
+          <div class="label">伸長（unzip）</div>
+          <div class="text">デコード済み状態に応じて確率を再計算し、トークン列を復元。</div>
+        </div>
+      </div>
+      <div class="smallnote">“unzipが重い”のは、デコード時にトークン単位で確率を扱う実装がそのままだと遅くなりやすいためです。</div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Core Idea</div>
+        <div class="slide-num">05 / 19</div>
+      </div>
+      <div class="eyebrow">解くべきボトルネック</div>
+      <div class="title">モデルだけで <em>勝てない</em></div>
+      <div class="lead">ilogsは「モデル小型化」だけでなく、圧縮エンジンとGPU実装の最適化をセットで設計し、速度を引き上げます。</div>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">(1) LM</div>
+          <div class="text">小型化・層削減・微調整（例：Qwen3-0.6B-Base）。</div>
+        </div>
+        <div class="cell">
+          <div class="label">(2) Engine</div>
+          <div class="text">コピー/ドラフト/セグメント分割など混成で推論回数を削減。</div>
+        </div>
+        <div class="cell">
+          <div class="label">(3) GPU</div>
+          <div class="text">Triton・CUDA Graph・整数演算・タイル形状固定で効率化。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Metaphor</div>
+        <div class="slide-num">06 / 19</div>
+      </div>
+      <div class="eyebrow">推論を“確実に減らす”</div>
+      <div class="title">ドラフトは <em>予告</em></div>
+      <div class="lead">unzipで必要な確率計算を、反復が多いデータではドラフト（予告）とGPU一括検証でまとめて処理します。</div>
+      <div class="smallnote">
+        例：前回の後続トークンを予測し、まとめて検証することで「token-at-a-timeの遅さ」を緩和します。
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Process</div>
+        <div class="slide-num">07 / 19</div>
+      </div>
+      <div class="eyebrow">圧縮エンジンの流れ</div>
+      <div class="title">混成の <em>手順</em></div>
+      <div class="lead">ilogsは1方式に閉じず、コピー・ドラフト・セグメント分割・LZMA等の混成で全体を最適化します。</div>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">i</div>
+          <div class="text">反復/一致部分はコピーで短く記録。</div>
+        </div>
+        <div class="cell">
+          <div class="label">ii</div>
+          <div class="text">ドラフトで予測→GPUでまとめて検証。</div>
+        </div>
+        <div class="cell">
+          <div class="label">iii</div>
+          <div class="text">セグメント分割＆適切な古典圧縮（例：LZMA）を併用。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">08 / 19</div>
+      </div>
+      <div class="eyebrow">結果：速度の跳躍</div>
+      <div class="title">最大 <em>26倍</em></div>
+      <div class="lead">評価セット（エージェントログ、Wikipedia断片など）で、最大26倍の速度向上と、圧縮率のパレート改善が示されています。</div>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">速度</div>
+          <div class="text">最大26×向上（推定時間/コスト配分の改善）。</div>
+        </div>
+        <div class="cell">
+          <div class="label">圧縮率</div>
+          <div class="text">ベースラインより約1.4倍程度良い（速度と両立）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">09 / 19</div>
+      </div>
+      <div class="eyebrow">“勝つ領域”がある</div>
+      <div class="title">速度 vs <em>圧縮</em></div>
+      <div class="lead">zip/unzip時間と圧縮率の関係では、特にLLMが得意なデータ（反復・構文パターンが濃いログ）で逆転が起こり得ます。</div>
+      <div class="smallnote">
+        含意：LLM圧縮は万能ではなく、対象分布の性質が性能を左右します。
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Comparison</div>
+        <div class="slide-num">10 / 19</div>
+      </div>
+      <div class="eyebrow">クラシックに対する立ち位置</div>
+      <div class="title">gzipより <em>速いとは限らない</em></div>
+      <div class="lead">結論として、クラシック圧縮（gzip等）より遅いケースが多く、CPUのみの環境では不利になり得るとされています。</div>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">CPUのみ</div>
+          <div class="text">GPU最適化の恩恵が薄れ、相対的に不利になり得る。</div>
+        </div>
+        <div class="cell">
+          <div class="label">適用条件</div>
+          <div class="text">データ特性＋計算資源前提で“得する局面”が変わる。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">11 / 19</div>
+      </div>
+      <div class="eyebrow">可逆性の保証</div>
+      <div class="title">クロスOSで <em>一致</em></div>
+      <div class="lead">GPU側で作った圧縮結果が別OSのPCでもバイト単位一致し、解凍も完全一致することを確認しています。</div>
+      <div class="smallnote">
+        可逆圧縮では数学的同値だけでなく、浮動小数の誤差や非決定性の回避が信頼性に直結します。
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">12 / 19</div>
+      </div>
+      <div class="eyebrow">何が効くか／効かないか</div>
+      <div class="title">データ依存の <em>現実</em></div>
+      <div class="lead">Wikipediaでは速度面は勝つ一方、圧縮率での勝ち切りは限定的で、数値的ログ（例：Loghub系）では特殊化解法が有利と示唆されています。</div>
+      <div class="grid three">
+        <div class="cell">
+          <div class="label">効きやすい</div>
+          <div class="text">反復・構文パターンが濃いテキストログ。</div>
+        </div>
+        <div class="cell">
+          <div class="label">勝ちにくい</div>
+          <div class="text">形式が違い、分布が合わないログ。</div>
+        </div>
+        <div class="cell">
+          <div class="label">汎用性</div>
+          <div class="text">“LLMだから何でも圧縮”ではない。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Risk</div>
+        <div class="slide-num">13 / 19</div>
+      </div>
+      <div class="eyebrow">評価の見方に注意</div>
+      <div class="title">前提で <em>結論が揺れる</em></div>
+      <div class="lead">モデル重みやテーブルの固定コストを圧縮比から別扱いしているため、短いデータ量や使い回しが少ない運用では優位性が小さくなる可能性があります。</div>
+      <div class="smallnote">
+        さらに、推定時間のスケーリングやワークロード分布で最適解が変わるため、“自組織で同じか”の確認が必要です。
+      </div>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">Closing</div>
+        <div class="slide-num">14 / 19</div>
+      </div>
+      <div class="eyebrow">要点：勝ち筋は3つ</div>
+      <div class="title"><em>モデル</em>×<em>エンジン</em>×<em>GPU</em></div>
+      <div class="lead">ilogsの主張は「速度問題はモデルだけでなく全体設計で決まる」。ドラフト検証とGPU実装最適化で、LLM圧縮を実用速度へ近づけています。</div>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">速度</div>
+          <div class="text">unzipのボトルネックを、推論回数削減と並列検証で直撃。</div>
+        </div>
+        <div class="cell">
+          <div class="label">信頼</div>
+          <div class="text">クロスOSでバイト一致・完全一致を重視。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">References</div>
+        <div class="slide-num">15 / 19</div>
+      </div>
+      <div class="eyebrow">読み替え用の要約</div>
+      <div class="title"><em>用語</em>ミニ辞典</div>
+      <div class="lead">本デッキで使った中心語を、短い日本語の補助付きで整理します。</div>
+      <div class="grid two">
+        <div class="cell">
+          <div class="label">LLM（大規模言語モデル）</div>
+          <div class="text">次トークン確率を推定するモデル。</div>
+        </div>
+        <div class="cell">
+          <div class="label">可逆圧縮（lossless）</div>
+          <div class="text">解凍後に元データが完全一致（バイト列一致）。</div>
+        </div>
+        <div class="cell">
+          <div class="label">算術符号化（arithmetic coding）</div>
+          <div class="text">確率に基づき、ビット列として表現する方法。</div>
+        </div>
+        <div class="cell">
+          <div class="label">ドラフト（speculative）</div>
+          <div class="text">予測を先に作り、GPUでまとめて検証する考え方。</div>
+        </div>
+      </div>
+      <div class="smallnote">原文の主張・評価数値（最大26×、圧縮率約1.4×、評価セット、クロスOS一致）をこの要約に反映しています。</div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 19</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/gevico/ai-hardware-engineer-roadmap-zh/blob/main/%E9%98%B6%E6%AE%B55-%E9%AB%98%E7%BA%A7%E4%B8%93%E9%A2%98%E4%B8%8E%E4%B8%93%E7%B2%BE/03-%E6%96%B9%E5%90%91C-%E8%BE%B9%E7%BC%98AI/05-Qwen%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96/Lecture-03.md" target="_blank" rel="noreferrer noopener">ai-hardware-engineer-roadmap-zh/阶段5-高级专题与专精/03-方向C-边缘AI/05-Qwen推理优化/Lecture-03.md at main · gevico/ai-hardware-engineer-roadmap-zh · GitHub</a></h2>
+<p class="reference-note">现在你手上有了 Qwen3-4B-Q4\_K\_M GGUF，以及一个能加载它的 runtime。之前的 JLLM 日志显示它以 0.2 tok/s 运行。Orin Nano 的 roofline（性能上界模型）表明，这个模型应该能跑到 ~…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 19</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://iotdigitaltwinplm.com/cuda-graphs-torch-compile-llm-decode-latency-launch-overhead-kernel-fusion-2026" target="_blank" rel="noreferrer noopener">CUDA Graphs and torch.compile for LLM Decode Latency:</a></h2>
+<p class="reference-note"># CUDA Graphs and torch.compile for LLM Decode Latency: Killing Launch Overhead (2026)
+## Context and Background
+Two com…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">18 / 19</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/MrAnayDongre/Inference-Kernels" target="_blank" rel="noreferrer noopener">GitHub - MrAnayDongre/Inference-Kernels: LLM inference kernels from scratch in Triton: KV cache, FlashAttention, PagedAttention, RMSNorm, RoPE, SwiGLU, and benchmarks. · GitHub</a></h2>
+<p class="reference-note">| Kernel / System | Best observed result | Key insight |
+|---|---|---|
+| INT8 weight-only linear | 2.00x weight memory r…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">19 / 19</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.alphaxiv.org/abs/2611.09598" target="_blank" rel="noreferrer noopener">Transformer-FSQ: Discrete Latents for Extreme KV-Cache Compression | alphaXiv</a></h2>
+<p class="reference-note"># Transformer-FSQ: Discrete Latents for Extreme KV-Cache Compression
+## Abstract
+We evaluate Transformer-FSQ against fiv…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://technolynx.com/post/llm-inference-optimization-techniques" target="_blank" rel="noreferrer noopener">LLM Inference Optimization Techniques: Algorithmic vs Kernel-Level Approaches | TechnoLynx</a></h2>
+<p class="reference-note"># Prefill Is Compute-Bound and Decode Is Memory-Bound
+- In a memory-bound phase, quantisation helps because each step mo…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
