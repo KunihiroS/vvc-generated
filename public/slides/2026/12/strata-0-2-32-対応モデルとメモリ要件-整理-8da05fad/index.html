@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strata 0.2.32 対応モデルとメモリ要件（整理）</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: "Noto Serif JP", serif;
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 18px 0 60px;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+    }
+
+    .slide{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      position: relative;
+      padding: 56px 72px;
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      overflow: hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+      gap: 14px;
+    }
+
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule-strong);
+      pointer-events:none;
+      opacity: 0.7;
+    }
+
+    .slide-tag{
+      position:absolute;
+      top: 22px;
+      left: 22px;
+      font-family: "Inter Tight", system-ui, -apple-system, "Noto Sans JP", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      color: var(--rust);
+      text-transform: uppercase;
+      opacity: 0.95;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 18px;
+      height: 1px;
+      background: rgba(232,129,74,0.9);
+      box-shadow: 0 0 0 1px rgba(232,129,74,0.15);
+    }
+
+    .slide-num{
+      position:absolute;
+      top: 18px;
+      right: 22px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 28px;
+      color: var(--rust);
+      opacity: 0.95;
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin: 6px 0 0;
+      position: relative;
+      z-index:1;
+    }
+
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 72px;
+      line-height: 1.02;
+      margin: 2px 0 0;
+      position: relative;
+      z-index:1;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust);
+      font-weight: 500;
+    }
+
+    .lead{
+      font-weight: 300;
+      font-size: 22px;
+      line-height: 1.45;
+      max-width: 760px;
+      margin-top: 4px;
+      color: var(--ink-2);
+      position: relative;
+      z-index:1;
+    }
+
+    .rule{
+      height:1px;
+      background: var(--rule);
+      margin: 8px 0 2px;
+      width: 100%;
+      position: relative;
+      z-index:1;
+    }
+
+    .content{
+      position: relative;
+      z-index:1;
+      margin-top: 2px;
+      flex: 1;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+      gap: 14px;
+    }
+
+    .grid-2, .grid-3{
+      display:grid;
+      gap: 12px 14px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .grid-2{ grid-template-columns: 1fr 1fr; }
+    .grid-3{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .cell{
+      border: 1px solid var(--rule);
+      background: rgba(0,0,0,0.08);
+      padding: 14px 16px;
+      border-radius: 10px;
+      min-height: 64px;
+    }
+
+    .cell h4{
+      margin: 0 0 8px;
+      font-family: "Inter Tight", system-ui, -apple-system, "Noto Sans JP", sans-serif;
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .cell p{
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+      color: var(--ink-2);
+      font-weight: 300;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+
+    .small{
+      font-size: 16px;
+      color: var(--ink-3);
+      line-height: 1.45;
+    }
+
+    .closing-center{
+      flex: 1;
+      display:flex;
+      flex-direction:column;
+      align-items:flex-start;
+      justify-content:center;
+      gap: 10px;
+    }
+
+    .bul{
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .bul li{
+      display:flex;
+      gap: 12px;
+      align-items:flex-start;
+    }
+    .dot{
+      width: 10px;
+      height: 10px;
+      border: 1px solid rgba(232,129,74,0.9);
+      margin-top: 8px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 3px rgba(232,129,74,0.12);
+      flex: 0 0 auto;
+    }
+    .bul span{
+      color: var(--ink-2);
+      font-weight: 300;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- Slide 1 -->
+    <section class="slide" aria-label="cover slide">
+      <div class="slide-tag">cover</div>
+      <div class="slide-num">02 / 16</div>
+      <div class="eyebrow">Strata × ローカルLLM</div>
+      <div class="title"><em>対応モデル</em>と要件</div>
+      <div class="lead">Strata 0.2.32（2026/12/16時点）で、VRAM/RAM/SSDと量子化方式から「狙える構成」を整理します。</div>
+      <div class="content">
+        <div class="grid-2">
+          <div class="cell">
+            <h4>前提</h4>
+            <p>MoE（Mixture of Experts）を「全部載せない」運用で近づける / VRAM不足をRAM・SSDで補う。</p>
+          </div>
+          <div class="cell">
+            <h4>読み方</h4>
+            <p>数値は目安。コンテキスト長・画像入力・投機デコーディング・Expert配置で揺れます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide" aria-label="problem framing slide">
+      <div class="slide-tag">problem</div>
+      <div class="slide-num">03 / 16</div>
+      <div class="eyebrow">VRAMだけでは詰む</div>
+      <div class="title"><em>選定</em>が難しい</div>
+      <div class="lead">LLMは重みを主にVRAMに載せますが、VRAMが足りないと実行が止まります。そこでStrataはRAM・SSDを役割分担して“到達可能性”を広げます。</div>
+      <div class="content">
+        <div class="grid-3">
+          <div class="cell">
+            <h4>VRAM（GPU）</h4>
+            <p>重み・KVキャッシュ・計算バッファの主役。</p>
+          </div>
+          <div class="cell">
+            <h4>RAM（CPU）</h4>
+            <p>収まりきらないExpertを補う領域。</p>
+          </div>
+          <div class="cell">
+            <h4>SSD（ストレージ）</h4>
+            <p>巨大な参照テーブル / 収まらないExpertを読む領域。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide" aria-label="core idea slide">
+      <div class="slide-tag">metaphor</div>
+      <div class="slide-num">04 / 16</div>
+      <div class="eyebrow">全部を抱えない</div>
+      <div class="title"><em>MoE</em>の現実</div>
+      <div class="lead">MoEは毎回、全Expertの重みを使わない設計です。Strataは必要な部品だけをVRAM/RAM/SSDから段階的に参照することで“動かせる範囲”を広げます。</div>
+      <div class="content">
+        <div class="grid-2">
+          <div class="cell">
+            <h4>鍵：Expert</h4>
+            <p>専門家（Expert）単位で保持・読み込みを分ける発想。</p>
+          </div>
+          <div class="cell">
+            <h4>鍵：参照テーブル</h4>
+            <p>PLE等の“参照が効く部品”がRAM/SSD要件に跳ねる。</p>
+          </div>
+        </div>
+        <div class="small">日本語：MoE（モエ）＝複数の専門家を使い分ける推論方式。必要な部分だけ呼び出すため、メモリ計画が従来と変わります。</div>
+      </div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide" aria-label="architecture slide">
+      <div class="slide-tag">architecture</div>
+      <div class="slide-num">05 / 16</div>
+      <div class="eyebrow">メモリ配分の設計図</div>
+      <div class="title"><em>VRAM/RAM/SSD</em></div>
+      <div class="lead">同じモデル名でも、量子化方式・周辺データ（PLE/MTPなど）・コンテキスト設定で消費が変わります。まず「何がどこに載るか」を押さえるのが最短です。</div>
+      <div class="content">
+        <div class="grid-3">
+          <div class="cell">
+            <h4>重み</h4>
+            <p>主にVRAM。超過時は量子化・配置（RAM/SSD）で回避。</p>
+          </div>
+          <div class="cell">
+            <h4>KVキャッシュ</h4>
+            <p>推論中に伸びる領域。コンテキスト長で増大。</p>
+          </div>
+          <div class="cell">
+            <h4>テーブル/Expert</h4>
+            <p>PLE・MTP等がRAM/SSDに寄る（方式依存）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide" aria-label="distinction slide">
+      <div class="slide-tag">distinction</div>
+      <div class="slide-num">06 / 16</div>
+      <div class="eyebrow">量子化で“必要量”が変わる</div>
+      <div class="title"><em>方式</em>が本体</div>
+      <div class="lead">量子化は軽量化ですが、Strata独自形式・ISTA-DASLab・Unsloth・NVFP4などで「Expert/テーブルの扱い」と速度特性が変わります。結果としてRAM要件が別物になります。</div>
+      <div class="content">
+        <div class="grid-2">
+          <div class="cell">
+            <h4>省メモリ派生（例）</h4>
+            <p>Gyro：保持方針が変わり、速度低下が起きやすい方向。</p>
+          </div>
+          <div class="cell">
+            <h4>注意</h4>
+            <p>同一“モデル”でも、量子化方式が違うと成立条件が変化。</p>
+          </div>
+        </div>
+        <div class="small">量子化（quantization）＝数値表現を縮めること。必要メモリだけでなく、SSD参照の頻度やレイテンシにも影響します。</div>
+      </div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide" aria-label="enumeration of models slide">
+      <div class="slide-tag">enumeration</div>
+      <div class="slide-num">07 / 16</div>
+      <div class="eyebrow">対応モデル（例）</div>
+      <div class="title"><em>狙い先</em>一覧</div>
+      <div class="lead">Strata 0.2.32で言及される代表例です（詳細な必要メモリは量子化方式・条件で変動）。</div>
+      <div class="content">
+        <div class="grid-3">
+          <div class="cell">
+            <h4>125B MoE</h4>
+            <p class="mono">Qwen3.8-Flash-Next</p>
+          </div>
+          <div class="cell">
+            <h4>35BクラスMoE</h4>
+            <p class="mono">Qwen4-35B-A3B（PLE影響）</p>
+          </div>
+          <div class="cell">
+            <h4>画像対応</h4>
+            <p class="mono">Inkling-2-Mini（専用エンジン）</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="cell">
+            <h4>航空便</h4>
+            <p class="mono">Ling-3.2-Air</p>
+          </div>
+          <div class="cell">
+            <h4>220B</h4>
+            <p class="mono">Hy4-Flash（SSD参照テーブル設計）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide" aria-label="evidence slide">
+      <div class="slide-tag">evidence</div>
+      <div class="slide-num">08 / 16</div>
+      <div class="eyebrow">PLEが効くケース</div>
+      <div class="title"><em>Qwen4</em>の特徴</div>
+      <div class="lead">Qwen4-35B-A3Bでは、モデル本体に加えPLE（Per-Layer Embedding）が必要メモリに影響します。つまり“VRAMだけ見て判断”が危険になります。</div>
+      <div class="content">
+        <div class="grid-2">
+          <div class="cell">
+            <h4>根拠</h4>
+            <p>Web側整理で、PLE Q4：約11.52GB / Q8_0：約21.76GBが言及。</p>
+          </div>
+          <div class="cell">
+            <h4>解釈</h4>
+            <p>これらがシステムRAM要件に含まれ得るため、構成はRAM側まで見積もる。</p>
+          </div>
+        </div>
+        <div class="small">PLE（パー・レイヤー埋め込み）＝層ごとの参照データ。量子化によりサイズが変動します。</div>
+      </div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide" aria-label="process slide">
+      <div class="slide-tag">process</div>
+      <div class="slide-num">09 / 16</div>
+      <div class="eyebrow">自分で決める手順</div>
+      <div class="title"><em>構成</em>の作り方</div>
+      <div class="lead">「どのモデル×どの量子化×どのメモリ構成」を決めるには、まず条件（コンテキスト等）を固定してから見積もります。</div>
+      <div class="content">
+        <div class="grid-3">
+          <div class="cell">
+            <h4><i>i</i> 条件確定</h4>
+            <p>最大コンテキスト長、画像入力、同時実行、投機デコーディング有無。</p>
+          </div>
+          <div class="cell">
+            <h4><i>ii</i> 方式選定</h4>
+            <p>量子化（Strata/ISTA/Unsloth/NVFP4等）と、PLE/MTP等の影響を把握。</p>
+          </div>
+          <div class="cell">
+            <h4><i>iii</i> プロファイル</h4>
+            <p>目安に余裕を持ち、ロード・OOM境界・速度を実測して確定。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide" aria-label="distinction unified memory slide">
+      <div class="slide-tag">distinction</div>
+      <div class="slide-num">10 / 16</div>
+      <div class="eyebrow">Apple Siliconは別物</div>
+      <div class="title"><em>ユニファイド</em>再解釈</div>
+      <div class="lead">Apple Siliconのユニファイドメモリでは、CPUとGPUが同じ物理メモリ空間を共有します。独立GPU（VRAM/RAM分離）前提の目安は、そのまま適用できません。</div>
+      <div class="content">
+        <div class="grid-2">
+          <div class="cell">
+            <h4>独立GPU</h4>
+            <p>VRAMとRAMが別領域。VRAM不足は追加で“別経路”が必要。</p>
+          </div>
+          <div class="cell">
+            <h4>ユニファイド</h4>
+            <p>同一メモリを共有。体感の詰まり方・読み替えが変わる。</p>
+          </div>
+        </div>
+        <div class="small">Q1の例：『12 GB + 64 GB』は独立GPU構成の意味。Apple Siliconでは数字の読み替えが必要です。</div>
+      </div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide" aria-label="risk uncertainty slide">
+      <div class="slide-tag">comparison</div>
+      <div class="slide-num">11 / 16</div>
+      <div class="eyebrow">“目安”の不確実性</div>
+      <div class="title"><em>条件で揺れる</em></div>
+      <div class="lead">提示数値は公式推奨や推定を根拠にしていますが、コンテキスト長・画像入力・投機的デコーディング・Expert配置で増減します。</div>
+      <div class="content">
+        <div class="grid-3">
+          <div class="cell">
+            <h4>コンテキスト長</h4>
+            <p>主にKVキャッシュが増えてメモリ圧が上がる。</p>
+          </div>
+          <div class="cell">
+            <h4>画像入力</h4>
+            <p>Vision関連の追加データが負荷要因になり得る。</p>
+          </div>
+          <div class="cell">
+            <h4>投機デコーディング</h4>
+            <p>追加計算でバッファが増え、必要量が押し上がる。</p>
+          </div>
+        </div>
+        <div class="small">結論：数値を“保証”として扱わず、必ず手元でプロファイルする前提が安全です。</div>
+      </div>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide" aria-label="evidence limitations slide">
+      <div class="slide-tag">evidence</div>
+      <div class="slide-num">12 / 16</div>
+      <div class="eyebrow">非対応・差分に注意</div>
+      <div class="title"><em>DeepSeek</em>停止</div>
+      <div class="lead">過去に対応していた DeepSeek-V4.1-Flash は、Strata 0.2.14以降非対応（2026/12/16時点で復活なし）とされています。バージョン差は運用リスクです。</div>
+      <div class="content">
+        <div class="grid-2">
+          <div class="cell">
+            <h4>事実</h4>
+            <p>非対応は 0.2.14以降。復活は未実現（この時点）。</p>
+          </div>
+          <div class="cell">
+            <h4>実務</h4>
+            <p>「記事の投稿日＝自分のStrataバージョン」を突合してから試す。</p>
+          </div>
+        </div>
+        <div class="small">また、無検閲（応答拒否抑制）系モデルは“保証しない”前提。技術以外（規約・安全）の検討も必要です。</div>
+      </div>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide" aria-label="closing slide">
+      <div class="slide-tag">closing</div>
+      <div class="slide-num">13 / 16</div>
+      <div class="eyebrow">最後に</div>
+      <div class="title"><em>地図</em>では勝てる</div>
+      <div class="lead">この整理は「対応/非対応」ではなく、VRAM/RAM/SSDと量子化方式が噛み合ったときに狙える構成を示します。最終判断は手元のプロファイルで確定させてください。</div>
+      <div class="content">
+        <div class="closing-center">
+          <div class="grid-2">
+            <div class="cell">
+              <h4>あなたの次アクション</h4>
+              <p>狙う最大コンテキスト・画像・投機設定を先に決め、量子化方式別にRAMも見積もる。</p>
+            </div>
+            <div class="cell">
+              <h4>失敗を減らす</h4>
+              <p>目安には余裕を持つ。OOM境界・速度・スワップ挙動を実測して“成立条件”を固める。</p>
+            </div>
+          </div>
+          <div class="small">要点：StrataはVRAMだけで判断しない設計。だからこそ、条件依存の揺れを前提に設計するのが最短です。</div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://mtokprice.com/strata-qwen" target="_blank" rel="noreferrer noopener">Strata Qwen: Low-VRAM MoE Packs &amp; Mac/GPU Guide | MTok Price</a></h2>
+<p class="reference-note"># 1. Strata Qwen4-35B-A3B Packs: Compact vs. Balanced vs. Ultra
+| Strata Pack | `.strata` Model Size | Recommended GPU V…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.artificialignorance.net/qwen4-35b-a3b-vs-deepseek-v4-1-flash-gpu" target="_blank" rel="noreferrer noopener">Qwen4-35B-A3B vs DeepSeek-V4.1-Flash: Which One Fits Your GPU? – Artignorance</a></h2>
+<p class="reference-note">There is an important exception: a 12 GB GPU has historically run a quantized DeepSeek-V4.1-Flash-1017 through a special…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://note.com/npaka/n/n373ff8c031f1?hl=en" target="_blank" rel="noreferrer noopener">Trying out Qwen4-35B-A3B on Strata｜npaka</a></h2>
+<p class="reference-note"># Trying out Qwen4-35B-A3B on Strata
+## 1. Introduction
+### 1-2. Qwen4-35B-A3B
+In addition to the language model itself,…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.facebook.com/share/p/1Hc2k5Mhvj" target="_blank" rel="noreferrer noopener">Fabrice Sifa on Facebook: &quot;Qwen4-35B-A3B on a 16 GB RTX 5070 Ti — ~180 t/s output with Strata I ran Qwen4-35B-A3B (35B MoE, \~3…&quot;</a></h2>
+<p class="reference-note">Lesson: on a 16 GB card, keep the trunk in VRAM and the per-layer token embeddings (PLE) in system RAM. Do not chase a s…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.facebook.com/photo.php?fbid=10236767298909475&amp;set=gm.1565412855386423&amp;type=3" target="_blank" rel="noreferrer noopener">Fabrice Sifa on Facebook: &quot;Qwen4-35B-A3B on a 16 GB RTX 5070 Ti — ~180 t/s output with Strata I ran Qwen4-35B-A3B (35B MoE, \~3…&quot;</a></h2>
+<p class="reference-note"># Comments
+math on this card) and &quot;Balanced&quot; (too slow — it&#39;s the 24/32 GB tier). 3. The two knobs that decide everythin…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
