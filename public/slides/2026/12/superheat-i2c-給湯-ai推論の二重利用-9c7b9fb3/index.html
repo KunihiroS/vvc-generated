@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Superheat I2C：給湯×AI推論の二重利用</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 18px 0 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 1px solid rgba(240, 232, 216, 0.10);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      padding: 56px 72px;
+      inset: 0;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      left:20px; right:20px; top:20px; bottom:20px;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      pointer-events:none;
+    }
+    .slide-tag{
+      position:absolute;
+      left: 28px;
+      top: 18px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.12em;
+      color: var(--rust);
+      font-size: 15px;
+      font-style: italic;
+      text-transform: uppercase;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 24px;
+      height: 2px;
+      background: rgba(232,129,74,0.95);
+      box-shadow: 0 0 0 1px rgba(232,129,74,0.22);
+      transform: translateY(1px);
+    }
+    .slide-num{
+      position:absolute;
+      right: 28px;
+      top: 18px;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--ink-2);
+      font-style: italic;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      color: var(--rust);
+      font-style: italic;
+      font-size: 22px;
+      margin: 0 0 10px 0;
+      line-height: 1.1;
+    }
+    .title{
+      margin: 0 0 10px 0;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 74px;
+      letter-spacing: 0.01em;
+      line-height: 1.02;
+    }
+    .title .em{
+      color: var(--rust);
+      font-style: italic;
+      font-weight: 500;
+    }
+    .lead{
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 760px;
+    }
+    .subtle{
+      color: var(--ink-3);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .divider{
+      height:1px;
+      background: var(--rule);
+      margin: 18px 0;
+      width: 100%;
+    }
+
+    .grid2, .grid3{
+      display:grid;
+      gap: 14px 14px;
+      margin-top: 18px;
+    }
+    .grid2{ grid-template-columns: 1fr 1fr; }
+    .grid3{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .card{
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px 14px;
+      background: rgba(28,24,19,0.35);
+    }
+    .kicker{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink-3);
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .value{
+      font-size: 20px;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .listgrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+      width: 100%;
+    }
+    .pair{
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 14px 14px;
+      background: rgba(28,24,19,0.35);
+    }
+    .pair b{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--rust-deep);
+      font-weight: 700;
+    }
+    .pair .jp{
+      display:block;
+      margin-top:6px;
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.35;
+    }
+    .jpSmall{
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+    .smallCaps{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.35;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <section class="slide" style="--i:1">
+      <div class="slide-tag">Cover</div>
+      <div class="slide-num">02 / 18</div>
+      <p class="eyebrow">熱と計算の二重利用</p>
+      <h1 class="title"><span class="em">給湯</span> × <span class="em">AI</span>：家庭にGPU</h1>
+      <p class="lead">Superheatの家庭用プロトタイプ「Superheat I2C」は、シャワーの湯を作る熱源としてGPUの廃熱を回しつつ、余力でAI推論（計算）も動かす構想です。</p>
+      <div class="divider"></div>
+      <p class="subtle">注：本スライドは「記事の主張」と「見えていない前提」を読み解く要約です。</p>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Problem</div>
+      <div class="slide-num">03 / 18</div>
+      <p class="eyebrow">“ムダ”を燃料化</p>
+      <h2 class="title">なぜ今それが重要？</h2>
+      <p class="lead">GPUは本来画像処理向けですが、動くほど大量の熱を発生させます。その熱を生活の給湯に変えられれば、電力コストの意味が変わり得ます。</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="kicker">発想</div>
+          <div class="value">GPU廃熱 → 熱交換 → 生活の湯</div>
+          <div class="jpSmall">（熱回収）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">狙い</div>
+          <div class="value">GPU計算 → レンタル収益</div>
+          <div class="jpSmall">（計算資源の収益化）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Architecture</div>
+      <div class="slide-num">04 / 18</div>
+      <p class="eyebrow">統合された“熱＋計算”</p>
+      <h2 class="title">Superheat I2Cの構成</h2>
+      <p class="lead">RTX 4090を2基搭載し、CPU・メモリ・ストレージも備えた“給湯＋ローカルAI”対応の家庭用装置として説明されています。</p>
+      <div class="listgrid">
+        <div class="pair">
+          <b>GPU</b>
+          <span class="jp">RTX 4090 × 2（交換可能）</span>
+        </div>
+        <div class="pair">
+          <b>CPU / RAM</b>
+          <span class="jp">Ryzen 9 9950X3D（16C/32T）＋ 128GB DDR5</span>
+        </div>
+        <div class="pair">
+          <b>Storage</b>
+          <span class="jp">6.5TB NVMe</span>
+        </div>
+        <div class="pair">
+          <b>用途</b>
+          <span class="jp">給湯熱源 ＋ 自宅ローカルAI（推論）</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Metaphor</div>
+      <div class="slide-num">05 / 18</div>
+      <p class="eyebrow">廃熱を“再パッケージ”</p>
+      <h2 class="title">熱の流れ</h2>
+      <p class="lead">GPUの発熱を液体冷却材で熱交換器に運び、50ガロン（約189L）のタンク水へ熱を移して加温する想定です。</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="kicker">転用ルート</div>
+          <div class="value">GPU 熱 → 液体冷却 → 熱交換器 → タンク水</div>
+          <div class="jpSmall">（熱回収）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">到達イメージ</div>
+          <div class="value">最大 60℃（140°F）まで加温</div>
+          <div class="jpSmall">（給湯性能の目標値）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Enumeration</div>
+      <div class="slide-num">06 / 18</div>
+      <p class="eyebrow">2つの使い道</p>
+      <h2 class="title">“余力”の回し方</h2>
+      <p class="lead">同じ装置を「自宅で使う（給湯＋ローカル推論）」と「市場に貸し出す（AI計算レンタル）」の2経路で使う設計が示されています。</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="kicker">i. ローカル利用</div>
+          <div class="value">自宅でAIモデルを動かす（推論）</div>
+          <div class="jpSmall">（ローカル推論）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">ii. マーケット利用</div>
+          <div class="value">Superheatの市場でGPUをレンタル</div>
+          <div class="jpSmall">（レンタル＋運用代行）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Process</div>
+      <div class="slide-num">07 / 18</div>
+      <p class="eyebrow">市場が握る運用</p>
+      <h2 class="title">レンタルの役割分担</h2>
+      <p class="lead">顧客探索、ワークロード管理、決済などをSuperheatが担い、ユーザーは計算基盤（GPU）を提供する形が説明されています。</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="kicker">Customer</div>
+          <div class="value">計算需要を発生</div>
+          <div class="jpSmall">（AIワークロード）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">Superheat</div>
+          <div class="value">探索・管理・決済</div>
+          <div class="jpSmall">（オペレーション）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">User</div>
+          <div class="value">GPU稼働（提供）</div>
+          <div class="jpSmall">（計算基盤）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Evidence</div>
+      <div class="slide-num">08 / 18</div>
+      <p class="eyebrow">数字は“上限”あり</p>
+      <h2 class="title">価格・収益の見積もり</h2>
+      <p class="lead">月額$799（予約金$4,000）に対し、GPUレンタルで月最大$600の収益が得られ得る、という見積もりが示されています。</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="kicker">利用料</div>
+          <div class="value">月額 $799</div>
+          <div class="jpSmall">予約金 $4,000（出荷確定前なら返金可）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">収益見込み</div>
+          <div class="value">レンタル：月最大 $600</div>
+          <div class="jpSmall">理論上：実質月額 $199 まで低下</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Distinction</div>
+      <div class="slide-num">09 / 18</div>
+      <p class="eyebrow">採算の分岐点</p>
+      <h2 class="title">“最大収益”の条件</h2>
+      <p class="lead">最大$600/月に到達するには、需要、割に合う稼働率、手数料や支払い条件など複合条件が揃う必要があります。</p>
+      <div class="listgrid">
+        <div class="pair">
+          <b>需要</b>
+          <span class="jp">顧客が継続的に計算を発注</span>
+        </div>
+        <div class="pair">
+          <b>稼働率</b>
+          <span class="jp">給湯との両立も含め稼働が維持</span>
+        </div>
+        <div class="pair">
+          <b>条件</b>
+          <span class="jp">手数料・契約・収益配分が見込み通り</span>
+        </div>
+        <div class="pair">
+          <b>実効</b>
+          <span class="jp">“平均の運用”でどこまで近づくか</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Distinction</div>
+      <div class="slide-num">10 / 18</div>
+      <p class="eyebrow">最大より重要な“典型”</p>
+      <h2 class="title">電気代の不確実性</h2>
+      <p class="lead">記事では定格4,200W（GPU由来は約900Wと整理される記述も）がありますが、「通常運転時に実際どれだけ使うか」が見えにくいのが大きな論点です。</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="kicker">不足情報</div>
+          <div class="value">通常運転時の合計消費電力（典型値）</div>
+          <div class="jpSmall">（電気代ブレの原因）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">変動要因</div>
+          <div class="value">給湯ニーズとAI稼働は同時に固定されない</div>
+          <div class="jpSmall">（需要連動）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Evidence</div>
+      <div class="slide-num">11 / 18</div>
+      <p class="eyebrow">既存の延長線</p>
+      <h2 class="title">“目新しさ”は運用に移る</h2>
+      <p class="lead">GPUヒータやデータセンター廃熱の利用といった方向性は過去から存在します。今回の差は、家庭で回る完成度（冷却・安全・サービス品質）に寄る可能性があります。</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="kicker">例</div>
+          <div class="value">Qarnot（2018）</div>
+          <div class="jpSmall">GPUヒータ＋マイニング</div>
+        </div>
+        <div class="card">
+          <div class="kicker">論点</div>
+          <div class="value">冷却効率・収益化の実現性・安全性</div>
+          <div class="jpSmall">（運用が勝負）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Distinction</div>
+      <div class="slide-num">12 / 18</div>
+      <p class="eyebrow">生活の安定性</p>
+      <h2 class="title">停電・ネット断への備え</h2>
+      <p class="lead">バックアップ加熱が用意され、インターネット断でも冷たいシャワーにはならない想定とされています。ただしバックアップ性能の詳細は記事だけでは判断が難しいです。</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="kicker">狙い</div>
+          <div class="value">外部要因（ネット障害）でも給湯を継続</div>
+          <div class="jpSmall">（フェイルセーフ）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">未確認</div>
+          <div class="value">バックアップの到達温度・時間・容量</div>
+          <div class="jpSmall">（実効性能）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Comparison</div>
+      <div class="slide-num">13 / 18</div>
+      <p class="eyebrow">判断に必要な差分</p>
+      <h2 class="title">“面白さ”と“投資判断”</h2>
+      <p class="lead">コンセプトは魅力的でも、最大収益の確率・平均運用・電力単価・契約条件が不明だと、投資判断に必要な確度が不足します。</p>
+      <div class="grid3">
+        <div class="card">
+          <div class="kicker">強み</div>
+          <div class="value">同一ハードの二面活用</div>
+          <div class="jpSmall">（熱回収＋計算）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">不確実</div>
+          <div class="value">最大$600の再現性</div>
+          <div class="jpSmall">（稼働率・需要）</div>
+        </div>
+        <div class="card">
+          <div class="kicker">必須</div>
+          <div class="value">典型運転の電力内訳</div>
+          <div class="jpSmall">（電気代の確定）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Process</div>
+      <div class="slide-num">14 / 18</div>
+      <p class="eyebrow">次に見るべき項目</p>
+      <h2 class="title">確認ポイント</h2>
+      <p class="lead">購入・利用を判断するには、運用コストの内訳と契約上のリスク、そして安全・耐久の裏取りが必要です。</p>
+      <div class="listgrid">
+        <div class="pair">
+          <b>電力</b>
+          <span class="jp">通常運転時の合計消費電力と内訳</span>
+        </div>
+        <div class="pair">
+          <b>契約</b>
+          <span class="jp">停止条件・収益配分・手数料・サポート範囲</span>
+        </div>
+        <div class="pair">
+          <b>安全</b>
+          <span class="jp">過熱／漏水／停電時のフェイルセーフ</span>
+        </div>
+        <div class="pair">
+          <b>耐久</b>
+          <span class="jp">稼働時間と冷却設計が寿命に与える影響</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-tag">Closing</div>
+      <div class="slide-num">15 / 18</div>
+      <p class="eyebrow">結論</p>
+      <h2 class="title">コンセプトは強い。だが“条件”が要る</h2>
+      <p class="lead">Superheat I2Cは、廃熱回収と計算レンタルを組み合わせた筋の良い発想です。一方で採算は電力と稼働・需要・契約に左右されるため、実効データの公開が鍵になります。</p>
+      <div class="divider"></div>
+      <p class="subtle">次の重要ポイント：実機の消費電力、湯量性能、レンタル実績（稼働率）を、どこまで公開できるか。</p>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://datacenterfeed.com/article/superheat-i2c-rtx-4090-water-heater-distributed-inference-december-2026" target="_blank" rel="noreferrer noopener">Superheat&#39;s I2C Puts Two RTX 4090s in a 50-Gallon Water Heater and Rents Out the Compute</a></h2>
+<p class="reference-note">Most of the AI infrastructure buildout is measured in hundreds of megawatts, and most of the heat it produces is waste. …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://thebenchmarque.com/articles/2026-12-16-superheat-i2c-rtx-4090-water-heater-799-month-audit" target="_blank" rel="noreferrer noopener">Superheat I2C: The $799/Month RTX 4090 Water Heater, Costed | The Benchmarque</a></h2>
+<p class="reference-note"># What is the Superheat I2C?
+| Superheat I2C (prototype) | Spec |
+|---|---|
+| Tank | 50 US gal (189 L), steel, max 140°F…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://tech.yahoo.com/computing/articles/superheat-touts-prototype-ai-server-200356846.html?guccounter=1" target="_blank" rel="noreferrer noopener">Superheat touts prototype AI server that creates home hot water by generating inference tokens with two RTX 4090s — subscribers pay $799 monthly fee, offset by selling tokens through company&#39;s software platform</a></h2>
+<p class="reference-note">Those numbers are the top end of the company&#39;s projected range, however. Superheat says that the income generated is var…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">18 / 18</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://finance.biggo.com/news/295228a7-42ac-417b-a40c-3a0253f9166c" target="_blank" rel="noreferrer noopener">Superheat Unveils New Model That Heats Water With AI Server Waste Heat, Roughly $800 a Month — BigGo Finance</a></h2>
+<p class="reference-note"># Superheat Unveils New Model That Heats Water With AI Server Waste Heat, Roughly $800 a Month
+I2C stands for &quot;intellige…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.toobit.com/blog/superheat-water-heater-mines-bitcoin-at-home" target="_blank" rel="noreferrer noopener">Superheat water heater mines Bitcoin at home</a></h2>
+<p class="reference-note">The New Jersey-based company describes the H1C as the world’s first computing-powered water heater. The appliance is int…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
