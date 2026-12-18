@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>ログ理解コストと派生コンテキスト</title>
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+      line-height: 1.45;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      padding: 56px 72px;
+      position: relative;
+      border-radius: 2px;
+      overflow: hidden;
+      border-style: inset;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 18px;
+      border: 1px solid var(--rule-strong);
+      pointer-events:none;
+    }
+    .topbar{
+      position:absolute;
+      top: 34px;
+      left: 44px;
+      right: 44px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:16px;
+      z-index: 2;
+    }
+    .slide-tag{
+      color: var(--rust);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      letter-spacing: 0.18em;
+      font-size: 18px;
+      text-transform: uppercase;
+      border-left: 4px solid var(--rust);
+      padding-left: 14px;
+      line-height: 1;
+    }
+    .slide-num{
+      color: var(--ink-2);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .content{
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display:flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin-top: 22px;
+    }
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 76px;
+      margin-top: -6px;
+      line-height: 1.0;
+      color: var(--rust);
+      letter-spacing: 0.01em;
+    }
+    .title.jp{
+      font-family: "Noto Serif JP", serif;
+      font-style: normal;
+      font-weight: 500;
+      color: var(--ink);
+      font-size: 58px;
+      margin-top: -24px;
+    }
+    .lead{
+      font-size: 22px;
+      color: var(--ink);
+      max-width: 760px;
+      margin-top: 6px;
+      letter-spacing: 0.01em;
+    }
+    .divider{
+      height: 1px;
+      background: var(--rule);
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 2px;
+    }
+    .grid{
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+      margin-top: 6px;
+    }
+    .cell{
+      background: rgba(240,232,216,0.04);
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+      border-radius: 6px;
+    }
+    .cell .k{
+      font-family: "Inter Tight", sans-serif;
+      font-size: 14px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+    .cell .v{
+      font-size: 20px;
+      color: var(--ink);
+      font-weight: 400;
+    }
+    .grid3{
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .tiny{
+      font-family: "Inter Tight", sans-serif;
+      color: var(--ink-3);
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+    }
+    .list-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 18px;
+      margin-top: 10px;
+    }
+    .item{
+      border: 1px solid var(--rule);
+      background: rgba(240,232,216,0.03);
+      padding: 12px 14px;
+      border-radius: 6px;
+    }
+    .item .h{
+      font-family: "Inter Tight", sans-serif;
+      font-size: 14px;
+      color: var(--rust);
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .item .b{
+      font-size: 20px;
+      color: var(--ink);
+    }
+    .footnote{
+      position:absolute;
+      bottom: 34px;
+      left: 44px;
+      right: 44px;
+      z-index: 2;
+      color: var(--ink-3);
+      font-size: 16px;
+      max-width: 100%;
+    }
+    @media (max-width: 860px){
+      .slide{ padding: 44px 36px; }
+      .topbar{ top: 22px; left: 26px; right: 26px; }
+      .content{ gap: 12px; }
+      .title{ font-size: 58px; }
+      .lead{ font-size: 18px; }
+      .grid .v, .item .b{ font-size: 18px; }
+      .slide-tag{ font-size: 16px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.png" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">COVER</div>
+        <div class="slide-num">02 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">ログ理解の“初手”</div>
+        <div class="title">DERIVED CONTEXT</div>
+        <div class="title jp">派生コンテキストでコストを下げる</div>
+        <div class="lead">AIエージェントが調査を始めるたびにログの中身を“オリエンテーション”する負担が、トークンと遅延として積み上がります。</div>
+        <div class="divider"></div>
+        <div class="tiny">Key idea: テンプレート（パターン）を先に抽出して、最初から“探索の地図”を渡す。</div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">PROBLEM</div>
+        <div class="slide-num">03 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">毎回のオリエンテーション</div>
+        <div class="title">高コスト化</div>
+        <div class="lead">ログ調査の各セッションで、エージェントは「何を見ればよいか」を掴むために初期ターンを消費しがちです。会話履歴を再投入する設計だと、ターン数が増えるほど入力が肥大化し、コストが悪化しやすくなります。</div>
+        <div class="grid">
+          <div class="cell">
+            <div class="k">現象</div>
+            <div class="v">最初の“ログ理解”ターンが毎回発生</div>
+          </div>
+          <div class="cell">
+            <div class="k">影響</div>
+            <div class="v">トークン（課金）・レイテンシ（待ち）増</div>
+          </div>
+          <div class="cell">
+            <div class="k">根の深さ</div>
+            <div class="v">初期に得た知識が再利用されにくい</div>
+          </div>
+          <div class="cell">
+            <div class="k">限界</div>
+            <div class="v">プロンプトキャッシュでも文脈肥大は残る</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">METAPHOR</div>
+        <div class="slide-num">04 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">地図がない捜索</div>
+        <div class="title">先に“型”を読む</div>
+        <div class="lead">生ログを毎回ゼロから読むのは、地図なしで街を探索するのに似ています。派生コンテキスト（テンプレート）を渡せば、「よく出る道・レアな路地・最近変わった場所」が初手で分かります。</div>
+        <div class="list-grid">
+          <div class="item">
+            <div class="h">Without</div>
+            <div class="b">生ログ全体を理解するためのターンが必要</div>
+          </div>
+          <div class="item">
+            <div class="h">With</div>
+            <div class="b">テンプレート要約で探索方向を固定</div>
+          </div>
+          <div class="item">
+            <div class="h">Result</div>
+            <div class="b">狙うべきスライスに早く到達（解決までのターン短縮）</div>
+          </div>
+          <div class="item">
+            <div class="h">Derived</div>
+            <div class="b">derived context（派生コンテキスト）＝“要約された理解情報”</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">ARCHITECTURE</div>
+        <div class="slide-num">05 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">ingestで地図を作る</div>
+        <div class="title">Derived Context</div>
+        <div class="lead">解決は「問い合わせ時」ではなく「ログ投入（ingest）時」に行います。自由記述メッセージからテンプレートを抽出し、インベントリ（inventory）として別テーブルに保持します。</div>
+        <div class="grid grid3">
+          <div class="cell">
+            <div class="k">i. Ingest</div>
+            <div class="v">ログを受け取り分解する</div>
+          </div>
+          <div class="cell">
+            <div class="k">ii. Template</div>
+            <div class="v">Drain系（Drain3等）でテンプレ抽出</div>
+          </div>
+          <div class="cell">
+            <div class="k">iii. Inventory</div>
+            <div class="v">出現回数・初出/最終出現などを保持</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="tiny">JPN: derived context（派生コンテキスト）= “エージェントが初手で読む要約”。</div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">06 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">2ターンで当てる</div>
+        <div class="title">41% 削減</div>
+        <div class="lead">テンプレート由来のパターン情報があると、エージェントは初回返信で狙うべきパターンを当て、2ターンで解決できた例があります。一方、パターン情報がない場合は6ターンかかったとのことです。</div>
+        <div class="grid">
+          <div class="cell">
+            <div class="k">パターンあり</div>
+            <div class="v">初回で方向性を掴み、2ターンで解決</div>
+          </div>
+          <div class="cell">
+            <div class="k">パターンなし</div>
+            <div class="v">探索が遅く、6ターンまで延びる</div>
+          </div>
+          <div class="cell">
+            <div class="k">コスト差</div>
+            <div class="v">中央値でトークンを41%削減</div>
+          </div>
+          <div class="cell">
+            <div class="k">注意</div>
+            <div class="v">詳細条件は不明のため一般化は評価が必要</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">PROCESS</div>
+        <div class="slide-num">07 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">探索の“優先順位”</div>
+        <div class="title">何を見るか</div>
+        <div class="lead">派生コンテキストは「よく出るもの／レアなもの／最近変わったもの」を最初に提示します。これにより、エージェントは“どのスライスを見るべきか”を少ないターンで判断できます。</div>
+        <div class="grid">
+          <div class="cell">
+            <div class="k">頻出</div>
+            <div class="v">出現回数が多いテンプレート</div>
+          </div>
+          <div class="cell">
+            <div class="k">レア</div>
+            <div class="v">低頻度だが意味があるテンプレート</div>
+          </div>
+          <div class="cell">
+            <div class="k">変化</div>
+            <div class="v">初出/最終出現の差（“最近変わった”）</div>
+          </div>
+          <div class="cell">
+            <div class="k">粒度</div>
+            <div class="v">テンプレート抽出により変数（ID/IP等）をマスク</div>
+          </div>
+        </div>
+        <div class="footnote">JPN: テンプレートマイニング（template mining）= “メッセージから定型部分だけを抽出”。</div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">COMPARISON</div>
+        <div class="slide-num">08 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">スキル vs derived context</div>
+        <div class="title">更新の差</div>
+        <div class="lead">人が書くスキルやランブックは陳腐化しやすい一方、派生コンテキストは取り込み時点で自動生成されます。結果として、ログパターンの変化に追随しやすいという主張です。</div>
+        <div class="grid grid3">
+          <div class="cell">
+            <div class="k">人手（Skill/Runbook）</div>
+            <div class="v">更新コストがかかり、追いつきにくい</div>
+          </div>
+          <div class="cell">
+            <div class="k">自動（Derived）</div>
+            <div class="v">ingestでテンプレ抽出し続ける</div>
+          </div>
+          <div class="cell">
+            <div class="k">効果</div>
+            <div class="v">“今のパターン”を最初から反映</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="tiny">One message: derived contextは保守負担と最新性を両立しにくい問題への解です。</div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">DISTINCTION</div>
+        <div class="slide-num">09 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">ログの種類で別設計</div>
+        <div class="title">構造化ログ</div>
+        <div class="lead">投稿ではテンプレートマイニングは主に自由記述メッセージ向けだとしています。構造化ログには、型・distinct数・null率などを扱うフィールドプロファイラのような別の集計が必要です。</div>
+        <div class="grid">
+          <div class="cell">
+            <div class="k">自由記述</div>
+            <div class="v">Drain系でテンプレ抽出（変数をマスク）</div>
+          </div>
+          <div class="cell">
+            <div class="k">構造化</div>
+            <div class="v">フィールド統計（型、distinct、null率など）</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="tiny">JPN: 同じ“derived context”でも、入力形式に合わせて作り方を変える必要がある。</div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">10 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">品質を決める前提</div>
+        <div class="title">設計依存</div>
+        <div class="lead">派生コンテキストの効果は、抽出前提（サンプル不足、計算タイミング、保持期間）に強く依存します。設計を誤ると、レアが抜ける・再生成が必要になる・“変化”を追えないなどが起きます。</div>
+        <div class="grid">
+          <div class="cell">
+            <div class="k">サンプル不足</div>
+            <div class="v">レアテンプレートが抽出されない</div>
+          </div>
+          <div class="cell">
+            <div class="k">計算タイミング</div>
+            <div class="v">クエリ時再計算だと再生成コストが戻る</div>
+          </div>
+          <div class="cell">
+            <div class="k">保持期間</div>
+            <div class="v">短すぎると“変化”の追跡ができない</div>
+          </div>
+          <div class="cell">
+            <div class="k">粒度</div>
+            <div class="v">テンプレ粒度のズレは見落とし・誤検知に繋がる</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">PROCESS</div>
+        <div class="slide-num">11 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">導入時の評価</div>
+        <div class="title">Quality First</div>
+        <div class="lead">コスト削減だけでなく、正解率・再現性・見落としリスクを並行して測るべきです。特にレア事象への追従性は、テンプレ粒度と更新設計次第で落ちうるためです。</div>
+        <div class="grid grid3">
+          <div class="cell">
+            <div class="k">測る</div>
+            <div class="v">正解率 / 再現性</div>
+          </div>
+          <div class="cell">
+            <div class="k">見る</div>
+            <div class="v">誤検知 / 見落とし</div>
+          </div>
+          <div class="cell">
+            <div class="k">確認</div>
+            <div class="v">レア事象の追従</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="tiny">JPN: “下がるはず”は前提に依存する。評価設計が導入成否を分けます。</div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">ENUMERATION</div>
+        <div class="slide-num">12 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">結論：初手を短縮</div>
+        <div class="title">Takeaways</div>
+        <div class="lead">ログ理解のための反復ターンを減らすには、テンプレート由来の派生コンテキストを最初から渡すことが鍵です。</div>
+        <div class="list-grid">
+          <div class="item">
+            <div class="h">i</div>
+            <div class="b">オリエンテーションが毎回コスト化する</div>
+          </div>
+          <div class="item">
+            <div class="h">ii</div>
+            <div class="b">スキル/ランブックは陳腐化しやすい</div>
+          </div>
+          <div class="item">
+            <div class="h">iii</div>
+            <div class="b">ingestでテンプレ抽出＋inventory化が効く</div>
+          </div>
+          <div class="item">
+            <div class="h">iv</div>
+            <div class="b">効果は設計前提（サンプル/保持/粒度）に依存</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">REFERENCES</div>
+        <div class="slide-num">13 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">参照（概念・手法）</div>
+        <div class="title">Sources</div>
+        <div class="lead">本要約はユーザー提示文の内容に基づき、関連するログテンプレートマイニングの代表手法と用語（例：Drain系）を整理したものです。</div>
+        <div class="grid grid3">
+          <div class="cell">
+            <div class="k">Hydrolix</div>
+            <div class="v">“派生コンテキスト”と41%削減の言及</div>
+          </div>
+          <div class="cell">
+            <div class="k">Template Mining</div>
+            <div class="v">ログメッセージから定型＋変数マスク</div>
+          </div>
+          <div class="cell">
+            <div class="k">Drain系</div>
+            <div class="v">Drain / Drain3（ストリーミング抽出の例）</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="footnote">JPN: 実装パラメータ（例：Drain3の類似度閾値等）は導入時に要確認です。</div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://agenticexperimental.com/articles/agents-waste-six-turns-relearning-your-logs-pattern-mining-cuts-41-of-tokens" target="_blank" rel="noreferrer noopener">Pattern Mining Cuts Agent Token Costs by 41% — Agentic Systems</a></h2>
+<p class="reference-note"># Agents waste six turns relearning your logs — pattern mining cuts 41% of tokens
+## Why does each orientation turn cost…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://github.com/logpai/Drain3" target="_blank" rel="noreferrer noopener">GitHub - logpai/Drain3: A robust streaming log template miner based on the Drain algorithm · GitHub</a></h2>
+<p class="reference-note">- Persistence. Save and load Drain state into an Apache Kafka topic, Redis or a file.
+- Streaming. Support feeding Drain…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://developer.ibm.com/blogs/how-mining-log-templates-can-help-ai-ops-in-cloud-scale-data-centers" target="_blank" rel="noreferrer noopener">Use open source Drain3 log-template mining project to monitor for network outages</a></h2>
+<p class="reference-note"># Use open source Drain3 log-template mining project to monitor for network outages
+## Dealing with the unstructured nat…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2202.07169" target="_blank" rel="noreferrer noopener">Documentation based Semantic-Aware Log Parsing</a></h2>
+<p class="reference-note"># Documentation based Semantic-Aware Log Parsing
+## arXiv:2202.07169v1 [cs.SE] 15 Feb 2022
+We use xml parser to parse th…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://thenewstack.io/agent-log-template-mining" target="_blank" rel="noreferrer noopener">How much are you paying your agents to relearn your logs? - The New Stack</a></h2>
+<p class="reference-note"># How much are you paying your agents to relearn your logs?
+## Derive context at ingest time from your data
+The techniqu…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
