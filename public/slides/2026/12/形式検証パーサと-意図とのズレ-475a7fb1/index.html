@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>形式検証パーサと「意図とのズレ」</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 0 0 56px 0;
+      display: block;
+    }
+
+    .slide{
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 20px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      padding: 56px 72px;
+      margin: 22px auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide:before{
+      content:"";
+      position:absolute; inset: 0;
+      border: 1px solid rgba(240,232,216,0.08);
+      pointer-events:none;
+    }
+
+    .slide-tag{
+      position:absolute; top: 24px; left: 24px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      color: var(--rust);
+      text-transform: uppercase;
+    }
+
+    .slide-num{
+      position:absolute; top: 18px; right: 26px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--ink-3);
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin-bottom: 10px;
+      line-height: 1.05;
+    }
+
+    .title{
+      margin: 0 0 16px 0;
+      font-size: 74px;
+      line-height: 1.0;
+      letter-spacing: 0.01em;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-style: italic;
+    }
+
+    .lead{
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.55;
+      max-width: 760px;
+      color: var(--ink);
+      font-weight: 300;
+    }
+
+    .rule{
+      margin: 18px 0 0 0;
+      height: 1px;
+      width: 100%;
+      background: var(--rule);
+    }
+
+    .grid{
+      display:grid;
+      gap: 14px;
+      margin-top: 18px;
+      align-items: stretch;
+    }
+    .grid-2{ grid-template-columns: 1fr 1fr; }
+    .grid-3{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .cell{
+      border: 1px solid rgba(240,232,216,0.10);
+      background: rgba(240,232,216,0.03);
+      border-radius: 14px;
+      padding: 14px 14px;
+      min-height: 84px;
+    }
+
+    .cell-h{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cell-b{
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 400;
+      color: var(--ink-2);
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.95em;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .quote{
+      border-left: 4px solid var(--rust);
+      padding-left: 14px;
+      margin-top: 18px;
+      max-width: 860px;
+      color: var(--ink-2);
+      font-size: 22px;
+      line-height: 1.55;
+      font-weight: 300;
+    }
+
+    @media (max-width: 720px){
+      .slide{ padding: 36px 22px; border-width: 12px; }
+      .title{ font-size: 46px; }
+      .lead{ font-size: 18px; }
+      .eyebrow{ font-size: 18px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide" aria-label="Cover">
+      <div class="slide-tag">RATTLE / 検証の射程</div>
+      <div class="slide-num">02 / 16</div>
+      <div class="eyebrow">見た目の「バグ」</div>
+      <h1 class="title" style="max-width: 920px;">誤拒否</h1>
+      <p class="lead">
+        形式検証されたパーサでも、作者の意図から見ると「バグ」のように見える拒否が起き得る。
+        その理由は、検証が保証するのが“意味”ではなく“仕様文法との一致”だからだ。
+      </p>
+      <div class="rule"></div>
+      <p class="lead" style="margin-top:18px; font-size:20px; color: var(--ink-3); max-width: 900px;">
+        Rattle / AnTT（証明補助）で示される論点を、3つの具体例で整理する。
+      </p>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="Problem">
+      <div class="slide-tag">PROBLEM / 射程ギャップ</div>
+      <div class="slide-num">03 / 16</div>
+      <div class="eyebrow">検証＝完全？</div>
+      <h2 class="title">保証の範囲</h2>
+      <p class="lead">
+        「形式検証」は、パーサが仕様（仕様書としての文法・契約）に従うことだけを保証する。
+        それが作者の意図する言語意味を正しく反映しているかは別問題になる。
+      </p>
+      <div class="grid grid-2">
+        <div class="cell">
+          <div class="cell-h">検証が保証するもの</div>
+          <div class="cell-b">受理/拒否が<br><span class="mono">仕様文法</span>に一致</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">検証が保証しないもの</div>
+          <div class="cell-b">作者の意図（期待意味）との一致<br>（仕様と意図のズレ）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="Metaphor">
+      <div class="slide-tag">METAPHOR / 言葉のズレ</div>
+      <div class="slide-num">04 / 16</div>
+      <div class="eyebrow">仕様は地図</div>
+      <h2 class="title">文法の一致</h2>
+      <p class="lead">
+        形式検証は「地図（仕様）どおりに移動できる」ことを示す。
+        しかし地図の記号が旅行者（作者）の意図と違えば、正しくても“迷子”に見える。
+      </p>
+      <div class="quote">
+        ここでの“バグ”は、ソースが拒否されるという事実と、作者の期待（意図）との食い違いに基づく評価だ。
+        <div style="margin-top:10px; font-size:18px; color: var(--ink-3);">
+          （形式：正しさ／実装体験：バグのように見える）
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="Architecture">
+      <div class="slide-tag">ARCHITECTURE / 何が起きる</div>
+      <div class="slide-num">05 / 16</div>
+      <div class="eyebrow">受理判定の罠</div>
+      <h2 class="title">誤拒否の構造</h2>
+      <p class="lead">
+        検証が効くほど、境界（どこまでを属性/契約として読むか）が仕様どおりでも、期待とはズレやすい。
+        その結果、「ほぼ同じ構造のプログラム」が受理/拒否で分かれる。
+      </p>
+      <div class="grid grid-3">
+        <div class="cell">
+          <div class="cell-h">Step i</div>
+          <div class="cell-b">入力がトークン列になる</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">Step ii</div>
+          <div class="cell-b">パーサが状態で切替</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">Step iii</div>
+          <div class="cell-b">境界条件で誤って無効化</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="Evidence 1">
+      <div class="slide-tag">EVIDENCE / attribute</div>
+      <div class="slide-num">06 / 16</div>
+      <div class="eyebrow">#[allow] の対称性崩れ</div>
+      <h2 class="title">ヒント検査</h2>
+      <p class="lead">
+        `match`直前の <span class="mono">#[allow(unreachable_patterns)]</span> のような属性で、特定の文字リテラル系だけ拒否される。
+        一方で数値リテラルは拒否されず受理される。
+      </p>
+      <div class="grid grid-2">
+        <div class="cell">
+          <div class="cell-h">拒否される例（傾向）</div>
+          <div class="cell-b"><span class="mono">'a'</span> 等の文字/バイト</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">受理される例（傾向）</div>
+          <div class="cell-b"><span class="mono">1</span> 等の数値リテラル</div>
+        </div>
+      </div>
+      <div class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3);">
+        説明：属性中の不正トークン検査が、閉じ括弧 <span class="mono">]</span> の直後まで巻き込む。
+        <span style="color: var(--rust-deep); font-style: italic;">（境界条件ミス）</span>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="Evidence 2">
+      <div class="slide-tag">EVIDENCE / trait 名</div>
+      <div class="slide-num">07 / 16</div>
+      <div class="eyebrow">spec という名前</div>
+      <h2 class="title">字句 vs 文脈</h2>
+      <p class="lead">
+        <span class="mono">spec</span> に似たトレイト名が、契約キーワードとして誤認されてトレイト宣言が拒否される。
+        つまり字句の意味がパーサの状態（文脈）で変わり、条件分岐が微妙にズレる。
+      </p>
+      <div class="grid grid-2">
+        <div class="cell">
+          <div class="cell-h">本来の意図</div>
+          <div class="cell-b"><span class="mono">spec</span> は識別子（トレイト名）</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">起きていること</div>
+          <div class="cell-b">契約節開始語として扱われる → 誤拒否</div>
+        </div>
+      </div>
+      <div class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3);">
+        例示される状況：束縛 <span class="mono">(bounds)</span> の後なら契約が始まる、などの文脈依存ルール。
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="Evidence 3">
+      <div class="slide-tag">EVIDENCE / for 多義</div>
+      <div class="slide-num">08 / 16</div>
+      <div class="eyebrow">for の二つの顔</div>
+      <h2 class="title">ターゲット節</h2>
+      <p class="lead">
+        <span class="mono">for</span> から始まるターゲット節が、 <span class="mono">impl Copy</span> などの後では拒否される。
+        しかし <span class="mono">ensures</span> の場合は受理される。
+      </p>
+      <div class="grid grid-2">
+        <div class="cell">
+          <div class="cell-h">拒否される文脈（例）</div>
+          <div class="cell-b"><span class="mono">impl Copy</span> の後に <span class="mono">for ...</span></div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">受理される文脈（例）</div>
+          <div class="cell-b"><span class="mono">ensures</span> の後に <span class="mono">for ...</span></div>
+        </div>
+      </div>
+      <div class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3);">
+        原因候補：bounds読み段階で <span class="mono">for&lt;'a&gt;</span>（higher-ranked bound）と <span class="mono">for "x86-64-v3"</span>（契約ターゲット）を分岐すべきだが、<span class="mono">&lt;</span> の確認が弱い。
+        <span style="color: var(--rust-deep); font-style: italic;">（識別条件不足）</span>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="Distinction">
+      <div class="slide-tag">DISTINCTION / バグの定義</div>
+      <div class="slide-num">09 / 16</div>
+      <div class="eyebrow">何が“バグ”か</div>
+      <h2 class="title">評価軸の違い</h2>
+      <p class="lead">
+        形式検証の正しさ（パーサが仕様へ一致）と、読者/作者が呼ぶ“バグ”（意図した受理が得られない）は、同じ軸ではない。
+        そのため矛盾ではなく、観測される現象の見え方がズレる。
+      </p>
+      <div class="grid grid-2">
+        <div class="cell">
+          <div class="cell-h">検証視点</div>
+          <div class="cell-b">仕様文法の約束どおり</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">作者視点</div>
+          <div class="cell-b">意図したプログラムが拒否される</div>
+        </div>
+      </div>
+      <div class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3);">
+        重要なのは「どの文（仕様節）が、どの境界条件で、どの状態遷移に入るか」だ。
+        <span style="color: var(--rust-deep); font-style: italic;">（仕様の書き方＝設計の一部）</span>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="Process">
+      <div class="slide-tag">PROCESS / 学びの取り方</div>
+      <div class="slide-num">10 / 16</div>
+      <div class="eyebrow">原因追跡の手順</div>
+      <h2 class="title">テスト設計</h2>
+      <p class="lead">
+        この種の問題は、形式検証の追加だけでなく「意図⇔仕様の対応」を点検するテスト設計が効く。
+        特に属性・予約語・多義語は最小例で境界を潰せる。
+      </p>
+      <div class="grid grid-3">
+        <div class="cell">
+          <div class="cell-h">i</div>
+          <div class="cell-b">最小例（直前/直後）</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">ii</div>
+          <div class="cell-b">対照例（ほぼ同型）</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">iii</div>
+          <div class="cell-b">境界条件（閉じ括弧等）</div>
+        </div>
+      </div>
+      <div class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3);">
+        さらに、差分ファジングのように「仕様/実装同士の不一致」を検出する発想も有用。
+        <span style="color: var(--rust-deep); font-style: italic;">（例：Fuzze.rs）</span>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="Comparison">
+      <div class="slide-tag">COMPARISON / ありがちな落とし穴</div>
+      <div class="slide-num">11 / 16</div>
+      <div class="eyebrow">3つの地雷タイプ</div>
+      <h2 class="title">境界が鍵</h2>
+      <p class="lead">
+        3例は別々に見えるが、共通するのは「境界の読み取り」が微妙に誤る点だ。
+        属性の巻き込み、予約語の文脈誤認、多義 <span class="mono">for</span> の区別不足が典型。
+      </p>
+      <div class="grid grid-3">
+        <div class="cell">
+          <div class="cell-h">① attribute</div>
+          <div class="cell-b">閉じ <span class="mono">]</span> の外まで検査</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">② spec/trait</div>
+          <div class="cell-b">契約語として再解釈</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">③ for</div>
+          <div class="cell-b">分岐条件（<span class="mono">&lt;</span>等）が弱い</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="Closing">
+      <div class="slide-tag">CLOSING / 結論</div>
+      <div class="slide-num">12 / 16</div>
+      <div class="eyebrow">教訓</div>
+      <h2 class="title">検証だけでは足りない</h2>
+      <p class="lead">
+        形式検証は無意味ではないが、「意図された言語意味まで保証する」と誤解してはいけない。
+        仕様の書き間違い・境界条件の不足が、受理/拒否として“バグのように”現れる。
+      </p>
+      <div class="grid grid-2" style="margin-top:18px;">
+        <div class="cell">
+          <div class="cell-h">次にやること</div>
+          <div class="cell-b">仕様レビュー＋境界テスト（最小/対照）</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">期待効果</div>
+          <div class="cell-b">誤拒否を“検証の正しさ”の外で潰せる<br><span style="font-size:18px; color: var(--ink-4);">（作者体験の改善）</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="References">
+      <div class="slide-tag">REFERENCES / 根拠</div>
+      <div class="slide-num">13 / 16</div>
+      <div class="eyebrow">参照</div>
+      <h2 class="title">追加の手がかり</h2>
+      <p class="lead">
+        記事内容の要点は「形式検証の射程」と「仕様⇔意図のズレ」で、3つの誤拒否（attribute / spec / for）に接続される。
+      </p>
+      <div class="grid grid-3">
+        <div class="cell">
+          <div class="cell-h">概念</div>
+          <div class="cell-b">形式検証＝仕様整合（意図保証ではない）</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">例</div>
+          <div class="cell-b">`#[allow(...)]`、`spec`、`for` の境界</div>
+        </div>
+        <div class="cell">
+          <div class="cell-h">関連技法</div>
+          <div class="cell-b">差分ファジング（不一致検出）</div>
+        </div>
+      </div>
+      <div class="lead" style="margin-top:14px; font-size:20px; color: var(--ink-3); max-width: 900px;">
+        注：提示された内容だけでは、Rattleの該当仕様節・AnTTの証明ルール・反例根拠まで追えない可能性があるため、
+        厳密な原因確定には追加資料（仕様文法/証明スクリプト/反例生成条件）が有効。
+        <span style="color: var(--rust-deep); font-style: italic;">（限界の明示）</span>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://hiw3c.com/article/f568127349839e2a2cc023b0faa29dd3?m=2026-12" target="_blank" rel="noreferrer noopener">Three bugs in Anthropic&#39;s verified Rattle parser · hiw3c 日报精选</a></h2>
+<p class="reference-note">I found three bugs in the syntax of Rattle , a new Rust-like language from Anthropic whose parser is formally verified. …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://tldr.tech/story/6b8375b8-4eed-4b36-8da0-eb39b5cd561c" target="_blank" rel="noreferrer noopener">Three bugs in Anthropic&#39;s verified Rattle parser | TLDR</a></h2>
+<p class="reference-note"># Three bugs in Anthropic&#39;s verified Rattle parser
+The author reports three unintended syntax rejections in Rattle, Anth…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://fuzze.rs/blog/differential-fuzzing" target="_blank" rel="noreferrer noopener">Differential Fuzzing — Catching Spec Bugs by Disagreement | Fuzze.rs</a></h2>
+<p class="reference-note"># Differential Fuzzing — Catching Spec Bugs by Disagreement
+## What disagreement catches
+Differential fuzzing finds a sp…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.antlr.org/papers/LL-star-PLDI11.pdf" target="_blank" rel="noreferrer noopener">LL-star-PLDI11.pdf</a></h2>
+<p class="reference-note"># Abstract
+parsers can lead to unexpected parse-time behavior and in-troduces practical issues with error handling, sing…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/ggml-org/llama.cpp/pull/27591" target="_blank" rel="noreferrer noopener">grammar : parse \- in char classes as literal hyphen by NIXKnight · Pull Request #27591 · ggml-org/llama.cpp · GitHub</a></h2>
+<p class="reference-note"># Conversation
+## @NIXKnight NIXKnight commented Aug 23, 2026 •
+•Aug 23, 2026
+```
+gbnf_escape_char_class() escapes &#39;-&#39; a…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
