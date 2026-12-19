@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Canvas 概要：セッション制御・注入・完了検知</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      background: var(--paper);
+      box-sizing: border-box;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      padding: 56px 72px;
+      border: 20px solid rgba(240, 232, 216, 0.06);
+      outline: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      left:20px; right:20px; top:20px; bottom:20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+    .slide-header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+    .slide-tag{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      color: var(--rust);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 14px; height: 14px;
+      border-top: 2px solid var(--rust);
+      border-left: 2px solid var(--rust);
+      transform: rotate(-45deg);
+      opacity: 0.95;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 20px;
+      letter-spacing: 0.02em;
+      color: var(--ink-2);
+      padding-top: 2px;
+      white-space: nowrap;
+    }
+    .eyebrow{
+      margin-top: 22px;
+      font-size: 22px;
+      color: var(--rust);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      line-height: 1.15;
+      position: relative;
+      z-index: 2;
+    }
+    .title{
+      margin: 10px 0 10px;
+      font-size: 72px;
+      line-height: 0.98;
+      font-weight: 500;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      position: relative;
+      z-index: 2;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+    }
+    .jp-title{
+      margin: 0 0 12px;
+      font-size: 70px;
+      line-height: 0.98;
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      font-style: normal;
+      color: var(--ink);
+      position: relative;
+      z-index: 2;
+    }
+    .lead{
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--ink);
+      max-width: 760px;
+      line-height: 1.45;
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+    }
+    .grid{
+      margin-top: 18px;
+      display:grid;
+      gap: 14px;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+    }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(240,232,216,0.03);
+    }
+    .cell .label{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+    .cell .text{
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .list3{
+      margin-top: 18px;
+      display:grid;
+      gap: 14px;
+      grid-template-columns: 1fr 1fr 1fr;
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+    }
+    .small{
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 12px 0 0;
+    }
+    .rule{
+      margin-top: 18px;
+      height: 1px;
+      width: 100%;
+      background: var(--rule-strong);
+      position: relative;
+      z-index: 2;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ink-2);
+    }
+    .closing-text{
+      margin-top: 18px;
+      max-width: 860px;
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.5;
+      position: relative;
+      z-index: 2;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 / 12 -->
+    <section class="slide" aria-label="cover">
+      <div class="slide-header">
+        <div class="slide-tag">Canvas</div>
+        <div class="slide-num">02 / 16</div>
+      </div>
+      <div class="eyebrow">macOS × Claude Code 連携</div>
+      <div class="title">Canvas</div>
+      <div class="lead">Claude Code の「稼働中エージェントセッション」を見つけ、指定セッションへ“ライブ端末の実体”へユーザー入力を注入し、完了を正確に検知するSwiftUIアプリです。</div>
+      <div class="rule"></div>
+      <div class="closing-text">
+        入口：セッション一覧取得 → 注入 → 完了検知。
+        <br/>要点：UI連携ではなく、Unixドメインソケットと Stop フックで会話の整合性を担保します。
+      </div>
+    </section>
+
+    <!-- 2 / 12 -->
+    <section class="slide" aria-label="problem">
+      <div class="slide-header">
+        <div class="slide-tag">Problem</div>
+        <div class="slide-num">03 / 16</div>
+      </div>
+      <div class="eyebrow">“見せるだけ”は足りない</div>
+      <div class="title">整合性</div>
+      <div class="lead">複数のClaude Codeエージェントが並行すると、ユーザー意図を“正しい会話の実体”へ届け、かつ“正しい完了”だけを拾う必要が出ます。</div>
+
+      <div class="grid" role="group" aria-label="challenges">
+        <div class="cell">
+          <div class="label">届ける</div>
+          <div class="text">注入がUIに留まると、会話履歴や次の推論に反映されません。</div>
+        </div>
+        <div class="cell">
+          <div class="label">拾う</div>
+          <div class="text">セッションやターンの前後関係が絡むと、完了検知が誤相関します。</div>
+        </div>
+        <div class="cell">
+          <div class="label">壊れない</div>
+          <div class="text">イベント収集で追記混線が起きると、読み取り・復旧が困難になります。</div>
+        </div>
+        <div class="cell">
+          <div class="label">壊さない</div>
+          <div class="text">ユーザーの <span class="mono">~/.claude/settings.json</span> を安全に扱う必要があります。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 / 12 -->
+    <section class="slide" aria-label="architecture">
+      <div class="slide-header">
+        <div class="slide-tag">Architecture</div>
+        <div class="slide-num">04 / 16</div>
+      </div>
+      <div class="eyebrow">3つの機能に分解</div>
+      <div class="title">制御</div>
+      <div class="lead">Canvasは、(1) セッション発見、(2) ユーザーターン注入、(3) 完了検知、の3系統でライフサイクル整合を作ります。</div>
+
+      <div class="list3" role="group" aria-label="three functions">
+        <div class="cell">
+          <div class="label">I</div>
+          <div class="text">セッション一覧：<span class="mono">claude agents --json</span> を3秒ごとに再実行</div>
+        </div>
+        <div class="cell">
+          <div class="label">II</div>
+          <div class="text">注入：Unixドメインソケット <span class="mono">/tmp/cc-socks/&lt;pid&gt;.sock</span>へ改行区切りJSON</div>
+        </div>
+        <div class="cell">
+          <div class="label">III</div>
+          <div class="text">完了：Stopフックで <span class="mono">prompt_id</span> 照合して“自分の完了”を確定</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 / 12 -->
+    <section class="slide" aria-label="process">
+      <div class="slide-header">
+        <div class="slide-tag">Process</div>
+        <div class="slide-num">05 / 16</div>
+      </div>
+      <div class="eyebrow">セッションを見つける</div>
+      <div class="title">発見</div>
+      <div class="lead">Canvasは <span class="mono">claude agents --json</span> を一定間隔で呼び、interactive/backgroundの2種類の形状を柔軟にデコードしてUIへ反映します。</div>
+
+      <div class="grid" role="group" aria-label="discovery details">
+        <div class="cell">
+          <div class="label">周期</div>
+          <div class="text">3秒ごとに再実行（最新の稼働状況を維持）</div>
+        </div>
+        <div class="cell">
+          <div class="label">形状</div>
+          <div class="text">interactive / background を区別してデコード</div>
+        </div>
+        <div class="cell">
+          <div class="label">用途</div>
+          <div class="text">注入先の特定と、停止/完了の追跡前提を作る</div>
+        </div>
+        <div class="cell">
+          <div class="label">前提</div>
+          <div class="text">Claude Codeがエージェントセッションとして通信可能であること</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 / 12 -->
+    <section class="slide" aria-label="metaphor">
+      <div class="slide-header">
+        <div class="slide-tag">Metaphor</div>
+        <div class="slide-num">06 / 16</div>
+      </div>
+      <div class="eyebrow">“キーボードを差し込む”</div>
+      <div class="title">注入</div>
+      <div class="lead">CanvasはUIから文字列を渡すのではなく、実端末のセッションが待ち受けるソケットへ、ユーザーターンを直接流し込みます。</div>
+
+      <div class="grid" role="group" aria-label="injection key points">
+        <div class="cell">
+          <div class="label">入口</div>
+          <div class="text"><span class="mono">/tmp/cc-socks/&lt;pid&gt;.sock</span>（interactive待ち受け）</div>
+        </div>
+        <div class="cell">
+          <div class="label">プロトコル</div>
+          <div class="text">改行区切りJSON（1行＝1イベント/メッセージ）</div>
+        </div>
+        <div class="cell">
+          <div class="label">型</div>
+          <div class="text"><span class="mono">{"type":"user", ...}</span> を送信</div>
+        </div>
+        <div class="cell">
+          <div class="label">最小実装</div>
+          <div class="text">接続を閉じるだけで反映（fork/再接続を避ける方針）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 / 12 -->
+    <section class="slide" aria-label="evidence">
+      <div class="slide-header">
+        <div class="slide-tag">Evidence</div>
+        <div class="slide-num">07 / 16</div>
+      </div>
+      <div class="eyebrow">誤反映を潰す</div>
+      <div class="title">完了検知</div>
+      <div class="lead">完了判定はセッションIDだけに頼らず、注入したブリーフに紐づく <span class="mono">prompt_id</span> を照合して誤相関を避けます。</div>
+
+      <div class="grid" role="group" aria-label="completion logic">
+        <div class="cell">
+          <div class="label">使うもの</div>
+          <div class="text">Stopフック（エージェントのターン完了通知）</div>
+        </div>
+        <div class="cell">
+          <div class="label">キー</div>
+          <div class="text"><span class="mono">prompt_id</span>（当該ターンの識別子）</div>
+        </div>
+        <div class="cell">
+          <div class="label">狙い</div>
+          <div class="text">“注入より前/後の終了”を自分の完了として誤って拾わない</div>
+        </div>
+        <div class="cell">
+          <div class="label">結果</div>
+          <div class="text">「作業が終わった」体験要件の正確性が上がる</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 / 12 -->
+    <section class="slide" aria-label="comparison">
+      <div class="slide-header">
+        <div class="slide-tag">Comparison</div>
+        <div class="slide-num">08 / 16</div>
+      </div>
+      <div class="eyebrow">壊れ方の予防</div>
+      <div class="title">イベント保存</div>
+      <div class="lead">イベント収集は共有の <span class="mono">.jsonl</span> 追記ではなく、イベント単位で一時ファイルを原子的にリネームして保存します。</div>
+
+      <div class="grid" role="group" aria-label="jsonl vs atomic split">
+        <div class="cell">
+          <div class="label">従来（弱い）</div>
+          <div class="text">途中読み・同時書き込み混線・サイズローテーションの見落とし</div>
+        </div>
+        <div class="cell">
+          <div class="label">Canvas（強い）</div>
+          <div class="text">原子的リネーム（分割保存）で、破損と切断行読み取りを構造的に回避</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 / 12 -->
+    <section class="slide" aria-label="process">
+      <div class="slide-header">
+        <div class="slide-tag">Process</div>
+        <div class="slide-num">09 / 16</div>
+      </div>
+      <div class="eyebrow">StopHook を安全に入れる</div>
+      <div class="title">冪等</div>
+      <div class="lead">StopHookInstallerは <span class="mono">~/.claude/settings.json</span> を非破壊的にマージし、バックアップ・形状検証・冪等性を前提に失敗を安全に扱います。</div>
+
+      <div class="grid" role="group" aria-label="stop hook installer guarantees">
+        <div class="cell">
+          <div class="label">非破壊</div>
+          <div class="text">バックアップ付きマージ（ユーザー環境を壊さない姿勢）</div>
+        </div>
+        <div class="cell">
+          <div class="label">安全</div>
+          <div class="text">形状が不正なら推測せず拒否（“安全な失敗”）</div>
+        </div>
+        <div class="cell">
+          <div class="label">冪等</div>
+          <div class="text">すでに導入済みなら追加しない（再実行しても増殖しない）</div>
+        </div>
+        <div class="cell">
+          <div class="label">統制</div>
+          <div class="text">削除は自分の分だけ（.canvas-mac/stop-hook.sh 等で再実行抑止）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 / 12 -->
+    <section class="slide" aria-label="architecture">
+      <div class="slide-header">
+        <div class="slide-tag">Dependencies</div>
+        <div class="slide-num">10 / 16</div>
+      </div>
+      <div class="eyebrow">動作に必要な前提</div>
+      <div class="title">運用</div>
+      <div class="lead">初回起動では音声モデルのコンパイル/ダウンロードが発生し、マイク許可などmacOS権限が必要になる設計です。</div>
+
+      <div class="grid" role="group" aria-label="operational needs">
+        <div class="cell">
+          <div class="label">初回</div>
+          <div class="text">音声モデルのコンパイルやダウンロードで待ち時間</div>
+        </div>
+        <div class="cell">
+          <div class="label">権限</div>
+          <div class="text">マイク許可（Talk/音声パイプライン利用時）</div>
+        </div>
+        <div class="cell">
+          <div class="label">周辺</div>
+          <div class="text">通知・アクセシビリティ・画面収録は必要時に要求</div>
+        </div>
+        <div class="cell">
+          <div class="label">前提</div>
+          <div class="text">Agent作業はログイン済みのClaude Code（端末上）を介して進行</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 / 12 -->
+    <section class="slide" aria-label="distinction">
+      <div class="slide-header">
+        <div class="slide-tag">Distinction</div>
+        <div class="slide-num">11 / 16</div>
+      </div>
+      <div class="eyebrow">置き換えではない</div>
+      <div class="title">役割</div>
+      <div class="lead">CanvasはClaude Codeを置き換えません。背景作業は“Claudeアカウント＋Claude Code CLI”で行い、Canvasは制御（一覧・注入・完了）に集中します。</div>
+
+      <div class="grid" role="group" aria-label="role clarification">
+        <div class="cell">
+          <div class="label">Canvas</div>
+          <div class="text">セッション一覧取得 / ユーザー入力ブリーフ注入 / 完了検知</div>
+        </div>
+        <div class="cell">
+          <div class="label">Claude Code</div>
+          <div class="text">エージェントの実行・会話の実体生成（ログイン済み）</div>
+        </div>
+      </div>
+
+      <div class="rule"></div>
+      <div class="small">
+        “ユーザーターンを送る”＝セッションのUnixドメインソケットへ <span class="mono">{"type":"user","message":{...}}</span> のようなJSONを改行区切りで送ることです。
+        <span style="color: var(--ink-4); font-size: 16px;">（英: user turn 注入 / 日: ユーザーターン注入）</span>
+      </div>
+    </section>
+
+    <!-- 11 / 12 -->
+    <section class="slide" aria-label="evidence">
+      <div class="slide-header">
+        <div class="slide-tag">Risk</div>
+        <div class="slide-num">12 / 16</div>
+      </div>
+      <div class="eyebrow">外部依存とプライバシー</div>
+      <div class="title">注意</div>
+      <div class="lead">互換性は <span class="mono">claude agents --json</span> の出力形状や、プロトコル変更に依存します。またSaralのホストゲートウェイ経由の通信内容やログ方針は詳細不明なため、判断には追加情報が必要です。</div>
+
+      <div class="grid" role="group" aria-label="risks">
+        <div class="cell">
+          <div class="label">互換性</div>
+          <div class="text">出力JSON形状や通信プロトコルが変わると耐性評価が不足し得る</div>
+        </div>
+        <div class="cell">
+          <div class="label">セキュリティ</div>
+          <div class="text">“キーを送らない”構成でも、何が送られ保存されるかは不明</div>
+        </div>
+        <div class="cell">
+          <div class="label">運用</div>
+          <div class="text">タイムアウト/再試行/部分復旧の挙動情報があると安心度が上がる</div>
+        </div>
+        <div class="cell">
+          <div class="label">耐障害</div>
+          <div class="text">依存が多いほど、失敗時の復旧戦略が重要になる</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 / 12 -->
+    <section class="slide" aria-label="closing">
+      <div class="slide-header">
+        <div class="slide-tag">Closing</div>
+        <div class="slide-num">13 / 16</div>
+      </div>
+      <div class="eyebrow">要点を一文で</div>
+      <div class="title">結論</div>
+      <div class="closing-text">
+        Canvasは「会話の見える化」ではなく、<b>エージェント操作のライフサイクル</b>と整合したイベント駆動制御を目指しています。<br/>
+        <b>prompt_id照合</b>で誤完了を避け、<b>原子的なイベント分割保存</b>と<b>非破壊・冪等な設定マージ</b>で“壊れ方”を抑える設計です。<br/>
+        その一方で、外部依存（プロトコル/ゲートウェイ）の詳細は追加確認が望まれます。
+      </div>
+      <div class="rule"></div>
+      <div class="small" style="max-width: 900px;">
+        <span style="color: var(--ink-3);">次の理解の一歩：</span>
+        <span style="color: var(--ink-2);">注入（Unixソケット）</span>と <span style="color: var(--ink-2);">完了（Stopフック＋prompt_id）</span> の結びつきを図解できると、運用上の判断が速くなります。
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/sayhar/claude-bicycle" target="_blank" rel="noreferrer noopener">GitHub - sayhar/claude-bicycle: Lightweight agent coordination system for Claude Code · GitHub</a></h2>
+<p class="reference-note">engineer -- Build things. Write code, fix bugs, ship features.
+
+oracle -- Review things. Critique code, find bugs, maint…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://paradev.com/compare/best-open-source-app-for-claude-code" target="_blank" rel="noreferrer noopener">Best Open-Source App for Claude Code in 2026 | Paradev</a></h2>
+<p class="reference-note"># Best Open-Source App for Claude Code in 2026
+## Which open-source apps run Claude Code?
+| App | Type | How Claude Code…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://trymao.dev/mao-vs-claude-squad" target="_blank" rel="noreferrer noopener">MAO vs Claude Squad: Canvas vs tmux TUI | MAO</a></h2>
+<p class="reference-note"># MAO vs Claude Squad: a canvas or a terminal UI for parallel coding agents?
+## What is Claude Squad?
+You choose the age…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://paradev.com/zh-CN/compare/best-open-source-app-for-claude-code" target="_blank" rel="noreferrer noopener">2026 年最好用的 Claude Code 开源客户端推荐 | Paradev（原 Superset）</a></h2>
+<p class="reference-note"># 2026 年最好用的 Claude Code 开源客户端推荐
+## Claude Code 是开源的吗？
+不是。Anthropic `claude-code` 仓库中的 LICENSE.md 写明“All rights reserved…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/anthosx/collaborative-canvas" target="_blank" rel="noreferrer noopener">GitHub - anthosx/collaborative-canvas: Freely collaborate with Claude Code on an infinite canvas. · GitHub</a></h2>
+<p class="reference-note">- Real-time collaboration - Claude can see your drawings and provide feedback
+- Visual feedback - Claude adds elements, …</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
