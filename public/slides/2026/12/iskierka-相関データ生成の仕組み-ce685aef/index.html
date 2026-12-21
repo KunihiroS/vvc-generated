@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iskierka：相関データ生成の仕組み</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    html, body { height: 100%; background: var(--cream); margin: 0; }
+    body { font-family: "Noto Serif JP", "Times New Roman", serif; color: var(--ink); }
+    .deck {
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      box-sizing: border-box;
+      border: 20px solid transparent;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      padding: 56px 72px;
+      border-image: none;
+      outline: 1px solid var(--rule);
+      outline-offset: -20px;
+    }
+    .slide-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .slide-tag {
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: var(--rust);
+      font-weight: 700;
+      padding-top: 2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .slide-num {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 26px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      margin-top: -6px;
+    }
+    .eyebrow {
+      margin-top: 8px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      line-height: 1.1;
+    }
+    .title {
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 70px;
+      line-height: 1.02;
+      color: var(--ink);
+      margin-top: -4px;
+    }
+    .title em {
+      font-style: italic;
+      color: var(--rust);
+      font-weight: 600;
+    }
+    .title.jp {
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      font-size: 56px;
+      letter-spacing: 0.01em;
+    }
+    .lead {
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+      margin-top: 0;
+    }
+    .rule {
+      height: 1px;
+      background: var(--rule);
+      margin: 6px 0 0;
+    }
+    .grid-2, .grid-3 {
+      margin-top: 4px;
+      display: grid;
+      gap: 12px 14px;
+      align-items: start;
+    }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .card {
+      border: 1px solid var(--rule-strong);
+      padding: 14px 14px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.10);
+      box-sizing: border-box;
+    }
+    .card .k {
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .card .v {
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--ink);
+      font-weight: 400;
+    }
+    .j {
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+    .muted {
+      color: var(--ink-3);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .footer-note {
+      margin-top: auto;
+      color: var(--ink-3);
+      font-size: 16px;
+      line-height: 1.45;
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- Slide 1: cover -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">overview</div>
+          <div class="slide-num">02 / 14</div>
+        </div>
+        <div class="eyebrow">相関を保つ生成器</div>
+        <div class="title jp">Iskierka<em>の</em>要点</div>
+        <div class="lead">Iskierka（IskierkaGen）は、文法の書き換え規則で「自然言語」と「コード」を同時に生成し、対応関係を崩しにくくする仕組みです。確率的に多様性も入れます。</div>
+        <div class="footer-note">対象：研究・開発者が“何ができて、何が未確定か”を素早く掴むための要約。</div>
+      </div>
+    </section>
+
+    <!-- Slide 2: problem -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">problem</div>
+          <div class="slide-num">03 / 14</div>
+        </div>
+        <div class="eyebrow">相関データの壁</div>
+        <div class="title">生成<em>の</em>難所</div>
+        <div class="lead">自然言語とコードを“ペア”で作ると、片方は自然に見えても、もう片方との整合が崩れやすい問題があります。特に学習用合成データでは、このズレがノイズになります。</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="k">よくあるズレ</div>
+            <div class="v">同じ名詞・識別子が対応せず、矛盾する</div>
+            <div class="j">整合性エラー（mismatch）</div>
+          </div>
+          <div class="card">
+            <div class="k">合成の課題</div>
+            <div class="v">多様性は欲しいが、矛盾は増やしたくない</div>
+            <div class="j">多様性×品質 trade-off</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: metaphor -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">metaphor</div>
+          <div class="slide-num">04 / 14</div>
+        </div>
+        <div class="eyebrow">L-systemに似ている</div>
+        <div class="title">書き換え<em>で</em>生成</div>
+        <div class="lead">IskierkaはL-system（リネンマイヤー・システム）に似た書き換え規則で、変数を展開し続けます。最終的に定数だけが残るまで評価して、出力を得ます。</div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="k">入力</div>
+            <div class="v">grammar（文法）</div>
+          </div>
+          <div class="card">
+            <div class="k">中間</div>
+            <div class="v">変数の展開（rewrite）</div>
+          </div>
+          <div class="card">
+            <div class="k">出力</div>
+            <div class="v">定数のみ（評価完了）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: architecture -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">architecture</div>
+          <div class="slide-num">05 / 14</div>
+        </div>
+        <div class="eyebrow">2つを同時に作る</div>
+        <div class="title">変数は<em>ペア</em></div>
+        <div class="lead">Iskierkaでは変数が「自然言語文字列」と「プログラミング文字列」の“ペア”として扱われます。2つの出力が同時に意味の対応関係を保つよう設計されています。</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="k">自然言語（NL）</div>
+            <div class="v">英語などのテキスト</div>
+            <div class="j">Japanese gloss：自然言語（Natural Language）</div>
+          </div>
+          <div class="card">
+            <div class="k">コード（Code）</div>
+            <div class="v">識別子・文構造など</div>
+            <div class="j">Japanese gloss：プログラミング（Programming）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: process -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">process</div>
+          <div class="slide-num">06 / 14</div>
+        </div>
+        <div class="eyebrow">確率的だけど整合</div>
+        <div class="title">局所ランダム化<em>1回</em></div>
+        <div class="lead">変数には複数の生成規則を割り当てられ、確率的に多様性を出せます。ただし同一変数が同一規則内で複数回現れる場合、ランダム化は局所的に1回だけ行われ、その結果が全インスタンスに共有されます。</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="k">やらないこと</div>
+            <div class="v">同じ変数なのに毎回別の値を引く</div>
+          </div>
+          <div class="card">
+            <div class="k">やること</div>
+            <div class="v">同一変数＝同一値（全出現箇所に反映）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: comparison -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">comparison</div>
+          <div class="slide-num">07 / 14</div>
+        </div>
+        <div class="eyebrow">“ズレ”を抑える設計</div>
+        <div class="title">プロンプト生成と<em>比較</em></div>
+        <div class="lead">Iskierkaは文法と書き換え規則中心で、プロンプトから逐次推論するLLM的手法とは異なります。出力は確率的に揺れますが、ルール展開結果として“相関”を作りやすい方向です。</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="k">Iskierka</div>
+            <div class="v">grammar＋rewriteでペアを同時生成</div>
+            <div class="j">同一変数は整合的に共有される</div>
+          </div>
+          <div class="card">
+            <div class="k">単純なLLM生成</div>
+            <div class="v">生成後に整合性を崩し得る</div>
+            <div class="j">相関は学習・推論に依存しやすい</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: evidence -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">evidence</div>
+          <div class="slide-num">08 / 14</div>
+        </div>
+        <div class="eyebrow">実装はヘッダオンリー</div>
+        <div class="title">C++でも<em>Python</em>でも</div>
+        <div class="lead">`src/iskierka.hpp` はヘッダオンリーのC++実装で、Win32 APIとPOSIXの両方をサポートし、同一ヘッダに対するPythonラッパーも用意されています。</div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="k">C++</div>
+            <div class="v">ヘッダオンリー（`iskierka.hpp`）</div>
+          </div>
+          <div class="card">
+            <div class="k">Python</div>
+            <div class="v">ラッパーあり</div>
+          </div>
+          <div class="card">
+            <div class="k">OS</div>
+            <div class="v">Win32 / POSIX</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: architecture -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">usage</div>
+          <div class="slide-num">09 / 14</div>
+        </div>
+        <div class="eyebrow">seedで再現性</div>
+        <div class="title">`compile`→`next`</div>
+        <div class="lead">ユーザは `compile(seed, folder)` でIskierkaコードベース（例：`data` ディレクトリ）を読み込み、`next(natural, programming)` を繰り返して相関した生成ペアを得ます。seedによりOS間でも決定性（再現性）を確保する方針が明記されています。</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="k">初期化</div>
+            <div class="v mono">compile(seed, folder)</div>
+          </div>
+          <div class="card">
+            <div class="k">生成ループ</div>
+            <div class="v mono">next(natural, programming)</div>
+          </div>
+        </div>
+        <div class="footer-note">深さ優先（depth-first）の評価が採用されているとも説明されており、分布はルール設計と評価戦略に依存し得ます。</div>
+      </div>
+    </section>
+
+    <!-- Slide 9: distinction -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">caveat</div>
+          <div class="slide-num">10 / 14</div>
+        </div>
+        <div class="eyebrow">品質評価は別途必要</div>
+        <div class="title"><em>未記述</em>な領域</div>
+        <div class="lead">提示情報だけでは、生成結果の品質評価（妥当性検証、構文エラー率、意図との一致度など）や、学習に使うための推奨前処理（tokenization、ラベル設計、評価指標）が具体化されていません。</div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="k">確認すべきこと</div>
+            <div class="v">対応の正しさ（自然↔コード）</div>
+            <div class="j">構文妥当性・意味的一致</div>
+          </div>
+          <div class="card">
+            <div class="k">運用の論点</div>
+            <div class="v">多様性がノイズにならないか</div>
+            <div class="j">フィルタリング／再検証の有無</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: closing / references -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="topbar">
+          <div class="slide-tag">closing</div>
+          <div class="slide-num">11 / 14</div>
+        </div>
+        <div class="eyebrow">結論：相関生成に強い</div>
+        <div class="title">要点だけ<em>整理</em></div>
+        <div class="lead">Iskierkaの中核は「自然言語とコードをペアで同時生成し、同一変数の整合を共有する」点です。確率的多様性も入れられる一方、学習向け品質評価はユーザ側で設計・検証が必要になりそうです。</div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="k">強み</div>
+            <div class="v">相関を崩しにくい構造</div>
+          </div>
+          <div class="card">
+            <div class="k">仕組み</div>
+            <div class="v">rewrite＋局所ランダム化共有</div>
+          </div>
+          <div class="card">
+            <div class="k">注意</div>
+            <div class="v">品質評価は別途</div>
+          </div>
+        </div>
+        <div class="footer-note">References：Web検索（Grafy News、GitHub README）および提示本文に基づく要約。</div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 14</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://grafy.ai/news/iskierka-introduces-declarative-language-for-synthetic-data" target="_blank" rel="noreferrer noopener">Iskierka introduces declarative language — Grafy News</a></h2>
+<p class="reference-note"># Iskierka introduces declarative language for synthetic data
+## What is the Iskierka programming language?
+According to…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://github.com/wojfil/iskierka" target="_blank" rel="noreferrer noopener">GitHub - wojfil/iskierka: The Iskierka Programming Language · GitHub</a></h2>
+<p class="reference-note">Logo
+
+Iskierka is a declarative programming language for grammar definitions. It uses pairs of structures resembling sto…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">13 / 14</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://aclanthology.org/R09-1027.pdf" target="_blank" rel="noreferrer noopener">Stochastic Definite Clause Grammars</a></h2>
+<p class="reference-note"># Stochastic Definite Clause Grammars
+## 2 Stochastic Definite Clause Grammars
+### 2.2 Procedural semantics
+The order of…</p>
+</article>
+<article class="reference-item">
+<h2><a href="http://blog.hvidtfeldts.net/index.php/2008/12/grammars-for-generative-art-part-ii" target="_blank" rel="noreferrer noopener">Grammars for Generative Art (Part II) | Syntopia</a></h2>
+<p class="reference-note"># Lindenmayer Systems
+Lindenmayer Systems (or simply L-systems) are related to formal grammars, but in contrast to forma…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 14</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://etheses.whiterose.ac.uk/id/eprint/12586/7/Thesis.pdf" target="_blank" rel="noreferrer noopener">GP 2: Efficient Implementation of a Graph Programming Language</a></h2>
+<p class="reference-note"># Contents
+..
+||6.2.1.|Depth-first Search||.. ...|. ....|......|....|... 117|
+|---|---|---|---|---|---|---|---|---|
+||6.…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
