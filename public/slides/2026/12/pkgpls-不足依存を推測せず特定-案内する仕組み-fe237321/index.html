@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pkgpls：不足依存を推測せず特定・案内する仕組み</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Noto Sans", "Noto Sans JP", sans-serif;
+    }
+
+    .deck {
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 72px;
+      display: block;
+    }
+
+    .slide {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      margin: 18px 0;
+      padding: 56px 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide::before{
+      content:"";
+      position:absolute; inset:20px;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      pointer-events:none;
+    }
+
+    .slide-tag {
+      position: absolute;
+      top: 34px;
+      left: 50px;
+      color: var(--ink-2);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      letter-spacing: 0.14em;
+      font-size: 18px;
+      text-transform: uppercase;
+      border-left: 4px solid var(--rust);
+      padding-left: 14px;
+    }
+
+    .slide-num {
+      position: absolute;
+      top: 34px;
+      right: 50px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 26px;
+    }
+
+    .eyebrow {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin: 6px 0 10px;
+      position: relative;
+    }
+
+    .eyebrow::after{
+      content:"";
+      display:block;
+      height:1px;
+      background: var(--rule-strong);
+      margin-top: 12px;
+      width: min(420px, 100%);
+    }
+
+    .title {
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 74px;
+      line-height: 1.02;
+      margin: 0 0 14px;
+      letter-spacing: 0.02em;
+      font-style: italic;
+      color: var(--rust);
+      max-width: 900px;
+    }
+
+    .title.jp {
+      font-family: "Noto Serif JP", serif;
+      color: var(--ink);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    .lead {
+      font-family: "Noto Serif JP", serif;
+      font-weight: 300;
+      font-size: 22px;
+      color: var(--ink);
+      max-width: 760px;
+      margin: 0;
+    }
+
+    .rule-line {
+      height: 1px;
+      background: var(--rule-strong);
+      margin: 22px 0;
+      width: 100%;
+    }
+
+    .small {
+      font-size: 16px;
+      color: var(--ink-3);
+      font-family: "Inter Tight", system-ui, sans-serif;
+      line-height: 1.6;
+    }
+
+    .grid2, .grid3 {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .grid2 { grid-template-columns: 1fr 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 14px 14px;
+      background: rgba(255,255,255,0.02);
+      min-height: 78px;
+    }
+
+    .card .k {
+      font-family: "Inter Tight", sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+    .card .v {
+      font-family: "Noto Serif JP", serif;
+      font-weight: 300;
+      font-size: 20px;
+      color: var(--ink);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .bilingual {
+      font-family: "Inter Tight", sans-serif;
+      font-size: 13px;
+      color: var(--ink-3);
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 16px;
+      color: var(--ink-2);
+    }
+
+    .list-grid {
+      margin-top: 16px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 7px 10px;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      color: var(--ink-2);
+      background: rgba(255,255,255,0.02);
+      font-family: "Inter Tight", sans-serif;
+      font-size: 14px;
+      margin: 8px 10px 0 0;
+      white-space: nowrap;
+    }
+
+    .closing-block{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 720px){
+      .slide { padding: 34px 22px; border-radius: 14px; }
+      .slide::before{ inset:14px; }
+      .slide-tag { left: 20px; top: 22px; font-size: 14px; padding-left: 10px; border-left-width:3px; }
+      .slide-num { right: 20px; top: 18px; font-size: 20px; }
+      .title { font-size: 44px; }
+      .lead { font-size: 18px; }
+      .grid2 { grid-template-columns: 1fr; }
+      .grid3 { grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <section class="slide" aria-label="Cover slide">
+      <div class="slide-tag">pkgpls</div>
+      <div class="slide-num">02 / 16</div>
+
+      <div class="eyebrow">推測ゼロの依存特定（依存不足）</div>
+      <div class="title">不足依存</div>
+      <div class="title jp" style="font-size:56px; margin-top:-6px;">を正確に特定・案内</div>
+
+      <p class="lead" style="margin-top:18px;">
+        pkgpls は、ビルドやコマンド失敗の <span class="mono">エラー出力</span> から必要な「共有ライブラリ/ヘッダ/モジュール/GLIBC系シンボル」等を読み取り、ディストリ公式の“署名済み”リポジトリに基づいて対応パッケージを特定します。
+      </p>
+
+      <div class="list-grid">
+        <div class="pill">CLI</div>
+        <div class="pill">Claude Code</div>
+        <div class="pill">MCPサーバ</div>
+        <div class="pill">find / where / scan / check / verify</div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Problem framing slide">
+      <div class="slide-tag">Problem</div>
+      <div class="slide-num">03 / 16</div>
+
+      <div class="eyebrow">“何が足りないか”が分からない</div>
+      <div class="title">依存沼</div>
+
+      <p class="lead" style="margin-top:18px;">
+        Python/Rust/Go などでネイティブ拡張をビルドすると、<span class="mono">libxxx.so</span>、<span class="mono">openssl/ssl.h</span>、<span class="mono">pkg-config</span>、GLIBC/GLIBCXX/CXXABI などの不足で失敗しがちです。
+      </p>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="k">原因（代表）</div>
+          <div class="v">パッケージ名がOSごとに違う</div>
+          <div class="bilingual">パッケージ名の不一致（Japanese gloss: different package names）</div>
+        </div>
+        <div class="card">
+          <div class="k">悪化条件</div>
+          <div class="v">PPA/COPR/EPEL など追加リポジトリが混在</div>
+          <div class="bilingual">追加リポジトリ（Japanese gloss: extra repositories）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Core idea slide">
+      <div class="slide-tag">Core</div>
+      <div class="slide-num">04 / 16</div>
+
+      <div class="eyebrow">推測ループを止める</div>
+      <div class="title">エラー→対応</div>
+
+      <p class="lead" style="margin-top:18px;">
+        pkgpls は「たぶんこのパッケージでは？」をやらず、エラー内のファイル名・シンボル名・要求種別を手がかりに、各ディストリが配布する内容との対応マップで引き当てます。
+      </p>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="k">入力</div>
+          <div class="v">ビルド/コマンドのエラー出力</div>
+          <div class="bilingual">入力（Japanese gloss: input）</div>
+        </div>
+        <div class="card">
+          <div class="k">出力</div>
+          <div class="v">必要パッケージ＋導入手順（必要なら）</div>
+          <div class="bilingual">出力（Japanese gloss: output）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Architecture slide">
+      <div class="slide-tag">Architecture</div>
+      <div class="slide-num">05 / 16</div>
+
+      <div class="eyebrow">CLIとエージェント統合</div>
+      <div class="title">IDEへ接続</div>
+
+      <p class="lead" style="margin-top:18px;">
+        Claude Code プラグイン/MCP サーバを通じて、ツールが不足情報を読み取り、許可設定に従ってインストールを案内し、再実行で成功へ導きます。
+      </p>
+
+      <div class="grid3">
+        <div class="card">
+          <div class="k">モード i</div>
+          <div class="v">読み取り中心（勝手実行しない）</div>
+        </div>
+        <div class="card">
+          <div class="k">モード ii</div>
+          <div class="v">許可と権限（sudo等）に従う</div>
+        </div>
+        <div class="card">
+          <div class="k">モード iii</div>
+          <div class="v">失敗→修正→再実行（ループ短縮）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Evidence types slide">
+      <div class="slide-tag">Evidence</div>
+      <div class="slide-num">06 / 16</div>
+
+      <div class="eyebrow">“種類”で読み分ける</div>
+      <div class="title">手がかり</div>
+
+      <p class="lead" style="margin-top:18px;">
+        find はローダ/リンカ、GCC/Clang、<span class="mono">pkg-config</span>、CMake/Autoconf/Meson、Cargo、R/pip、コマンド未存在まで幅広く解析します。
+      </p>
+
+      <div class="grid2 list-grid">
+        <div class="card">
+          <div class="k">例：共有/ヘッダ</div>
+          <div class="v"><span class="mono">libxxx.so</span> / <span class="mono">openssl/ssl.h</span></div>
+          <div class="bilingual">shared libs / headers（日本語：共有ライブラリ・ヘッダ）</div>
+        </div>
+        <div class="card">
+          <div class="k">例：pkg-config</div>
+          <div class="v">モジュール名と <span class="mono">.pc</span> 要求</div>
+          <div class="bilingual">pkg-config module（日本語：pkg-configモジュール）</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="k">例：コンパイラ/ビルド</div>
+          <div class="v">Cargo / CMake / Autoconf / Meson</div>
+        </div>
+        <div class="card">
+          <div class="k">例：コマンド未存在</div>
+          <div class="v">必要バイナリが見つからない</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Where slide">
+      <div class="slide-tag">where</div>
+      <div class="slide-num">07 / 16</div>
+
+      <div class="eyebrow">“動くか”の早期判定</div>
+      <div class="title">互換性を見る</div>
+
+      <p class="lead" style="margin-top:18px;">
+        where は GLIBC/GLIBCXX/CXXABI/GCC のシンボルバージョンなど、バイナリが要求する互換性と対象ディストリの整合性を見て“不整合”を早期に示します。
+      </p>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="k">判断 i</div>
+          <div class="v">シンボルバージョン整合（例：GLIBCXX）</div>
+          <div class="bilingual">symbol version（日本語：シンボルバージョン）</div>
+        </div>
+        <div class="card">
+          <div class="k">判断 ii</div>
+          <div class="v">パッケージ導入だけでは解決しない不一致を検知</div>
+          <div class="bilingual">mismatch detection（日本語：不一致検知）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Scan/Check slide">
+      <div class="slide-tag">scan/check</div>
+      <div class="slide-num">08 / 16</div>
+
+      <div class="eyebrow">ビルド前に潰す</div>
+      <div class="title">先回り</div>
+
+      <p class="lead" style="margin-top:18px;">
+        scan は必要パッケージ集合を出し、check は欠落をビルド段階で止めます。単発のトラブルシュートだけでなく、CI/コンテナでの“最初の一回”を壊しにくくします。
+      </p>
+
+      <div class="grid3">
+        <div class="card">
+          <div class="k">scan</div>
+          <div class="v">必要要素の一覧化</div>
+          <div class="bilingual">list requirements（日本語：要求の一覧化）</div>
+        </div>
+        <div class="card">
+          <div class="k">check</div>
+          <div class="v">欠落でビルド停止</div>
+          <div class="bilingual">fail fast（日本語：早期停止）</div>
+        </div>
+        <div class="card">
+          <div class="k">verify</div>
+          <div class="v">一致の確認（保証ではない）</div>
+          <div class="bilingual">verify（日本語：検証）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Security slide">
+      <div class="slide-tag">Security</div>
+      <div class="slide-num">09 / 16</div>
+
+      <div class="eyebrow">安全側の運用設計</div>
+      <div class="title">署名付き中心</div>
+
+      <p class="lead" style="margin-top:18px;">
+        追加リポジトリ（PPA/COPR 等）や署名のないソースは基本的にユーザ確認に回し、誤ったパッケージ案内によるサプライチェーンリスクを抑える思想が明記されています。
+      </p>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="k">推奨</div>
+          <div class="v">ディストリの公式・署名付きリポジトリ</div>
+          <div class="bilingual">trusted repos（日本語：信頼できるリポジトリ）</div>
+        </div>
+        <div class="card">
+          <div class="k">分岐</div>
+          <div class="v">追加リポジトリは“勝手に進めない”</div>
+          <div class="bilingual">user approval（日本語：ユーザ承認）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Limitations slide">
+      <div class="slide-tag">Limitations</div>
+      <div class="slide-num">10 / 16</div>
+
+      <div class="eyebrow">万能ではない</div>
+      <div class="title">注意点</div>
+
+      <p class="lead" style="margin-top:18px;">
+        README 上の制約として、<span class="mono">dlopen</span> 等の実行時解決は見えにくく、クリーン環境での一致だけでは本番条件まで“完全保証”できません。
+      </p>
+
+      <div class="grid2 list-grid">
+        <div class="card">
+          <div class="k">実行時 i</div>
+          <div class="v">実行時だけ決まる依存は検出が難しい</div>
+          <div class="bilingual">runtime dependency（日本語：実行時依存）</div>
+        </div>
+        <div class="card">
+          <div class="k">実行時 ii</div>
+          <div class="v">GPU/ドライバ/カーネル等はOSパッケージ名だけで完結しない</div>
+          <div class="bilingual">system context（日本語：システム文脈）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Supported distros slide">
+      <div class="slide-tag">Targets</div>
+      <div class="slide-num">11 / 16</div>
+
+      <div class="eyebrow">対応ディストリ</div>
+      <div class="title">幅広く</div>
+
+      <p class="lead" style="margin-top:18px;">
+        README では 22 リリース程度を対象に、Ubuntu/Debian、Fedora、RHEL系、openSUSE、Alpine、Arch、void/wolfi/Chainguard などが列挙されています。
+      </p>
+
+      <div class="grid3 list-grid">
+        <div class="card">
+          <div class="k">Debian系</div>
+          <div class="v">Ubuntu / Debian</div>
+        </div>
+        <div class="card">
+          <div class="k">RHEL系</div>
+          <div class="v">Fedora / RHEL</div>
+        </div>
+        <div class="card">
+          <div class="k">軽量・その他</div>
+          <div class="v">Alpine / Arch / wolfi</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:14px;">
+        <div class="card">
+          <div class="k">未対応例 i</div>
+          <div class="v">NixOS</div>
+        </div>
+        <div class="card">
+          <div class="k">未対応例 ii</div>
+          <div class="v">Gentoo</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Workflow slide">
+      <div class="slide-tag">Workflow</div>
+      <div class="slide-num">12 / 16</div>
+
+      <div class="eyebrow">現場の使い方（流れ）</div>
+      <div class="title">最短ループ</div>
+
+      <p class="lead" style="margin-top:18px;">
+        失敗→分析→必要パッケージ提示→（許可範囲で）導入→再実行、という形で時間泥棒を短縮し、scan/check/where によって先回りも可能です。
+      </p>
+
+      <div class="grid2 list-grid">
+        <div class="card">
+          <div class="k">段階 i</div>
+          <div class="v">find：何が不足かを特定</div>
+          <div class="bilingual">identify missing（日本語：不足を特定）</div>
+        </div>
+        <div class="card">
+          <div class="k">段階 ii</div>
+          <div class="v">where/verify：互換性・一致を確認</div>
+          <div class="bilingual">compatibility check（日本語：互換性確認）</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="k">段階 iii</div>
+          <div class="v">scan/check：ビルド前に潰す</div>
+          <div class="bilingual">pre-build safeguard（日本語：事前の安全策）</div>
+        </div>
+        <div class="card">
+          <div class="k">段階 iv</div>
+          <div class="v">インストールは手順提示中心（sudo等は協調）</div>
+          <div class="bilingual">user-controlled execution（日本語：ユーザ主導）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Closing slide">
+      <div class="slide-tag">Closing</div>
+      <div class="slide-num">13 / 16</div>
+
+      <div class="eyebrow">まとめ</div>
+      <div class="title">結論</div>
+
+      <p class="lead" style="margin-top:18px;">
+        pkgpls の価値は、曖昧な推測をやめてエラー根拠からディストリの配布実体へ結びつける点にあります。とはいえ dlopen 相当や環境依存までは完全保証できないため、verify/check と必要時の手動判断を前提に運用するのが現実的です。
+      </p>
+
+      <div class="closing-block">
+        <div class="card" style="flex:1;">
+          <div class="k">強み</div>
+          <div class="v">エラー→依存→安全な導入へ短縮</div>
+        </div>
+        <div class="card" style="flex:1;">
+          <div class="k">限界</div>
+          <div class="v">実行時解決・本番条件は完全再現不可</div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/lucas-gonzales-dev/pkgpls" target="_blank" rel="noreferrer noopener">GitHub - lucas-gonzales-dev/pkgpls: Your AI agent stops guessing Linux packages: when a command fails for a missing library, it gets the real package, checked against the distro&#39;s signed repositories. Claude Code plugin, MCP server and CLI, 22 distro releases, offline. · GitHub</a></h2>
+<p class="reference-note">Cursor, Codex, Gemini CLI, VS Code and Claude Desktop use the MCP server: see Coding agents.
+
+A missing shared library, …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://mcpservers.org/servers/xieyuschen/gopls-mcp" target="_blank" rel="noreferrer noopener">Gopls MCP Server | Awesome MCP Servers</a></h2>
+<p class="reference-note"># gopls-mcp
+## Install
+### Claude Code (plugin — recommended)
+`/plugin marketplace add https://github.com/xieyuschen/gop…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.x-cmd.com/install/pal-mcp-server" target="_blank" rel="noreferrer noopener">PAL MCP Server: One Model Not Enough? Multi-Model AI for Claude Code</a></h2>
+<p class="reference-note"># TL;DR ​
+`x install pal-mcp-server`
+
+pal-mcp-server is an MCP middleware that lets Claude Code, Codex CLI, and Gemini C…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.typingmind.com/mcp/gopls-mcp" target="_blank" rel="noreferrer noopener">gopls-mcp MCP Server: Tools &amp; Setup Guide | TypingMind</a></h2>
+<p class="reference-note"># gopls-mcp
+## Install
+### Claude Code (plugin — recommended)
+The plugin automatically installs the binary and injects t…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.anthropic.com/news/claude-code-remote-mcp?s=05" target="_blank" rel="noreferrer noopener">Remote MCP support in Claude Code | Claude by Anthropic</a></h2>
+<p class="reference-note"># Remote MCP support in Claude Code
+Connect your favorite development tools and data sources securely to Claude Code thr…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
