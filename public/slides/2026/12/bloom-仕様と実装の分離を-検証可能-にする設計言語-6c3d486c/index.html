@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Bloom：仕様と実装の分離を“検証可能”にする設計言語</title>
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+    }
+
+    .deck {
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 18px 0 48px;
+      display: block;
+    }
+
+    .slide {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      margin: 22px 0 0;
+      padding: 56px 72px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inset-border {
+      position: absolute;
+      inset: 20px;
+      border: 1px solid var(--rule-strong);
+      pointer-events: none;
+    }
+
+    .topline {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 56px;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .slide-tag {
+      position: absolute;
+      top: 40px;
+      left: 72px;
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.22em;
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      display: inline-flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 44px;
+      height: 1px;
+      background: var(--rust);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0);
+    }
+
+    .slide-num {
+      position: absolute;
+      top: 40px;
+      right: 72px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--ink-3);
+      letter-spacing: 0.02em;
+    }
+
+    .eyebrow {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin: 0 0 10px 0;
+    }
+
+    .title {
+      font-size: 74px;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      line-height: 0.95;
+      margin: 0 0 18px 0;
+      color: var(--ink);
+    }
+
+    .title .em {
+      color: var(--rust);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .lead {
+      font-size: 22px;
+      line-height: 1.5;
+      max-width: 760px;
+      margin: 0;
+      color: var(--ink-2);
+      font-weight: 300;
+    }
+
+    .rule-row {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 72px;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .content {
+      margin-top: 34px;
+    }
+
+    .grid-2, .grid-3 {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+      width: 100%;
+    }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .card {
+      border: 1px solid var(--rule);
+      background: rgba(0,0,0,0.12);
+      padding: 14px 16px;
+      border-radius: 10px;
+      min-height: 110px;
+    }
+
+    .card h4 {
+      margin: 0 0 8px 0;
+      font-family: "Inter Tight", "Noto Serif JP", serif;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.45;
+      font-weight: 300;
+    }
+
+    .list-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .kv {
+      border: 1px solid var(--rule);
+      background: rgba(0,0,0,0.10);
+      padding: 14px 16px;
+      border-radius: 10px;
+    }
+    .kv .k {
+      font-family: "Inter Tight", "Noto Serif JP", serif;
+      color: var(--ink-3);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 13px;
+      margin-bottom: 8px;
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .kv .k::before{
+      content:"";
+      width: 10px;
+      height: 1px;
+      background: var(--rust);
+      display: inline-block;
+    }
+    .kv .v {
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.45;
+      font-weight: 300;
+      margin: 0;
+    }
+
+    .small {
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      font-weight: 300;
+      margin: 0;
+      max-width: 900px;
+    }
+
+    .bq {
+      border-left: 2px solid rgba(232,129,74,0.55);
+      padding-left: 14px;
+      margin-top: 14px;
+      color: var(--ink-2);
+      font-size: 20px;
+      line-height: 1.5;
+      font-weight: 300;
+      max-width: 860px;
+    }
+
+    .jp-gloss {
+      color: var(--ink-3);
+      font-size: 16px;
+      margin-left: 8px;
+      font-style: normal;
+      font-weight: 300;
+    }
+
+    @media (max-width: 820px){
+      .slide { padding: 46px 22px; }
+      .inset-border { inset: 14px; }
+      .slide-tag { left: 22px; }
+      .slide-num { right: 22px; }
+      .topline { left: 22px; right: 22px; top: 46px; }
+      .rule-row { left: 22px; right: 22px; bottom: 46px; }
+      .lead { font-size: 18px; max-width: none; }
+      .title { font-size: 52px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .list-grid-2 { grid-template-columns: 1fr; }
+      .card { min-height: unset; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <section class="slide" data-slide="1" role="region" aria-label="Cover">
+      <div class="inset-border"></div>
+      <div class="slide-tag">COVER</div>
+      <div class="slide-num">02 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">仕様は“設計の宣言”へ</p>
+      <h2 class="title">Bloom<span class="em">設計言語</span></h2>
+      <p class="lead">AIエージェントがコード化する前提で、「何が成り立つべきか」を不完全に宣言し、生成後に検証までつなげる発想。</p>
+      <div class="bq">vibe coding（ノリで素早く作る）を、trust but verify（信頼しつつ検証する）で支える。</div>
+    </section>
+
+    <section class="slide" data-slide="2" role="region" aria-label="Problem">
+      <div class="inset-border"></div>
+      <div class="slide-tag">PROBLEM</div>
+      <div class="slide-num">03 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">仕様が薄いと破綻</p>
+      <h2 class="title">仕様と実装</h2>
+      <p class="lead">従来のプログラミング言語は「どう計算するか（実行方法）」を具体化しがちで、AIが作る“成果物の正しさ”と噛み合わない。</p>
+      <div class="content">
+        <div class="list-grid-2" aria-label="Problem grid">
+          <div class="kv">
+            <div class="k">従来言語</div>
+            <p class="v">手順を固める比重が大きく、要件の意図が埋もれやすい。</p>
+          </div>
+          <div class="kv">
+            <div class="k">エージェント生成</div>
+            <p class="v">細部は推定・補完されるため、「成果物で必要な性質」が中心になるべき。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="3" role="region" aria-label="Metaphor">
+      <div class="inset-border"></div>
+      <div class="slide-tag">METAPHOR</div>
+      <div class="slide-num">04 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">コードではなく誓約</p>
+      <h2 class="title">宣言の欠け</h2>
+      <p class="lead">Bloomは“完成した仕様書”ではなく、不完全な「設計の宣言」を書き、その不足をAIが補ってコードへ落とす。</p>
+      <div class="content">
+        <div class="grid-3" aria-label="Metaphor grid">
+          <div class="card">
+            <h4>あなた</h4>
+            <p>成果物で必ず成り立ってほしいことを宣言する。</p>
+          </div>
+          <div class="card">
+            <h4>Bloom</h4>
+            <p>細部の実装を全部は要求せず、intent（意図）で構造を残す。</p>
+          </div>
+          <div class="card">
+            <h4>AI</h4>
+            <p>不足分を補完し、生成物へ具体化する。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="4" role="region" aria-label="Core idea architecture">
+      <div class="inset-border"></div>
+      <div class="slide-tag">ARCHITECTURE</div>
+      <div class="slide-num">05 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">intent → コード</p>
+      <h2 class="title">設計から実装</h2>
+      <p class="lead">Bloom宣言は自然言語のintentを含みつつ、型や実装詳細を完全には書かない。エージェントは宣言を読み取り、必要に応じて拡張情報で精密化する。</p>
+      <div class="content">
+        <div class="grid-2" aria-label="Intent to code flow">
+          <div class="card">
+            <h4>1) 宣言</h4>
+            <p>「何が成り立つべきか」を部分仕様として記述。</p>
+          </div>
+          <div class="card">
+            <h4>2) 補完</h4>
+            <p>不足をAIが推定し、コードへ変換（規約や手掛かりを利用）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="5" role="region" aria-label="Plugins">
+      <div class="inset-border"></div>
+      <div class="slide-tag">ARCHITECTURE</div>
+      <div class="slide-num">06 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">用途で“宣言種類”を増やす</p>
+      <h2 class="title">florа<span class="em">拡張</span></h2>
+      <p class="lead">Bloomは固定文法で閉じず、用途に合わせて宣言の種類を拡張できる仕組み（florа / WebAssemblyプラグイン）を想定する。</p>
+      <div class="content">
+        <div class="grid-2" aria-label="Plugin example">
+          <div class="card">
+            <h4>目的</h4>
+            <p>ドメイン適合を強め、生成の確実性を上げる。</p>
+          </div>
+          <div class="card">
+            <h4>例（Rust）</h4>
+            <p>Bloom宣言→Rust表現への写像規約（例：構造体識別コメント）で紐づけを明確化。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="6" role="region" aria-label="Verification properties evidence">
+      <div class="inset-border"></div>
+      <div class="slide-tag">EVIDENCE</div>
+      <div class="slide-num">07 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">生成後に検証へ</p>
+      <h2 class="title">properties<span class="em">と</span>evidence</h2>
+      <p class="lead">Bloomは“生成して終わり”ではなく、宣言をproperties（性質）へ変換し、根拠となるエビデンスファイルで検証の痕跡を残す。</p>
+      <div class="content">
+        <div class="grid-3" aria-label="Verification pipeline">
+          <div class="card">
+            <h4>宣言</h4>
+            <p>intentを含む部分仕様。</p>
+          </div>
+          <div class="card">
+            <h4>properties</h4>
+            <p>必ず成り立つべき性質へ変換。</p>
+          </div>
+          <div class="card">
+            <h4>evidence</h4>
+            <p>“なぜそう言えるか”の根拠を保存（形式証明とは限らない）。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="7" role="region" aria-label="Distinction">
+      <div class="inset-border"></div>
+      <div class="slide-tag">DISTINCTION</div>
+      <div class="slide-num">08 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">手順ではなく必然条件</p>
+      <h2 class="title">従来PLとの</h2>
+      <p class="lead">Bloomは「実装の書き方」ではなく「設計上の必然条件」を宣言する。これが、エージェントに補完の余地を残しつつ、利用者の関心を成果の正しさへ寄せる。</p>
+      <div class="content">
+        <div class="grid-2" aria-label="PL comparison">
+          <div class="card">
+            <h4>従来言語</h4>
+            <p>計算手順・実行方法を規定しやすい。</p>
+          </div>
+          <div class="card">
+            <h4>Bloom</h4>
+            <p>成果物で成り立つ性質（必然条件）を宣言する。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="8" role="region" aria-label="Reasoning with intent">
+      <div class="inset-border"></div>
+      <div class="slide-tag">PROCESS</div>
+      <div class="slide-num">09 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">まず速く、あとで精密化</p>
+      <h2 class="title">intentの役割</h2>
+      <p class="lead">intentは型やデータ構造のような詳細を“今は書かない”ための手段。理解が深まったら必要に応じて精密化できる。</p>
+      <div class="content">
+        <div class="list-grid-2" aria-label="Intent points">
+          <div class="kv">
+            <div class="k">逃げ道</div>
+            <p class="v">最初から完全な型・構造を書かずに前へ進める。</p>
+          </div>
+          <div class="kv">
+            <div class="k">段階化</div>
+            <p class="v">後からintentの解像度を上げ、確実性を増やす。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="9" role="region" aria-label="Pipeline of software factory">
+      <div class="inset-border"></div>
+      <div class="slide-tag">ARCHITECTURE</div>
+      <div class="slide-num">10 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">“言語”だけで終わらない</p>
+      <h2 class="title">ソフトウェア工場</h2>
+      <p class="lead">Bloomは単独の言語交代ではなく、テスト・定理証明・最適化（プロファイラやフィードバック）と協働する“ソフトウェア工場”の一部として位置づけられる。</p>
+      <div class="content">
+        <div class="grid-3" aria-label="Software factory parts">
+          <div class="card">
+            <h4>生成</h4>
+            <p>Bloom宣言をコードへ具体化。</p>
+          </div>
+          <div class="card">
+            <h4>検証</h4>
+            <p>properties / evidence / テストへ接続。</p>
+          </div>
+          <div class="card">
+            <h4>改善</h4>
+            <p>最適化とフィードバックで品質を上げる。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="10" role="region" aria-label="My take strengths and risks">
+      <div class="inset-border"></div>
+      <div class="slide-tag">EVALUATION</div>
+      <div class="slide-num">11 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">方向性は魅力的</p>
+      <h2 class="title">強みと注意点</h2>
+      <p class="lead">Bloomは「仕様化がボトルネック」という問題意識に合い、検証痕跡を残す点が説得力を持つ。一方で、保証の強度は未確定のままになりやすい。</p>
+      <div class="content">
+        <div class="grid-2" aria-label="Strengths and cautions">
+          <div class="card">
+            <h4>良い点</h4>
+            <p>仕様を自然に合意でき、後からproperties/evidenceで再評価できる。</p>
+          </div>
+          <div class="card">
+            <h4>注意点</h4>
+            <p>エビデンスが“十分条件”にならない可能性、intent曖昧さによる検証ズレ。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="11" role="region" aria-label="Missing info and risks">
+      <div class="inset-border"></div>
+      <div class="slide-tag">RISK</div>
+      <div class="slide-num">12 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">未提示が残る</p>
+      <h2 class="title">未確定ポイント</h2>
+      <p class="lead">現状の投稿だけでは、propertiesへの変換アルゴリズムやevidenceスキーマ、失敗時のリカバリ、運用コスト、florа間の整合性が読み取れない。</p>
+      <div class="content">
+        <div class="grid-2" aria-label="Missing info grid">
+          <div class="card">
+            <h4>変換と形式</h4>
+            <p>(a) Bloom→properties変換、(b) evidenceスキーマと作成基準。</p>
+          </div>
+          <div class="card">
+            <h4>運用と相互性</h4>
+            <p>(c) 失敗時リカバリ、(d) コスト、(e) flora間の整合性。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-slide="12" role="region" aria-label="Closing references">
+      <div class="inset-border"></div>
+      <div class="slide-tag">CLOSING</div>
+      <div class="slide-num">13 / 16</div>
+      <div class="topline"></div>
+      <p class="eyebrow">信頼の先へ</p>
+      <h2 class="title">結論<span class="em">：</span>仕様・合意・検証</h2>
+      <p class="lead">Bloomはエージェント時代の「仕様の再設計」を狙い、宣言→properties→evidenceで再評価可能性を作る構想だ。</p>
+      <div class="content">
+        <div class="grid-2" aria-label="Takeaways">
+          <div class="card">
+            <h4>要点</h4>
+            <p>実装ではなく必然条件を宣言し、AIの補完と検証を一体化する。</p>
+          </div>
+          <div class="card">
+            <h4>次に必要</h4>
+            <p>intent→propertiesの一貫性、evidence形式標準化、保証の強度、運用コストの実測。</p>
+          </div>
+        </div>
+      </div>
+      <div class="rule-row"></div>
+      <p class="small" style="position:absolute; left:72px; right:72px; bottom:40px; color:var(--ink-3);">
+        ※本デッキは提示された投稿要約に基づく。</p>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://planet.mozilla.org/?tag%2FFa=" target="_blank" rel="noreferrer noopener">Planet Mozilla</a></h2>
+<p class="reference-note"># Bloom’s goal: vibe coding without surprise
+Bloom, as a design language, is different. It is intentionally incomplete. …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://github.com/mronus/spec" target="_blank" rel="noreferrer noopener">GitHub - mronus/spec: A language-agnostic Intermediate Representation for autonomous agent-driven software development · GitHub</a></h2>
+<p class="reference-note">Instead of having AI agents directly generate code in specific programming languages, Spec introduces a two-domain archi…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://medium.com/@gwrx2005/governed-agentic-software-engineering-integrating-specification-artifacts-and-procedural-workflows-19cfaac896a1" target="_blank" rel="noreferrer noopener">Medium</a></h2>
+<p class="reference-note"># Governed Agentic Software Engineering: Integrating Specification Artifacts and Procedural Workflows
+Abstract  
+LLM-bas…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://arxiv.org/html/2604.18228v1" target="_blank" rel="noreferrer noopener">Towards an Agentic LLM-based Approach to Requirement Formalization from Unstructured Specifications</a></h2>
+<p class="reference-note"># Towards an Agentic LLM-based Approach to Requirement Formalization from Unstructured Specifications
+While recent llm (…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.sitepoint.com/the-definitive-guide-to-agentic-design-patterns-in-2026" target="_blank" rel="noreferrer noopener">Agentic Design Patterns: The 2026 Guide to Building Autonomous Systems</a></h2>
+<p class="reference-note"># From Prompt Engineering to Flow Engineering: What Actually Changed
+## Implications for Teams and Roles
+The emergence o…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
