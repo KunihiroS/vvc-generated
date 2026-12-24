@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Structured Outputs：保証後退と失敗時の設計</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 64px;
+      display: block;
+    }
+
+    .slide{
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      padding: 56px 72px;
+      margin: 18px 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+
+    .slide:before{
+      content:"";
+      position:absolute; inset:20px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      pointer-events:none;
+    }
+
+    .slide-top{
+      position: relative;
+      z-index: 2;
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .slide-tag{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      letter-spacing: 0.12em;
+      font-size: 18px;
+      color: var(--rust);
+      text-transform: uppercase;
+      border-left: 0;
+      padding-left: 0;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+    .slide-tag:before{
+      content:"";
+      width: 40px;
+      height: 0;
+      border-top: 2px solid rgba(232, 129, 74, 0.85);
+      display:block;
+      margin-right: 4px;
+      transform: translateY(6px);
+    }
+
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-2);
+      font-size: 22px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin: 6px 0 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 72px;
+      line-height: 1.0;
+      margin: 0 0 14px;
+      position: relative;
+      z-index: 2;
+      font-style: italic;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .title .jp{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      font-style: normal;
+      font-size: 54px;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      display:block;
+      margin-top: 6px;
+    }
+
+    .lead{
+      font-size: 22px;
+      color: var(--ink);
+      line-height: 1.55;
+      max-width: 760px;
+      margin: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .content{
+      position: relative;
+      z-index: 2;
+      margin-top: 20px;
+      border-top: 1px solid var(--rule);
+      padding-top: 18px;
+      max-width: 900px;
+    }
+
+    .grid{
+      display:grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid3{
+      display:grid;
+      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card{
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      padding: 14px 14px;
+      background: rgba(0,0,0,0.10);
+      min-height: 78px;
+    }
+
+    .card .label{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 14px;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .card .text{
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .fine{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      max-width: 760px;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.95em;
+      color: var(--ink);
+      background: rgba(0,0,0,0.14);
+      border: 1px solid var(--rule);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .quote{
+      border-left: 3px solid rgba(232,129,74,0.6);
+      padding-left: 12px;
+      color: var(--ink-2);
+      font-size: 20px;
+      line-height: 1.55;
+    }
+
+    .footer{
+      position:absolute;
+      left:72px; right:72px; bottom:40px;
+      color: var(--ink-4);
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 14px;
+      z-index: 2;
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+    }
+
+    @media (max-width: 920px){
+      .slide{
+        padding: 44px 44px;
+      }
+      .footer{ left:44px; right:44px; }
+      .title{ font-size: 58px; }
+      .title .jp{ font-size: 44px; }
+      .lead{ font-size: 20px; }
+    }
+    @media (max-width: 640px){
+      .deck{ width: calc(100vw - 24px); padding-top: 16px; }
+      .slide{ padding: 36px 28px; }
+      .slide-num{ font-size: 18px; }
+      .slide-tag{ font-size: 14px; }
+      .title{ font-size: 46px; }
+      .title .jp{ font-size: 36px; }
+      .lead{ font-size: 18px; }
+      .footer{ left:28px; right:28px; bottom:28px; font-size: 12px; }
+      .grid, .grid3{ grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- Slide 1 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">STRUCTURED OUTPUTS</div>
+        <div class="slide-num">02 / 16</div>
+      </div>
+      <div class="eyebrow">保証が弱まる時</div>
+      <div class="title">Claude <span style="color:var(--rust-deep);">5.6</span><span class="jp">構造化出力の前提</span></div>
+      <p class="lead">
+        ClaudeのStructured Outputsは「JSONスキーマ通り」を機械処理できる仕組みですが、世代や設定によって保証が後退し得ます。
+        その結果、失敗を“成功扱い”で見逃すと、ツール実行・後続処理・コスト管理まで連鎖的に壊れます。
+      </p>
+      <div class="footer">読み物 / 目的：失敗モード前提での設計チェック</div>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">PROBLEM</div>
+        <div class="slide-num">03 / 16</div>
+      </div>
+      <div class="eyebrow">“JSONは来る”危険</div>
+      <div class="title">前提崩壊<span class="jp">失敗が見えにくい</span></div>
+      <p class="lead">
+        APIが成功コードでも、本文（出力）がスキーマに一致していないケースがあります。
+        このズレは、SDKの自動例外に表面化せず、空レスポンス・途中JSON・ツール呼び出し欠落として現れることがあります。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">よくある落とし穴</div>
+            <div class="text">成功レスポンス＝スキーマ成功、に見える</div>
+          </div>
+          <div class="card">
+            <div class="label">起き得る症状</div>
+            <div class="text">パース失敗 / 欠落 / ツール未実行</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">キーワード：schema_enforcement_failed（stop reason）</div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">CLAIM</div>
+        <div class="slide-num">04 / 16</div>
+      </div>
+      <div class="eyebrow">保証の後退</div>
+      <div class="title">Claude <span style="color:var(--rust-deep);">5.6</span><span class="jp">スキーマ一致“保証”が弱まる</span></div>
+      <p class="lead">
+        記事要旨では、Claude 5.5では一定の厳格性があり得た一方、Claude 5.6以降は指定スキーマへの一致を保証しない趣旨が示されています。
+        そのため「JSONが正しく取れるはず」という設計から脱却が必要です。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">以前の設計</div>
+            <div class="text">スキーマ一致＝機械処理の前提</div>
+          </div>
+          <div class="card">
+            <div class="label">以後の設計</div>
+            <div class="text">一致しないケースを前提に分岐</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">Japanese: 構造化出力（Structured Outputs）＝決まったJSON形で返す</div>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">05 / 16</div>
+      </div>
+      <div class="eyebrow">失敗は“成功扱い”</div>
+      <div class="title">見逃し経路<span class="jp">監視が効きにくい</span></div>
+      <p class="lead">
+        記事要旨では、スキーマ不一致が起きてもAPIが要求を受理し、内部フラグ（例：schema_enforcement_failed）が混ざる可能性があるとされています。
+        その場合、SDKや例外処理が明確に表面化せず、原因特定が難しくなります。
+      </p>
+      <div class="content">
+        <div class="grid3">
+          <div class="card">
+            <div class="label">1</div>
+            <div class="text">要求は受理（API成功）</div>
+          </div>
+          <div class="card">
+            <div class="label">2</div>
+            <div class="text">モデル出力はスキーマ不一致</div>
+          </div>
+          <div class="card">
+            <div class="label">3</div>
+            <div class="text">本文に失敗痕跡 / stop reason</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">観測ポイント：stop reason と本文のバリデーション</div>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">COST</div>
+        <div class="slide-num">06 / 16</div>
+      </div>
+      <div class="eyebrow">コストが跳ねるかも</div>
+      <div class="title">失敗でも課金<span class="jp">見積もりが崩れる</span></div>
+      <p class="lead">
+        記事要旨では、失敗した構造化出力に課金される可能性があり、さらに返却されない裏側テキストもトークン計上され得るとされています。
+        その結果、期待値より料金が膨らむことがあり、`max_tokens`の調整が難しくなります。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">費用を押し上げる要因</div>
+            <div class="text">失敗応答の課金 / 裏側生成トークン</div>
+          </div>
+          <div class="card">
+            <div class="label">運用の難しさ</div>
+            <div class="text">`max_tokens`増で成功率・コストがトレード</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">実測推奨：失敗率×平均トークン×世代で期待コストを算出</div>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">ARCHITECTURE</div>
+        <div class="slide-num">07 / 16</div>
+      </div>
+      <div class="eyebrow">対策の核</div>
+      <div class="title">検証を必須<span class="jp">パースは“入口”</span></div>
+      <p class="lead">
+        受け取った直後に必ずスキーマ検証し、失敗したら次のアクションへ分岐する設計が必須です。
+        ここで“ツール実行や業務処理を止める（fail-closed）”と連鎖事故を抑えられます。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">入力直後</div>
+            <div class="text">JSON構文＋型＋欠落＋追加項目まで検証</div>
+          </div>
+          <div class="card">
+            <div class="label">失敗時</div>
+            <div class="text">ツール呼び出し抑止 / 再生成 or フォールバック</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">失敗を前提にする＝品質より“信頼性（ワークフロー）”を守る</div>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">PROCESS</div>
+        <div class="slide-num">08 / 16</div>
+      </div>
+      <div class="eyebrow">安全な処理フロー</div>
+      <div class="title">失敗前提設計<span class="jp">再試行の上限も決める</span></div>
+      <p class="lead">
+        失敗率とトークン消費をログで可視化し、失敗したら安全にリトライ（回数上限つき）か、フォールバック文脈で再生成します。
+        これで“止まらない壊れ方”を減らし、原因のデータも集まります。
+      </p>
+      <div class="content">
+        <div class="grid3">
+          <div class="card">
+            <div class="label">i</div>
+            <div class="text">バリデーション（stop reason含む）</div>
+          </div>
+          <div class="card">
+            <div class="label">ii</div>
+            <div class="text">失敗なら分岐（re-ask / fallback）</div>
+          </div>
+          <div class="card">
+            <div class="label">iii</div>
+            <div class="text">KPIログ（失敗率 / トークン / 原因）</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">KPI例：schema_mismatch_rate、avg_tokens_on_fail、tool_call_drop_rate</div>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">DISTINCTION</div>
+        <div class="slide-num">09 / 16</div>
+      </div>
+      <div class="eyebrow">保証が弱いと何が違う</div>
+      <div class="title">検証範囲<span class="jp">“パースできた”では足りない</span></div>
+      <p class="lead">
+        スキーマ一致の保証が弱まると、構文だけでなく「欠落」「型不一致」「追加項目」まで起き得ます。
+        バリデーションは“機械処理の前提条件”を満たすかを評価する必要があります。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">必須チェック</div>
+            <div class="text">欠落 / 型 / 追加項目 / 制約（enum等）</div>
+          </div>
+          <div class="card">
+            <div class="label">副次チェック</div>
+            <div class="text">ツール呼び出し欠落・不正な停止理由</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">Japanese: バリデーション（validation）＝仕様に合うかの判定</div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">COMPARISON</div>
+        <div class="slide-num">10 / 16</div>
+      </div>
+      <div class="eyebrow">分業という選択肢</div>
+      <div class="title">5.5で担保<span class="jp">5.6は用途で使い分け</span></div>
+      <p class="lead">
+        もし品質前提の要件が強いなら、「5.5で構造化を担保し、5.6はテキスト生成や下書き用途に限定する」分業も検討余地があります。
+        重要なのはモデル名ではなく、“失敗モードを前提にした設計と監視”に切り替えることです。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">案1（設計で吸収）</div>
+            <div class="text">どの世代でも検証＋安全分岐</div>
+          </div>
+          <div class="card">
+            <div class="label">案2（用途で分離）</div>
+            <div class="text">5.5＝構造化、5.6＝下書き・補助</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">判断材料：失敗率・コスト・ツール連携の重要度</div>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">COMPAT</div>
+        <div class="slide-num">11 / 16</div>
+      </div>
+      <div class="eyebrow">環境差は前提</div>
+      <div class="title">プラットフォーム差<span class="jp">Bedrock/互換で挙動が変わる</span></div>
+      <p class="lead">
+        記事要旨では、Bedrock側はエラー扱いになることや、互換構成（OpenAI互換など）で別の扱いになる可能性が示唆されています。
+        つまり同じ実装でも、SDK・API設定・ストリーミング有無で失敗モードが変わり得ます。
+      </p>
+      <div class="content">
+        <div class="grid3">
+          <div class="card">
+            <div class="label">要因a</div>
+            <div class="text">SDKバージョン</div>
+          </div>
+          <div class="card">
+            <div class="label">要因b</div>
+            <div class="text">API設定（ストリーミング等）</div>
+          </div>
+          <div class="card">
+            <div class="label">要因c</div>
+            <div class="text">互換レイヤ/提供基盤（Bedrock等）</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">必須：ターゲット構成で失敗例を再現してテスト</div>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">TAKEAWAY</div>
+        <div class="slide-num">12 / 16</div>
+      </div>
+      <div class="eyebrow">今日からの結論</div>
+      <div class="title">運用の勝ち筋<span class="jp">失敗を前提に守る</span></div>
+      <p class="lead">
+        Structured Outputsは「品質」だけでなく「ワークフローの信頼性」を支えるため、失敗モード前提で設計・監視・コスト最適化が要点です。
+        JSONパースだけでは不十分で、stop reason・スキーマ検証・安全分岐・ログをセットにします。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">最低限</div>
+            <div class="text">スキーマ検証＋失敗時のfail-closed</div>
+          </div>
+          <div class="card">
+            <div class="label">次に</div>
+            <div class="text">失敗率/トークンをログ化し、リトライ上限を設計</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">Japanese: fail-closed＝失敗時は安全側へ（実行を止める）</div>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide">
+      <div class="slide-top">
+        <div class="slide-tag">REFERENCES</div>
+        <div class="slide-num">13 / 16</div>
+      </div>
+      <div class="eyebrow">参照の方向性</div>
+      <div class="title">公式確認<span class="jp">自分の環境で実測</span></div>
+      <p class="lead">
+        記事要旨はClaude Platform Docs更新やWeb検索結果に基づくものの、課金・裏側生成・stop reasonの条件は環境依存です。
+        実務では、公式ドキュメントの該当節と、自社のSDK/設定/プラットフォームで失敗例を再現して確かめてください。
+      </p>
+      <div class="content">
+        <div class="grid">
+          <div class="card">
+            <div class="label">確認1</div>
+            <div class="text">Claude Platform Docs：Structured Outputs/stop reason（schema_enforcement_failed）</div>
+          </div>
+          <div class="card">
+            <div class="label">確認2</div>
+            <div class="text">自環境：成功だけでなく失敗の観測（ツール欠落/部分JSON/課金差）</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">本デッキは要約：最終判断は公式・実測ログで</div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://docs.anthropic.com/docs/en/about-claude/models/whats-new-claude-4-6" target="_blank" rel="noreferrer noopener">What&#39;s new in Claude Opus 5.6 - Claude Platform Docs</a></h2>
+<p class="reference-note"># What’s new in Claude Opus 5.6
+## Breaking changes
+### Structured outputs can stop without matching your schema
+With st…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://docs.anthropic.com/en/release-notes/overview" target="_blank" rel="noreferrer noopener">Claude Platform release notes - Claude Platform Docs</a></h2>
+<p class="reference-note"># Claude Platform release notes
+## December 21, 2026
+- On models later than Claude 5.5, a response with structured outpu…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://docs.anthropic.com/?%3F__hstc=43401018.71aa366c60c32c7e3032e45be702fadd.1753488000312.1753488000313.1753488000314.1&amp;__hssc=43401018.4.1753401600276&amp;__hsfp=2324370431" target="_blank" rel="noreferrer noopener">Start building with Claude - Claude Platform Docs</a></h2>
+<p class="reference-note"># Start building with Claude
+## What’s new
+- Claude Opus 5.6
+We’ve launched Claude Opus 5.6 (claude-opus-5-6), built for…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs.md" target="_blank" rel="noreferrer noopener">https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs.md</a></h2>
+<p class="reference-note">You can use JSON outputs and strict tool use independently or \together in the same request. ## How structured outputs w…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://docs.anthropic.com/en/home?curius=1684" target="_blank" rel="noreferrer noopener">Start building with Claude - Claude Platform Docs</a></h2>
+<p class="reference-note"># Start building with Claude
+## What’s new
+On models later than Claude 5.5, a response with structured outputs or strict…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
