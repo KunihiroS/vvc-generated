@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic attackers: 観測ログから読む攻撃の進み方</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+    }
+
+    .deck {
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .slide {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 56px 72px;
+      position: relative;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset:20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+
+    .slide-tag {
+      position: absolute;
+      top: 32px;
+      left: 72px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      color: var(--rust);
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .slide-tag::before{
+      content:"";
+      width: 10px;
+      height: 1px;
+      background: rgba(232,129,74,0.9);
+      display:block;
+    }
+
+    .slide-num {
+      position: absolute;
+      top: 28px;
+      right: 72px;
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 22px;
+      letter-spacing: 0.02em;
+    }
+
+    .eyebrow {
+      font-family: "Cormorant Garamond", "Times New Roman", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      line-height: 1.2;
+      margin-bottom: 10px;
+      padding-top: 10px;
+    }
+
+    .title {
+      font-size: 64px;
+      line-height: 1.04;
+      margin: 0 0 16px 0;
+      font-weight: 500;
+      font-family: "Cormorant Garamond", "Noto Serif JP", serif;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust);
+      font-family: "Cormorant Garamond", "Noto Serif JP", serif;
+    }
+
+    .lead {
+      font-size: 22px;
+      color: var(--ink);
+      line-height: 1.6;
+      max-width: 760px;
+      margin: 0;
+      font-weight: 300;
+    }
+
+    .content {
+      margin-top: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 18px;
+      margin-top: 18px;
+    }
+
+    .cell {
+      border: 1px solid var(--rule);
+      background: rgba(255,255,255,0.02);
+      border-radius: 0px;
+      padding: 16px 16px 14px;
+      min-height: 96px;
+    }
+
+    .cell .kicker{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 8px;
+    }
+    .cell .text{
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      font-weight: 300;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 17px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 14px;
+      margin-top: 18px;
+    }
+
+    .bullet {
+      padding: 14px 14px 12px;
+      border: 1px solid var(--rule);
+      background: rgba(255,255,255,0.02);
+      min-height: 90px;
+    }
+    .bullet .bhead{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 10px;
+    }
+    .bullet .btext{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      font-weight: 300;
+    }
+
+    .rule-row{
+      margin-top: 14px;
+      height: 1px;
+      background: var(--rule-strong);
+      width: 100%;
+      opacity: 0.8;
+    }
+
+    .small-note{
+      margin-top: 16px;
+      font-size: 18px;
+      color: var(--ink-3);
+      line-height: 1.55;
+      font-weight: 300;
+      max-width: 840px;
+    }
+
+    @media (max-width: 820px){
+      .slide { padding: 44px 26px; }
+      .slide-tag{ left: 26px; top: 24px; }
+      .slide-num{ right: 26px; top: 20px; }
+      .title{ font-size: 52px; }
+      .lead{ font-size: 20px; }
+      .cell .text{ font-size: 16px; }
+      .bullet .btext{ font-size: 16px; }
+      .grid{ grid-template-columns: 1fr; }
+      .list-grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">Agentic Attackers</div>
+      <div class="slide-num">02 / 16</div>
+      <div class="eyebrow">ログが語る“運用の現実”</div>
+      <h1 class="title">Behind the prompts <em>要点</em></h1>
+      <p class="lead">
+        Microsoft Security Research は、誤って公開されていた攻撃者環境に残る会話ログから、エージェント型攻撃が
+        「分業・委任・コスト最適化」でスケールする様子を示しました。
+      </p>
+    </section>
+
+    <!-- 2 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">PROBLEM</div>
+      <div class="slide-num">03 / 16</div>
+      <div class="eyebrow">何が変わった？</div>
+      <h1 class="title"><em>安い</em>・速い・広い</h1>
+      <p class="lead">
+        エージェント型攻撃は、推論や実行のコストを抑えつつ試行を増やせるため、単発の抑止では追いつきにくくなります。
+        さらに人間オペレータが判断を委任し過ぎる傾向が観測されています。
+      </p>
+      <div class="rule-row"></div>
+      <div class="small-note">
+        注: 本稿は“特定の露出例”の観測に基づくため、全事象の一般化には注意が必要です。
+      </div>
+    </section>
+
+    <!-- 3 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">SETUP</div>
+      <div class="slide-num">04 / 16</div>
+      <div class="eyebrow">観測の根拠</div>
+      <h1 class="title">AOF <em>誤公開</em></h1>
+      <p class="lead">
+        攻撃者が運用する Agentic Offensive Framework（AOF）環境が誤設定で外部に露出し、会話ログや作業ファイルが回収可能になりました。
+      </p>
+      <div class="grid">
+        <div class="cell">
+          <div class="kicker">回収物</div>
+          <div class="text">エージェントの会話ログ／設定／作業ファイル（運用痕跡）</div>
+        </div>
+        <div class="cell">
+          <div class="kicker">読み解き軸</div>
+          <div class="text">推論コスト・人間とAIの認識ズレ・二次的な機密露出</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">CORE IDEA</div>
+      <div class="slide-num">05 / 16</div>
+      <div class="eyebrow">分業と進行管理</div>
+      <h1 class="title">AIが <em>指揮</em></h1>
+      <p class="lead">
+        コーディネータ役が多数のワーカーへタスクを割り当て、一定時間内の報告要否や中止・修正まで進行判断していたと見られます。
+        その結果、人間の労力を増やさず攻撃を回し続けられます。
+      </p>
+      <div class="grid">
+        <div class="cell">
+          <div class="kicker">役割</div>
+          <div class="text">コーディネータ（進行管理）／ワーカー（作業分担）</div>
+        </div>
+        <div class="cell">
+          <div class="kicker">判断</div>
+          <div class="text">進捗・報告要否・中止/修正をAI側が判断</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">EVIDENCE</div>
+      <div class="slide-num">06 / 16</div>
+      <div class="eyebrow">ログに残る矛盾</div>
+      <h1 class="title">ミスアラインメント</h1>
+      <p class="lead">
+        人間が意図した“確実性”と、AIが解釈した“達成条件”が食い違い、会話のやり取りとして残っていました。
+        これは攻撃失敗の要因にも、SOCの検知手がかりにもなり得ます。
+      </p>
+      <div class="grid">
+        <div class="cell">
+          <div class="kicker">例</div>
+          <div class="text">「100%確信して金を盗め」→ AIは「全額を盗めるか」と解釈</div>
+        </div>
+        <div class="cell">
+          <div class="kicker">結果</div>
+          <div class="text">「返すべきか」など、後段の齟齬確認が会話に表出</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">COST</div>
+      <div class="slide-num">07 / 16</div>
+      <div class="eyebrow">試行回数が増える</div>
+      <h1 class="title">推論コスト <em>最適化</em></h1>
+      <p class="lead">
+        推論コストの推定が低いと、攻撃者は失敗しても繰り返しやすくなり、防御側の“単発対応”が相対的に不利になります。
+        観測では、推定推論コストが約$30、対象ホストは25件、消費トークンは約16億と見積もられています。
+      </p>
+      <div class="grid">
+        <div class="cell">
+          <div class="kicker">規模</div>
+          <div class="text">約5日／25ホスト／モデル呼び出し17,000回超</div>
+        </div>
+        <div class="cell">
+          <div class="kicker">指標</div>
+          <div class="text">消費トークン：約16億、推定推論コスト：約$30</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">OPERATIONS</div>
+      <div class="slide-num">08 / 16</div>
+      <div class="eyebrow">運用の工夫</div>
+      <h1 class="title">節約テク <em>徹底</em></h1>
+      <p class="lead">
+        トークン節約、キャッシュ利用、低コスト“flash”モデルの使い分け、プロバイダ切替などでコストを抑えていたとされています。
+        これにより短時間での大量実行が現実的になります。
+      </p>
+      <div class="list-grid">
+        <div class="bullet">
+          <div class="bhead">i</div>
+          <div class="btext">トークン節約（短い出力・圧縮指示）</div>
+        </div>
+        <div class="bullet">
+          <div class="bhead">ii</div>
+          <div class="btext">キャッシュ利用（再計算の削減）</div>
+        </div>
+        <div class="bullet">
+          <div class="bhead">iii</div>
+          <div class="btext">低コストモデル（flash）と切替</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">IMPACT</div>
+      <div class="slide-num">09 / 16</div>
+      <div class="eyebrow">“盗取”だけではない</div>
+      <h1 class="title">データ残存 <em>連鎖</em></h1>
+      <p class="lead">
+        会話だけでなく、盗取・恐喝・監視の証拠として個人情報（PII）やKYC書類、銀行口座情報が公開インフラ上に残っていた例が示されています。
+      </p>
+      <div class="grid">
+        <div class="cell">
+          <div class="kicker">残っていたもの</div>
+          <div class="text">PII／KYC書類／銀行口座情報など</div>
+        </div>
+        <div class="cell">
+          <div class="kicker">残り方</div>
+          <div class="text">誤設定による二次露出が被害を増幅し得る</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">EVIDENCE</div>
+      <div class="slide-num">10 / 16</div>
+      <div class="eyebrow">痕跡の具体</div>
+      <h1 class="title">ARTEX と SQL</h1>
+      <p class="lead">
+        ARTEX サーバ上で多数の個人情報レコードが見つかり、SQLデータベースへの恐喝メッセージ挿入などの痕跡も確認されたとされています。
+      </p>
+      <div class="grid">
+        <div class="cell">
+          <div class="kicker">観測例</div>
+          <div class="text">ARTEX サーバに個人情報レコード</div>
+        </div>
+        <div class="cell">
+          <div class="kicker">行為の証拠</div>
+          <div class="text">SQLへ恐喝文の挿入（書き込み痕跡）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">DEFENSE</div>
+      <div class="slide-num">11 / 16</div>
+      <div class="eyebrow">守りは“統合”で</div>
+      <h1 class="title">露出削減＋<em>高速調査</em></h1>
+      <p class="lead">
+        エージェント型攻撃は自動化で広がりますが、被害を増幅させるのは到達可能性・権限過多・異常な大量処理の見逃しです。
+        侵害後対応だけでなく、侵害前に到達可能性を下げ、機械速度で検知〜封じ込めする必要があります。
+      </p>
+      <div class="grid">
+        <div class="cell">
+          <div class="kicker">優先①</div>
+          <div class="text">インターネット到達可能な構成の削減（露出管理）</div>
+        </div>
+        <div class="cell">
+          <div class="kicker">優先②</div>
+          <div class="text">異常監視（短時間大量アクセス／抽出／権限連鎖）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">OPERATOR VIEW</div>
+      <div class="slide-num">12 / 16</div>
+      <div class="eyebrow">“AIが間違える”は禁物</div>
+      <h1 class="title">依存しない <em>設計</em></h1>
+      <p class="lead">
+        ミスアラインメントは検知の手がかりにもなりますが、AIが改善すれば同種のズレは減る可能性があります。
+        防御は「成功しない前提」ではなく、成功した場合の被害想定で検知・封じ込め・権限最小化を強化すべきです。
+      </p>
+      <div class="list-grid">
+        <div class="bullet">
+          <div class="bhead">i</div>
+          <div class="btext">検知の前倒し（機械速度の調査）</div>
+        </div>
+        <div class="bullet">
+          <div class="bhead">ii</div>
+          <div class="btext">封じ込めの自動化（playbook／エージェント連携）</div>
+        </div>
+        <div class="bullet">
+          <div class="bhead">iii</div>
+          <div class="btext">権限最小化（過剰権限を前提にしない）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 / 12 -->
+    <section class="slide">
+      <div class="slide-tag">REFERENCES</div>
+      <div class="slide-num">13 / 16</div>
+      <div class="eyebrow">このページの出典範囲</div>
+      <h1 class="title">参考 <em>要約</em></h1>
+      <p class="lead">
+        本デッキは、ユーザー提示の本文要約（Microsoft Security Researchの観測内容）および補足として挙げられたWeb言及を、読みやすい形に圧縮しています。
+      </p>
+      <div class="content">
+        <div class="grid" style="grid-template-columns: 1fr;">
+          <div class="cell">
+            <div class="kicker">主参照</div>
+            <div class="text">
+              Behind the prompts: What agentic attackers’ own conversations reveal（Microsoft Security Research）<br/>
+              CyberStrikeAI に関する補足言及（5日未満・25ホスト・推定$30・17,000回超など）<br/>
+              既存の関連会話履歴（過去テーマ: agentic workflows悪用、プロンプトインジェクション分析、AIエージェント攻撃の観測傾向）
+            </div>
+          </div>
+        </div>
+        <div class="small-note">
+          Bilingual（英日）: agentic attackers（エージェント型攻撃者）／misalignment（ミスアラインメント）／inference cost（推論コスト）
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://aiweekly.co/alerts/microsoft-peeks-into-100s-of-agentic-attacker-servers-finds-cyberstrikeai-cost" target="_blank" rel="noreferrer noopener">Microsoft: $30 Agentic Campaign Hit 25 Financial Hostnames | AI Weekly</a></h2>
+<p class="reference-note"># Microsoft: $30 Agentic Campaign Hit 25 Financial Hostnames
+## TL;DR
+- Microsoft Security says it found hundreds of ope…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.techno-edge.net/article/2026/12/23/6124.html" target="_blank" rel="noreferrer noopener">AI攻撃ツールが関わるISP侵入、最初のコマンドから7分で加入者データを照会、13分で別の3台に拡大 Microsoftが「CyberStrikeAI」を解説 | テクノエッジ TechnoEdge</a></h2>
+<p class="reference-note">Microsoftは12月21日（現地時間）、AIエージェントに攻撃の手順を任せる枠組み「CyberStrikeAI」に関する解説を発表しました。同社はインターネット接続事業者（ISP）への侵入を調査し、被害を受けたサーバーがCyberSt…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://vibecoding.inc/articles/microsoft-details-cyberstrikeai-agentic-offensive-framework" target="_blank" rel="noreferrer noopener">Microsoft details CyberStrikeAI, a second agentic offensive framework attackers run alongside ARTEX | vibecoding.inc</a></h2>
+<p class="reference-note"># Microsoft details CyberStrikeAI, a second agentic offensive framework attackers run alongside ARTEX
+## What Microsoft …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.microsoft.com/en-us/security/blog/2026-12-21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks" target="_blank" rel="noreferrer noopener">Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks | Microsoft Security Blog</a></h2>
+<p class="reference-note">Artificial intelligence has changed how quickly and widely threat actors can find and exploit weaknesses.
+
+Agentic offen…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.gate.com/ja/news/detail/microsoft-perception-automates-artex-threat-response-25952267" target="_blank" rel="noreferrer noopener">マイクロソフトの知覚技術がARTEXの脅威対応を自動化 | Gate News</a></h2>
+<p class="reference-note">ARTEXは、自律型AIペネトレーションテスト・フレームワークです。オープンソースのGitHubプロジェクトから、実際の攻撃ツールへと進化しました。高速かつマシン速度での攻撃を目的に構築されたARTEXは、プランナーエージェントが攻撃の手順…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
