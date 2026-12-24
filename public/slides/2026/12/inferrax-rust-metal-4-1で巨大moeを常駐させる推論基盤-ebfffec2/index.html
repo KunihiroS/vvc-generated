@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>inferrax — Rust＋Metal 4.1で巨大MoEを常駐させる推論基盤</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+      line-height:1.45;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 80px;
+      display:flex;
+      flex-direction:column;
+      gap: 18px;
+    }
+    .slide{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      border-radius: 14px;
+      position: relative;
+      overflow:hidden;
+    }
+    .slide .inner{
+      padding: 56px 72px;
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      gap: 16px;
+    }
+    .tag{
+      position:absolute;
+      top: 18px;
+      left: 22px;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: .14em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+    }
+    .tag::before{
+      content:"";
+      width: 10px;
+      height: 10px;
+      background: var(--rust);
+      border-radius: 2px;
+      box-shadow: 0 0 0 3px rgba(232,129,74,0.18);
+    }
+    .slide-num{
+      position:absolute;
+      top: 18px;
+      right: 22px;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--ink-2);
+      letter-spacing: .02em;
+    }
+    .eyebrow{
+      margin-top: 6px;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+    }
+    .title{
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-size: 68px;
+      font-weight: 500;
+      margin: 0;
+      line-height:1.05;
+      color: var(--ink);
+      letter-spacing: .01em;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust);
+    }
+    .lead{
+      margin: 0;
+      font-size: 22px;
+      color: var(--ink-2);
+      max-width: 760px;
+    }
+    .rule{
+      height:1px;
+      width:100%;
+      background: var(--rule);
+      margin-top: 6px;
+    }
+    .content{
+      margin-top: 2px;
+      display:flex;
+      flex-direction:column;
+      gap: 14px;
+      flex: 1;
+    }
+    .grid-2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+      align-items:start;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px 18px;
+      align-items:start;
+    }
+    .cell{
+      border: 1px solid var(--rule);
+      background: rgba(240,232,216,0.03);
+      border-radius: 12px;
+      padding: 14px 14px;
+      min-height: 92px;
+    }
+    .cell h4{
+      margin: 0 0 8px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .cell p{
+      margin:0;
+      font-size: 18px;
+      color: var(--ink-2);
+    }
+    .kvs{
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .row{
+      display:flex;
+      gap: 14px;
+      align-items:flex-start;
+      border: 1px solid var(--rule);
+      background: rgba(240,232,216,0.03);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .key{
+      width: 190px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color: var(--ink-3);
+      padding-top: 2px;
+      flex: 0 0 auto;
+    }
+    .val{
+      font-size: 18px;
+      color: var(--ink-2);
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .closing-center{
+      flex:1;
+      display:flex;
+      align-items:center;
+      justify-content:flex-start;
+      padding-top: 10px;
+    }
+    .closing-text{
+      max-width: 860px;
+    }
+    .em{
+      color: var(--rust);
+      font-style: italic;
+    }
+
+    @media (max-width: 720px){
+      .slide .inner{ padding: 44px 22px; }
+      .title{ font-size: 48px; }
+      .lead{ font-size: 18px; }
+      .grid-2{ grid-template-columns: 1fr; }
+      .grid-3{ grid-template-columns: 1fr; }
+      .key{ width: 140px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <section class="slide">
+      <div class="tag">COVER</div>
+      <div class="slide-num">02 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">Rust × Metal 4.1</div>
+        <h1 class="title">inferrax <em>MoE</em> 推論</h1>
+        <p class="lead">Apple Silicon上で、巨大MoEを“常駐できる形”に再設計した推論基盤（Inference-only）です。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid-2">
+            <div class="cell">
+              <h4>主張 / Claim</h4>
+              <p><strong>約23GiB</strong>級の統一メモリ領域で、95B-A7BクラスのMoEを成立させる。</p>
+            </div>
+            <div class="cell">
+              <h4>中核 / Focus</h4>
+              <p><span class="em">read-only mmap SafeTensors</span>＋選択的常駐（ルータが選ぶexperts）＋Metal 4.1カーネル。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">PROBLEM</div>
+      <div class="slide-num">03 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">なぜ難しいか</div>
+        <h1 class="title"><em>MoE</em>常駐問題</h1>
+        <p class="lead">巨大MoEは、全部をフル精度で載せるとロード時のメモリ逼迫が起きやすく、ローカル運用が成立しにくいです。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid-2">
+            <div class="cell">
+              <h4>ボトルネック</h4>
+              <p>MoEのexpertsは多く、未使用のexpertsも常駐させがち。</p>
+            </div>
+            <div class="cell">
+              <h4>結果</h4>
+              <p>TTFT悪化・スワップ増・OS不安定化につながる。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">METAPHOR</div>
+      <div class="slide-num">04 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">発想の転換</div>
+        <h1 class="title">全部は要らない</h1>
+        <p class="lead">各トークンは全expertsではなく、ルータが選んだ一部だけを使うため、必要なものだけを“持つ”べきです。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid-2">
+            <div class="cell">
+              <h4>前提（例）</h4>
+              <p>512 experts中、約10だけ有効（<span class="mono">1.95%</span>）という性質。</p>
+            </div>
+            <div class="cell">
+              <h4>方針</h4>
+              <p>ホットexpertsをGPU側へ固定し、その他はmmap参照＋必要時に読み出す。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">ARCHITECTURE</div>
+      <div class="slide-num">05 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">仕組み（全体像）</div>
+        <h1 class="title">ロード→常駐→実行</h1>
+        <p class="lead">SafeTensorsをread-only mmapで直接参照し、オンロード再量子化と選択的常駐でメモリを抑えます。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="kvs">
+            <div class="row">
+              <div class="key">I. モデル読込</div>
+              <div class="val">MLX/ Python/ llama.cppなしで、<strong>MLX SafeTensors</strong>をmmapでread-only参照。</div>
+            </div>
+            <div class="row">
+              <div class="key">II. 再量子化</div>
+              <div class="val">非ルーティング共有重みはオンロードで<strong>MXFP4 / NVFP4</strong>などへ再量子化。</div>
+            </div>
+            <div class="row">
+              <div class="key">III. 選択的常駐</div>
+              <div class="val">SLRUのGPU slab poolへ、ルータが選んだexpertsだけを固定しホット化。</div>
+            </div>
+            <div class="row">
+              <div class="key">IV. 推論実行</div>
+              <div class="val">Metal 4.1カーネル（NAX等）＋量子化カーネルでprefill/decodeを高速化。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">PROCESS</div>
+      <div class="slide-num">06 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">トークンごとの流れ</div>
+        <h1 class="title">ルータ分岐</h1>
+        <p class="lead">dispatch→必要expertsの参照→attention/FFN並列実行という順で、未使用expertsを避けます。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid-3">
+            <div class="cell">
+              <h4>i. dispatch</h4>
+              <p>ルータ計算（例：<span class="mono">~0.8ms</span>）で活性expertsを決定。</p>
+            </div>
+            <div class="cell">
+              <h4>ii. storage read</h4>
+              <p>必要になったexpertsだけをstorageから読み（段階的にロード/常駐）。</p>
+            </div>
+            <div class="cell">
+              <h4>iii. 実行</h4>
+              <p>attention・shared FFNを動かし、Metal/NAX＋SIMDでデコード効率化。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">EVIDENCE</div>
+      <div class="slide-num">07 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">性能主張</div>
+        <h1 class="title">TTFT と decode</h1>
+        <p class="lead">TTFT（Time To First Token）やデコード速度が改善し、さらにspeculative decodingでもswap増加がゼロとされます。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid-2">
+            <div class="cell">
+              <h4>改善の軸</h4>
+              <p>read-only mmap＋量子化カーネル＋Metal 4.1最適化で、TTFT/デコード効率へ寄与。</p>
+            </div>
+            <div class="cell">
+              <h4>speculation</h4>
+              <p>DFlash2やMTPで高速化し、MTPキャップを絞ってもOSスワップ増加が<em class="em">0 GiB</em>と主張。</p>
+            </div>
+          </div>
+          <div class="cell" style="margin-top:14px;">
+            <h4>ベンチ参照（例）</h4>
+            <p>BENCHMARKS.mdでは、Qwen4-35B-A3Bの例としてApple MLXより高いスループット（例：<span class="mono">182.8 tok/s</span>）やピークメモリ（<span class="mono">11.0–12.5 GiB</span>）が挙げられます。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">DISTINCTION</div>
+      <div class="slide-num">08 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">何が“特に違う”</div>
+        <h1 class="title">依存性を減らす</h1>
+        <p class="lead">推論エンジンとして、サーバ運用要素（互換API/SSE等）と、実装上の制約回避（mmap・選択的常駐）を一体化しています。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid-3">
+            <div class="cell">
+              <h4>推論だけ</h4>
+              <p><strong>Inference-only</strong>（学習は想定しない）。</p>
+            </div>
+            <div class="cell">
+              <h4>直接読込</h4>
+              <p><span class="em">Python/MLX/llama.cppなし</span>でSafeTensorsを直接参照。</p>
+            </div>
+            <div class="cell">
+              <h4>運用性</h4>
+              <p>OpenAI/Anthropic互換、<strong>SSEストリーミング</strong>、/v1/chat/completions等。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">EVIDENCE</div>
+      <div class="slide-num">09 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">判断のための注意</div>
+        <h1 class="title">成立条件を確認</h1>
+        <p class="lead">“exact parity”“swapゼロ”などの主張は前提条件次第で変わり得るため、再現スクリプトとBENCHMARKS.mdの条件確認が安全です。</p>
+        <div class="rule"></div>
+        <div class="content">
+          <div class="grid-2">
+            <div class="cell">
+              <h4>リスク1</h4>
+              <p>speculative decodingの検証条件が抜粋だけでは追えない（モデル構成/系列長/ワークロード等）。</p>
+            </div>
+            <div class="cell">
+              <h4>リスク2</h4>
+              <p>macOS＋Metal 4.1依存で、環境が変わると同等性能・挙動が保証されにくい。</p>
+            </div>
+          </div>
+          <div class="cell" style="margin-top:14px;">
+            <h4>推奨</h4>
+            <p>導入前に、<strong>再現手順</strong>（ベンチ条件、乱数/同一プロンプト、エラー指標）と、サーバの堅牢性（異常入力/パース失敗時）を追加確認。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="tag">CLOSING</div>
+      <div class="slide-num">10 / 13</div>
+      <div class="inner">
+        <div class="eyebrow">結論</div>
+        <h1 class="title">inferrax は“常駐設計”</h1>
+        <p class="lead">inferraxの強みは、mmap＋オンロード再量子化＋SLRU GPU slab pool常駐＋Metal 4.1カーネルで、巨大MoEの運用可能性を現実に寄せている点です。</p>
+        <div class="rule"></div>
+        <div class="closing-center">
+          <div class="closing-text">
+            <div class="grid-2">
+              <div class="cell">
+                <h4>評価</h4>
+                <p><span class="em">技術野心</span>と実装具体性が高い。</p>
+              </div>
+              <div class="cell">
+                <h4>次の一歩</h4>
+                <p>BENCHMARKS.md・再現スクリプト・条件（parity/swap/系列長）を確認して採否判断。</p>
+              </div>
+            </div>
+            <div style="margin-top:14px; color: var(--ink-3); font-size: 18px;">
+              用語（bilingual）：<span class="em">MoE</span>（Mixture of Experts / 専門家混合）・<span class="em">expert</span>（専門家）・<span class="em">speculative decoding</span>（推測＋検証）
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">11 / 13</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/erfanzar/inferrax" target="_blank" rel="noreferrer noopener">GitHub - erfanzar/inferrax: Independent Rust + Metal 4.1 LLM inference and serving engine for Apple Silicon — runs 95B MoE models in ~23 GiB RAM · GitHub</a></h2>
+<p class="reference-note">Animated benchmark comparison on Apple M5 Max comparing Inferrax against Apple MLX across Qwen4-35B-A3B, Mistral 5 95B-A…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 13</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/erfanzar/inferrex/blob/main/BENCHMARKS.md" target="_blank" rel="noreferrer noopener">inferrex/BENCHMARKS.md at main · erfanzar/inferrex · GitHub</a></h2>
+<p class="reference-note">- Machine: Apple M5 Max — 40-core GPU, 18-core CPU, 64 GiB unified memory
+- OS / GPU: macOS 27.3, Metal 4.1 (NAX `tensor…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://dev.to/devtoaaron/inferrax-vs-mlx-vs-llamacpp-moe-models-on-apple-silicon-177p" target="_blank" rel="noreferrer noopener">Inferrax vs MLX vs llama.cpp: MoE Models on Apple Silicon - DEV Community</a></h2>
+<p class="reference-note"># Inferrax vs MLX vs llama.cpp: Running Large MoE Models on Apple Silicon
+TL;DR: Inferrax is a new Rust and Metal 4.1 in…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">13 / 13</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/erfanzar/inferrax/blob/v0.1.0/BENCHMARKS.md" target="_blank" rel="noreferrer noopener">inferrax/BENCHMARKS.md at v0.1.0 · erfanzar/inferrax · GitHub</a></h2>
+<p class="reference-note">`python3 benchmarks/compare.py llama \ --llama-server /path/to/llama-server \ --gguf /path/to/model.gguf`
+| Capability |…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://aivibenews.ru/articles/inferrax-95b-moe-23gib-apple-silicon" target="_blank" rel="noreferrer noopener">Inferrax: 95B MoE в 23 GiB на Apple Silicon | AI Vibe News</a></h2>
+<p class="reference-note"># Inferrax удерживает 95B-A7B MoE в 23 GiB памяти на Apple Silicon и обгоняет Apple MLX в 1.55×
+## Содержание
+Написанный…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
