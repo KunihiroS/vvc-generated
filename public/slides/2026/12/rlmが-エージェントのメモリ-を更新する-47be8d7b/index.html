@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RLMが「エージェントのメモリ」を更新する</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slide{
+      position: relative;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      padding: 56px 72px;
+      overflow: hidden;
+    }
+
+    .slide:before{
+      content:"";
+      position:absolute;
+      inset:20px;
+      border:1px solid var(--rule);
+      pointer-events:none;
+    }
+
+    .tag{
+      position:absolute;
+      top: 22px;
+      left: 24px;
+      font-family: "Inter Tight", system-ui, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: var(--rust);
+      text-transform: uppercase;
+      border-top: 2px solid rgba(232,129,74,0.55);
+      padding-top: 10px;
+      line-height: 1;
+    }
+
+    .slide-num{
+      position:absolute;
+      top: 18px;
+      right: 26px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 26px;
+      color: var(--ink-2);
+      letter-spacing: 0.02em;
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+
+    .title{
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--rust);
+      font-size: clamp(54px, 5vw, 84px);
+      line-height: 1.0;
+      letter-spacing: 0.01em;
+    }
+    .title.jp{
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+      font-style: normal;
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 54px;
+      line-height: 1.05;
+    }
+
+    .lead{
+      margin-top: 16px;
+      font-weight: 300;
+      font-size: 22px;
+      color: var(--ink);
+      max-width: 760px;
+      line-height: 1.45;
+    }
+
+    .grid2{
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+      max-width: 860px;
+    }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 14px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.12);
+    }
+    .cell .k{
+      font-family: "Inter Tight", system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .cell .v{
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .grid3{
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px 16px;
+      max-width: 980px;
+    }
+    .cellSmall{
+      border: 1px solid var(--rule);
+      padding: 12px 12px;
+      border-radius: 10px;
+      background: rgba(0,0,0,0.10);
+    }
+    .cellSmall .k{
+      font-family: "Inter Tight", system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-3);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .cellSmall .v{
+      color: var(--ink-2);
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .ruleline{
+      height: 1px;
+      background: var(--rule-strong);
+      margin: 22px 0;
+      max-width: 900px;
+    }
+
+    .kv{
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px 18px;
+      max-width: 980px;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--ink-2);
+      font-size: 16px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 820px){
+      .slide{ padding: 44px 44px; }
+      .grid3{ grid-template-columns: 1fr; }
+      .grid2{ grid-template-columns: 1fr; }
+      .kv{ grid-template-columns: 1fr; }
+      .lead{ font-size: 20px; }
+      .title{ font-size: 54px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide">
+      <div class="tag">cover</div>
+      <div class="slide-num">02 / 16</div>
+      <div class="eyebrow">メモリは“手続き”になる</div>
+      <h1 class="title">RLM</h1>
+      <div class="lead">
+        長い行動ログを「詰め込む」のではなく、<span style="color:var(--rust)">推論時に検索・圧縮手続きを生成</span>して必要な断片だけを作ります。
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="tag">problem</div>
+      <div class="slide-num">03 / 16</div>
+      <div class="eyebrow">ログは長い</div>
+      <h1 class="title">困難</h1>
+      <div class="lead">
+        行動ログは数千万トークン級になり、コンテキストに素直に入れると冗長で高コストになります。
+        さらに必要情報は状況ごとに変わります。<span style="color:var(--rust)">その選別と圧縮</span>がボトルネックです（記憶＝スキーマ化が難しい）。
+      </div>
+      <div class="grid2">
+        <div class="cell">
+          <div class="k">単純方式</div>
+          <div class="v">SQL/検索結果をそのまま入れて推論（圧縮はルートに丸投げ）</div>
+        </div>
+        <div class="cell">
+          <div class="k">本質</div>
+          <div class="v">必要断片を作る“手続き”を、テスト時に適応させる必要がある</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide">
+      <div class="tag">architecture</div>
+      <div class="slide-num">04 / 16</div>
+      <div class="eyebrow">RLMの骨格</div>
+      <h1 class="title">REPL</h1>
+      <div class="lead">
+        再帰言語モデル（Recursive Language Models: RLMs）は、状態を持つ実行環境（REPL）で中間結果を扱い、サブLLMを再帰的に呼んで圧縮表現を蒸留します（RAGの次段階）。
+      </div>
+      <div class="grid3">
+        <div class="cellSmall">
+          <div class="k">Root</div>
+          <div class="v">状態を持つJS REPLを操作</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">Sub LLM</div>
+          <div class="v">分岐した推論で抽出/圧縮</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">Output</div>
+          <div class="v">“必要な圧縮表現”だけをルートへ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="tag">metaphor</div>
+      <div class="slide-num">05 / 16</div>
+      <div class="eyebrow">記憶の比喩</div>
+      <h1 class="title">蒸留</h1>
+      <div class="lead">
+        ログ全体を覚えるのではなく、<span style="color:var(--rust)">必要成分だけを抽出して“濃縮”して戻す</span>のがRLMのイメージです。
+        圧縮のタイミングも経路も、タスクに合わせて変わります。<span style="color:var(--rust)">（bilingual: 圧縮＝compression／蒸留＝distillation）</span>
+      </div>
+      <div class="kv">
+        <div class="cell">
+          <div class="k">延期する圧縮</div>
+          <div class="v">早期に全部を縮めない → 欲しい詳細を落とさない</div>
+        </div>
+        <div class="cell">
+          <div class="k">必要断片</div>
+          <div class="v">“検索結果”ではなく“圧縮表現”を生成して持ち帰る</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide">
+      <div class="tag">evidence</div>
+      <div class="slide-num">06 / 16</div>
+      <div class="eyebrow">実験の設計</div>
+      <h1 class="title">Frontier Memory</h1>
+      <div class="lead">
+        LettaのFrontier Memoryベンチマークで、46.5Mトークン規模のセッションログをSQLiteに格納し比較しました。
+      </div>
+      <div class="grid2">
+        <div class="cell">
+          <div class="k">非RLM（ベースライン）</div>
+          <div class="v">SQL/全文検索/ベクトル検索→結果をルートへ投入→推論</div>
+        </div>
+        <div class="cell">
+          <div class="k">RLM方式</div>
+          <div class="v">REPL状態でログを切り出し→再帰推論で圧縮表現を蒸留→ルートへ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="tag">enumeration</div>
+      <div class="slide-num">07 / 16</div>
+      <div class="eyebrow">何が改善される？</div>
+      <h1 class="title">Pass@1</h1>
+      <div class="lead">
+        RLM構成は3つのモデル層（Hydrogen, Opus 5.5, Neon）すべてで非RLMより高いPass@1を示しました。
+      </div>
+      <div class="grid3">
+        <div class="cellSmall">
+          <div class="k">Hydrogen</div>
+          <div class="v">+8.9</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">Opus 5.5</div>
+          <div class="v">+15.6</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">Neon</div>
+          <div class="v">+6.7</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide">
+      <div class="tag">comparison</div>
+      <div class="slide-num">08 / 16</div>
+      <div class="eyebrow">モデル強度より賢い</div>
+      <h1 class="title">コスト</h1>
+      <div class="lead">
+        RLMは「強いモデルに置き換える」だけではなく、各モデルのベースラインと同程度の費用/タスク枠に収めつつ性能を押し上げています。
+      </div>
+      <div class="grid2">
+        <div class="cell">
+          <div class="k">主張</div>
+          <div class="v">コスト-精度フロンティアが移動（最小増コストで最大増性能）</div>
+        </div>
+        <div class="cell">
+          <div class="k">例</div>
+          <div class="v">Hydrogenでは「より高価なOpus 5.5を上回る」方向の報告</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="tag">process</div>
+      <div class="slide-num">09 / 16</div>
+      <div class="eyebrow">REPL stateでためる</div>
+      <h1 class="title">延期</h1>
+      <div class="lead">
+        46.5Mトークン級のログに対し、RLMはルートに入れるメモリトークンを<span style="color:var(--rust)">20〜40%減</span>らし、REPL側に数十万トークンを“ためて”必要断片だけを蒸留します。
+      </div>
+      <div class="grid3">
+        <div class="cellSmall">
+          <div class="k">step i</div>
+          <div class="v">ログをREPL変数として保持</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">step ii</div>
+          <div class="v">サブLLMで分岐抽出</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">step iii</div>
+          <div class="v">圧縮表現だけをルートへ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide">
+      <div class="tag">evidence</div>
+      <div class="slide-num">10 / 16</div>
+      <div class="eyebrow">探索戦略が“出現”する</div>
+      <h1 class="title">Emergent</h1>
+      <div class="lead">
+        固定RAGではなく、タスク中に得た情報から<span style="color:var(--rust)">検索アルゴリズム形状が変化</span>します。
+        例としてスタイルベース検索、肯定/否定セッション差分の抽出などが挙げられています。
+      </div>
+      <div class="grid2">
+        <div class="cell">
+          <div class="k">例：スタイル</div>
+          <div class="v">スタイル情報に基づく検索の切替</div>
+        </div>
+        <div class="cell">
+          <div class="k">例：差分</div>
+          <div class="v">肯定/否定セッションの差から要点を抽出</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="tag">distinction</div>
+      <div class="slide-num">11 / 16</div>
+      <div class="eyebrow">RAGの次</div>
+      <h1 class="title">検索が記憶</h1>
+      <div class="lead">
+        本質的な違いは「検索結果の投入」ではなく、<span style="color:var(--rust)">テスト時に生成される“retrieval algorithm”自体がメモリになり得る</span>点です。
+      </div>
+      <div class="grid3">
+        <div class="cellSmall">
+          <div class="k">i 延期</div>
+          <div class="v">圧縮を後ろへ（詳細保持）</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">ii 適応</div>
+          <div class="v">探索戦略がタスクで変わる</div>
+        </div>
+        <div class="cellSmall">
+          <div class="k">iii 手続き</div>
+          <div class="v">検索アルゴリズムが“学習/記憶”になる</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide">
+      <div class="tag">comparison</div>
+      <div class="slide-num">12 / 16</div>
+      <div class="eyebrow">懸念もある</div>
+      <h1 class="title">実装依存</h1>
+      <div class="lead">
+        利得が「再帰推論」由来か「stateful REPL」由来かの切り分けは不十分です。
+        また“汚いログ”やリアルタイム制約、計算量・安全性・停止性、失敗時の扱いは別途検証が必要です。
+      </div>
+      <div class="grid2">
+        <div class="cell">
+          <div class="k">未確定</div>
+          <div class="v">推論温度/乱数、JS安全制約、停止条件、失敗内訳、統計有意性など</div>
+        </div>
+        <div class="cell">
+          <div class="k">運用論点</div>
+          <div class="v">誤コード生成・ガバナンス・計算増大の影響（オン/オフの設計）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="tag">closing</div>
+      <div class="slide-num">13 / 16</div>
+      <div class="eyebrow">まとめ</div>
+      <h1 class="title">Next Memory</h1>
+      <div class="lead">
+        RLMは、ログから必要情報を作る“検索アルゴリズム”をテスト時に動的生成し、REPL状態で蒸留して冗長投入を減らします。
+        その結果、性能向上と同程度のコストを両立し得ることが示唆されます。<span style="color:var(--rust)">（結論：記憶の作り方を更新）</span>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://alexzhang13.github.io/blog/2025/rlm" target="_blank" rel="noreferrer noopener">Recursive Language Models | Alex L. Zhang</a></h2>
+<p class="reference-note"># Recursive Language Models
+We propose Recursive Language Models (RLMs), an inference strategy where language models can…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://techtalknews.com/posts/recursive-language-models-explained" target="_blank" rel="noreferrer noopener">Recursive Language Models, Explained | Tech Talk News</a></h2>
+<p class="reference-note"># Recursive Language Models: Why Bigger Context Isn&#39;t the Fix
+## Key takeaways
+- Recursive Language Models, from MIT CSA…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://datalakehousehub.com/blog/2026-01-recursive-langauge-models" target="_blank" rel="noreferrer noopener">Recursive Language Models (RLMs): How They Work</a></h2>
+<p class="reference-note"># What the Results Show
+- OOLONG, a long-context aggregation benchmark: at about 132K tokens, an RLM built on GPT-5-mini…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://www.linkedin.com/posts/stephenpimentel_alex-l-zhang-recursive-language-models-activity-7387195151376506880-5uTZ" target="_blank" rel="noreferrer noopener">How Recursive Language Models Boost Accuracy on Long-Context Tasks | Stephen Pimentel posted on the topic | LinkedIn</a></h2>
+<p class="reference-note"># How Recursive Language Models Boost Accuracy on Long-Context Tasks
+Experiments show large gains on OOLONG trec\_coarse…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://claudegpt.si/news/recursive-language-models-explained" target="_blank" rel="noreferrer noopener">Recursive language models (RLMs), explained | ClaudeGPT Si</a></h2>
+<p class="reference-note"># What the results show
+The RLM pulls away on OOLONG-Pairs. GPT-5 alone scores 0.1, the coding agents stay under 7, and …</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
