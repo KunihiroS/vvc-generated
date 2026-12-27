@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Eggshell：要約ではなく「検証可能な作業キャッシュ」</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP","Cormorant Garamond", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 56px 72px;
+      box-sizing: border-box;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .slide:before{
+      content:"";
+      position:absolute; inset: 18px;
+      border: 1px solid var(--rule-strong);
+      pointer-events:none;
+    }
+    .slide-top{
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      display:flex; align-items:center; gap:12px;
+    }
+    .slide-tag:before{
+      content:"";
+      width: 18px;
+      height: 0;
+      border-top: 2px solid var(--rust);
+      opacity: 0.9;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin: 10px 0 10px;
+      position: relative;
+      z-index: 1;
+    }
+    .title{
+      font-family: "Cormorant Garamond", "Noto Serif JP", serif;
+      font-weight: 500;
+      font-size: 68px;
+      margin: 0 0 14px;
+      line-height: 1.02;
+      color: var(--ink);
+      position: relative;
+      z-index: 1;
+    }
+    .title .em{
+      font-style: italic;
+      color: var(--rust);
+    }
+    .lead{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 300;
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--ink);
+      margin: 0;
+      max-width: 760px;
+      position: relative;
+      z-index: 1;
+    }
+    .grid{
+      width: 100%;
+      border-top: 1px solid var(--rule);
+      margin-top: 18px;
+      padding-top: 18px;
+      position: relative;
+      z-index: 1;
+    }
+    .grid-2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .cell{
+      border: 1px solid var(--rule);
+      background: rgba(240,232,216,0.03);
+      padding: 14px 14px;
+      border-radius: 10px;
+      min-height: 86px;
+    }
+    .cell .h{
+      font-family: "Inter Tight", system-ui, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+    .cell .b{
+      font-family: "Noto Serif JP", serif;
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 16px;
+      color: var(--ink-2);
+    }
+    .small{
+      font-size: 18px;
+      color: var(--ink);
+      line-height: 1.4;
+      font-weight: 300;
+    }
+    @media (max-width: 720px){
+      .slide{ padding: 40px 18px; }
+      .title{ font-size: 46px; }
+      .lead{ font-size: 18px; }
+      .slide-tag{ font-size: 12px; }
+      .slide-num{ font-size: 18px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 -->
+    <section class="slide" aria-label="cover">
+      <div class="slide-top">
+        <div class="slide-tag">EGGSHELL</div>
+        <div class="slide-num">02 / 16</div>
+      </div>
+      <div class="eyebrow">amnesia 対策メモリ</div>
+      <h1 class="title"><span class="em">要約</span>ではなく<br/>検証可能キャッシュ</h1>
+      <p class="lead">Eggshellは、エージェントが会話ごとに調査をやり直す問題を「安全に再利用できる作業成果（originals）のキャッシュ」として設計します。</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="problem">
+      <div class="slide-top">
+        <div class="slide-tag">PROBLEM</div>
+        <div class="slide-num">03 / 16</div>
+      </div>
+      <div class="eyebrow">古い調査の再実行</div>
+      <h2 class="title">amnesia問題</h2>
+      <p class="lead">LLMコーディングエージェントは、前回の調査を要約や検索断片で済ませると「何が正しい根拠か」が弱くなり、結局また調べ直しが起きやすくなります。</p>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="metaphor">
+      <div class="slide-top">
+        <div class="slide-tag">CORE IDEA</div>
+        <div class="slide-num">04 / 16</div>
+      </div>
+      <div class="eyebrow">答えの保存じゃない</div>
+      <h2 class="title">キャッシュ無効化</h2>
+      <p class="lead">Eggshellの核心は、メモリを「要約して覚える」ことではなく「古い成果を誤って再利用しない」ことに置きます。</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="architecture">
+      <div class="slide-top">
+        <div class="slide-tag">ARCHITECTURE</div>
+        <div class="slide-num">05 / 16</div>
+      </div>
+      <div class="eyebrow">不変 originals</div>
+      <h2 class="title">元のまま保存</h2>
+      <p class="lead">コード調査やツール実行の結果を、生成要約を挟まずに .egg（ローカルDB）へ保存し、次のチャットで「鮮度が保たれる範囲だけ」再供給します。</p>
+      <div class="grid">
+        <div class="grid-2">
+          <div class="cell">
+            <div class="h">保存するもの（例）</div>
+            <div class="b">ソース抜粋、ツール出力、ファイル位置、依存関係ハッシュ</div>
+          </div>
+          <div class="cell">
+            <div class="h">再利用の条件</div>
+            <div class="b">ファイル鮮度（変更有無）と依存関係ハッシュの整合</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="distinction">
+      <div class="slide-top">
+        <div class="slide-tag">DISTINCTION</div>
+        <div class="slide-num">06 / 16</div>
+      </div>
+      <div class="eyebrow">似てる≠安全</div>
+      <h2 class="title">exact 再利用</h2>
+      <p class="lead">類似検索で「似ている」だけでは再利用を許しません。重要なのは、条件（依存関係）が満たされ、provenance（出所と結びつき）が確認できることです。</p>
+      <div class="grid">
+        <div class="grid-3">
+          <div class="cell">
+            <div class="h">要約メモリ（弱点）</div>
+            <div class="b">劣化・陳腐化で根拠が崩れやすい</div>
+          </div>
+          <div class="cell">
+            <div class="h">RAG（弱点）</div>
+            <div class="b">類似度だけだと「再利用可能性の根拠」が弱い</div>
+          </div>
+          <div class="cell">
+            <div class="h">Eggshell（方針）</div>
+            <div class="b">ハッシュ＋鮮度で再利用境界を明確化</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="enumeration">
+      <div class="slide-top">
+        <div class="slide-tag">PIPELINE</div>
+        <div class="slide-num">07 / 16</div>
+      </div>
+      <div class="eyebrow">仕事を分解して繋ぐ</div>
+      <h2 class="title">DAG / e-graph</h2>
+      <p class="lead">Eggshellは、作業をDAG（有向非巡回グラフ）へ分解し、依存関係を保ったまま「同値性の圧縮」と探索を効率化します。</p>
+      <div class="grid">
+        <div class="grid-2">
+          <div class="cell">
+            <div class="h">DAG（工程の依存）</div>
+            <div class="b">“どの結果が何に依存したか”を増分的に管理</div>
+          </div>
+          <div class="cell">
+            <div class="h">e-graph（同値圧縮）</div>
+            <div class="b">同値な表現を束ね、探索・照合を軽くする</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="architecture">
+      <div class="slide-top">
+        <div class="slide-tag">SYNAPSES</div>
+        <div class="slide-num">08 / 16</div>
+      </div>
+      <div class="eyebrow">次の問いへ接続</div>
+      <h2 class="title">Synapses</h2>
+      <p class="lead">Synapsesは、質問が完全一致しなくても必要な“関連証拠”へ到達できるように証拠同士を結びます（辞書検索の上位互換という位置づけ）。</p>
+      <div class="grid">
+        <div class="cell">
+          <div class="h">狙い</div>
+          <div class="b">「過去と同じ条件・依存関係」を満たす originals を、探索として再供給する</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="evidence">
+      <div class="slide-top">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">09 / 16</div>
+      </div>
+      <div class="eyebrow">トークン削減</div>
+      <h2 class="title">70.1%削減</h2>
+      <p class="lead">READMEの評価では、マッチした Codex ペア36組で総トークンを平均70.1%削減しつつ、要求された 114/114 の originals を満たしたとされています。</p>
+      <div class="grid">
+        <div class="grid-3">
+          <div class="cell">
+            <div class="h">対象</div>
+            <div class="b">Codexペア36組（matched）</div>
+          </div>
+          <div class="cell">
+            <div class="h">削減率</div>
+            <div class="b">平均 70.1%</div>
+          </div>
+          <div class="cell">
+            <div class="h">達成</div>
+            <div class="b">originals 114/114</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="evidence">
+      <div class="slide-top">
+        <div class="slide-tag">EVIDENCE</div>
+        <div class="slide-num">10 / 16</div>
+      </div>
+      <div class="eyebrow">検証境界の切り分け</div>
+      <h2 class="title">Lean 4 × 実測</h2>
+      <p class="lead">Lean 4の形式検証が保証するのは、主に構造的不変条件や検証境界です。一方で品質・効率の結果は、ベンチマークの実験で示される範囲として読みます。</p>
+      <div class="grid">
+        <div class="grid-2">
+          <div class="cell">
+            <div class="h">Lean 4（保証）</div>
+            <div class="b">DAG/e-graph/抽出の“構造・代数的整合性”</div>
+          </div>
+          <div class="cell">
+            <div class="h">README（実測）</div>
+            <div class="b">トークン削減・一部の品質指標（全てが証明ではない）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="process">
+      <div class="slide-top">
+        <div class="slide-tag">PRIVACY</div>
+        <div class="slide-num">11 / 16</div>
+      </div>
+      <div class="eyebrow">ローカル志向</div>
+      <h2 class="title">保存と送信</h2>
+      <p class="lead">テレメトリなし・ローカルファーストを掲げつつ、originalsがモデル入力としてプロバイダ設定下で送られる可能性や、保存内容にプロンプト/ツール結果が含まれ得る点が注意事項です。</p>
+      <div class="grid">
+        <div class="grid-2">
+          <div class="cell">
+            <div class="h">リスク要因</div>
+            <div class="b">保存対象に過去プロンプトやツール出力が含まれ得る</div>
+          </div>
+          <div class="cell">
+            <div class="h">推奨運用</div>
+            <div class="b">機密ターンでは保存オフ（例：next off等）とポリシー整合</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="comparison">
+      <div class="slide-top">
+        <div class="slide-tag">RISKS</div>
+        <div class="slide-num">12 / 16</div>
+      </div>
+      <div class="eyebrow">万能ではない</div>
+      <h2 class="title">運用前提を確認</h2>
+      <p class="lead">効果や安全性は評価セット・統合境界に依存します。導入時は「どの作業が originals として記録され、どこで除外されるか」を確認するのが安全です。</p>
+      <div class="grid">
+        <div class="grid-3">
+          <div class="cell">
+            <div class="h">再現性</div>
+            <div class="b">評価は条件依存。別環境での再評価が必要</div>
+          </div>
+          <div class="cell">
+            <div class="h">失敗モード</div>
+            <div class="b">ツール出力の揺れ、環境差、依存解決の複雑さ</div>
+          </div>
+          <div class="cell">
+            <div class="h">統合境界</div>
+            <div class="b">ホストごとの制約で取りこぼしの可能性</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide" aria-label="closing">
+      <div class="slide-top">
+        <div class="slide-tag">TAKEAWAY</div>
+        <div class="slide-num">13 / 16</div>
+      </div>
+      <div class="eyebrow">結論（私見）</div>
+      <h2 class="title">安全な再利用</h2>
+      <p class="lead">Eggshellは“賢い要約メモリ”ではなく、“安全な再利用キャッシュ”としてエージェントメモリを作る発想が強みです。とはいえ運用条件と記録範囲は事前確認が必要です。</p>
+      <div class="grid">
+        <div class="cell">
+          <div class="h">一言まとめ（要点）</div>
+          <div class="b">キャッシュ無効化（鮮度＋依存）を中心に、originals を検証可能に再供給する。<span class="mono">Eggshell / エージェントメモリ</span></div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/momonpya/eggshell" target="_blank" rel="noreferrer noopener">GitHub - momonpya/eggshell: Agent memory as an incremental work cache, zero LLM calls (Lean 4) · GitHub</a></h2>
+<p class="reference-note"># Inspect the installer script, verify release checksums, or pass flags
+Core storage, the work DAG, e-graph quotient aut…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://freshweights.com/launch/eggshell-agent-memory-as-a-cache-invalidation-problem-zero-llm-calls" target="_blank" rel="noreferrer noopener">Eggshell | Fresh Weights</a></h2>
+<p class="reference-note">Radar/
+
+AI infrastructure/ Eggshell
+
+# Eggshell: agent memory as a cache invalidation problem, zero LLM calls
+
+Lean 4 lo…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/o8vm/eggshell" target="_blank" rel="noreferrer noopener">GitHub - momonpya/eggshell: Local memory for Codex. Reuse work across chats without LLM calls to organize it. · GitHub</a></h2>
+<p class="reference-note">Eggshell is local memory that helps AI agents use fewer tokens. It turns work from one chat into reusable evidence for t…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://reservoir.lean-lang.org/@momonpya/eggshell" target="_blank" rel="noreferrer noopener">eggshell | Reservoir</a></h2>
+<p class="reference-note"># momonpyaeggshell
+Local memory for Codex. Reuse work across chats without LLM calls to organize it.
+
+Eggshell
+
+AI memor…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://reservoir.lean-lang.org/@momonpya/eggshell/versions" target="_blank" rel="noreferrer noopener">eggshell | Reservoir</a></h2>
+<p class="reference-note"># momonpyaeggshell
+Agent memory as an incremental work cache, zero LLM calls (Lean 4)
+
+1-2of
+
+2versions of
+
+eggshell
+
+So…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
