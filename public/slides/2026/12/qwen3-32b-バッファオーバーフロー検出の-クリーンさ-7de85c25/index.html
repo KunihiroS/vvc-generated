@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Qwen3-32B：バッファオーバーフロー検出の「クリーンさ」</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", "Times New Roman", serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 48px;
+      display:flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide{
+      background: var(--paper);
+      border: 1px solid rgba(240, 232, 216, 0.14);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      padding: 56px 72px;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      border: 20px solid rgba(240, 232, 216, 0.06);
+    }
+    .slide::before{
+      content:"";
+      position:absolute;
+      inset: 20px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      pointer-events:none;
+    }
+    .slide-tag{
+      position:absolute;
+      top: 34px;
+      left: 44px;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--rust);
+      font-style: italic;
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      line-height: 1;
+      user-select:none;
+      text-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+    .slide-num{
+      position:absolute;
+      top: 34px;
+      right: 44px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-3);
+      font-size: 18px;
+      user-select:none;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin: 0 0 8px 0;
+      letter-spacing: 0.01em;
+    }
+    .title{
+      margin: 0 0 18px 0;
+      font-family: "Cormorant Garamond", "Noto Serif JP", serif;
+      font-weight: 500;
+      font-size: clamp(54px, 4.7vw, 84px);
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
+    .title .jp{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      font-style: normal;
+      color: var(--ink);
+    }
+    .title .em{
+      font-style: italic;
+      color: var(--rust);
+    }
+    .lead{
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+      margin: 0;
+    }
+    .rule{
+      margin: 26px 0 18px 0;
+      height: 1px;
+      background: var(--rule-strong);
+      width: 100%;
+      max-width: 760px;
+    }
+    .content{
+      position: relative;
+      z-index: 1;
+      display:flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 6px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+      max-width: 900px;
+    }
+    .card{
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 16px 16px;
+      background: rgba(0,0,0,0.10);
+      min-height: 80px;
+    }
+    .card h4{
+      margin: 0 0 8px 0;
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .card p{
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+    }
+    .refs{
+      width: 100%;
+      max-width: 960px;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ref-row{
+      display:flex;
+      gap: 14px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--rule);
+      align-items: baseline;
+    }
+    .ref-row:first-child{ border-top: none; }
+    .ref-idx{
+      color: var(--rust);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      width: 28px;
+      flex: 0 0 28px;
+    }
+    .ref-title{
+      font-size: 18px;
+      color: var(--ink);
+      flex: 1 1 auto;
+    }
+    .ref-meta{
+      font-size: 16px;
+      color: var(--ink-3);
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    @media (max-width: 760px){
+      .slide{ padding: 44px 18px; border: 12px solid rgba(240, 232, 216, 0.06); }
+      .slide::before{ inset: 12px; }
+      .slide-tag{ top: 18px; left: 18px; }
+      .slide-num{ top: 18px; right: 18px; }
+      .lead{ font-size: 18px; }
+      .grid{ grid-template-columns: 1fr; }
+      .title{ font-size: 52px; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+    <!-- 1 -->
+    <section class="slide" aria-label="cover slide">
+      <div class="slide-tag">COVER</div>
+      <div class="slide-num">02 / 14</div>
+      <div class="content">
+        <p class="eyebrow">内部の「目」を測る</p>
+        <h1 class="title"><span class="em">Qwen3-32B</span> <span class="jp">—</span> <span class="jp">バッファオーバーフロー</span></h1>
+        <p class="lead">バッファオーバーフロー検出が、言語知識として“それっぽく”出るだけなのか、それとも内部表現の一部として“まとまっている”のかを、機械的解釈（介入実験）で確かめます。</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" aria-label="problem slide">
+      <div class="slide-tag">PROBLEM</div>
+      <div class="slide-num">03 / 14</div>
+      <div class="content">
+        <p class="eyebrow">相関止まり？因果へ</p>
+        <h2 class="title"><span class="em">問い</span>と <span class="jp">弱点</span></h2>
+        <p class="lead">「脆弱性っぽい振る舞い」は、関連ニューロンが見つかっても相関で終わりがちです。そこで“ニューロンをいじったら判断が変わるか”＝因果で確かめます。</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" aria-label="architecture slide">
+      <div class="slide-tag">ARCHITECTURE</div>
+      <div class="slide-num">04 / 14</div>
+      <div class="content">
+        <p class="eyebrow">双子ペア＋介入</p>
+        <h2 class="title">実験 <span class="jp">設計</span></h2>
+        <div class="grid" role="group" aria-label="design grid">
+          <div class="card">
+            <h4>入力</h4>
+            <p>脆弱コード／修正済みコードの<span class="mono">“双子ペア”</span></p>
+          </div>
+          <div class="card">
+            <h4>評価</h4>
+            <p><span class="mono">Yes/No</span>判断の差（スコア差）</p>
+          </div>
+          <div class="card">
+            <h4>探索</h4>
+            <p>差に強く依存するニューロン群</p>
+          </div>
+          <div class="card">
+            <h4>因果</h4>
+            <p>ニューロンをオフ／活性入れ替え／出力重み編集</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" aria-label="metaphor slide">
+      <div class="slide-tag">METAPHOR</div>
+      <div class="slide-num">05 / 14</div>
+      <div class="content">
+        <p class="eyebrow">「目」は散らばる？束ねる？</p>
+        <h2 class="title"><span class="em">クリーン</span>の判定</h2>
+        <p class="lead">もし判断が分散した言語知識なら、目立つ“塊”は見えにくいはずです。逆に、判断差を担う小さな内部クラスターがあれば“クリーン”の可能性が上がります（＝束ねられた因果）。</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" aria-label="evidence slide">
+      <div class="slide-tag">EVIDENCE</div>
+      <div class="slide-num">06 / 14</div>
+      <div class="content">
+        <p class="eyebrow">56ニューロンの塊</p>
+        <h2 class="title">主要結果</h2>
+        <p class="lead">Qwen3-32Bでは、バッファオーバーフロー判定の差に強く寄与する<span class="em">56個の小さなクラスター</span>が抽出される、と報告されています。</p>
+        <div class="rule"></div>
+        <p class="lead" style="max-width: 900px;">
+          さらにこのクラスターをニューロン活性ゼロ化（オフ）すると、サンプル全体で判断ギャップの大部分（例：概ね<span class="mono">2/3</span>〜それに近い割合）が失われます。
+        </p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" aria-label="distinction slide">
+      <div class="slide-tag">DISTINCTION</div>
+      <div class="slide-num">07 / 14</div>
+      <div class="content">
+        <p class="eyebrow">ランダムでは効かない</p>
+        <h2 class="title">因果性の対照</h2>
+        <div class="grid" role="group" aria-label="causal grid">
+          <div class="card">
+            <h4>介入A</h4>
+            <p>クラスターをオフ → <br/>判断ギャップが大きく減少</p>
+          </div>
+          <div class="card">
+            <h4>介入B</h4>
+            <p>同数のランダムニューロンをオフ → <br/>答えはあまり変わらない</p>
+          </div>
+          <div class="card">
+            <h4>意味</h4>
+            <p>「相関」ではなく「必要性」に近い性格</p>
+          </div>
+          <div class="card">
+            <h4>位置</h4>
+            <p>主に中盤層（層<span class="mono">35〜48</span>）に集中</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" aria-label="enumeration slide">
+      <div class="slide-tag">ENUMERATION</div>
+      <div class="slide-num">08 / 14</div>
+      <div class="content">
+        <p class="eyebrow">カナリア：警告の目印</p>
+        <h2 class="title">単独でも分離</h2>
+        <div class="grid" role="group" aria-label="canary grid">
+          <div class="card">
+            <h4>発見</h4>
+            <p>1つの“カナリア（警告）”ニューロン</p>
+          </div>
+          <div class="card">
+            <h4>挙動</h4>
+            <p>脆弱側で活性低下、安全側で活性上昇</p>
+          </div>
+          <div class="card">
+            <h4>性能</h4>
+            <p>最終判断に近い分離性能（例：<span class="mono">AUROC</span>）</p>
+          </div>
+          <div class="card">
+            <h4>含意</h4>
+            <p>全体が複雑でも“警告信号”へ分解できる可能性</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" aria-label="process slide">
+      <div class="slide-tag">PROCESS</div>
+      <div class="slide-num">09 / 14</div>
+      <div class="content">
+        <p class="eyebrow">検出だけじゃない</p>
+        <h2 class="title">生成タスクへの波及</h2>
+        <p class="lead">クラスター側の出力重みを増減（“大きく言わせる”“逆方向に言わせる”）すると、直接の質問がなくても、防御的境界チェックの入れ方が変わる観察が報告されています。</p>
+        <div class="rule"></div>
+        <p class="lead" style="max-width: 900px;">
+          つまり「検出」→「コード出力の安全性傾向」へ影響が及びうる、という方向です。
+        </p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" aria-label="comparison slide">
+      <div class="slide-tag">COMPARISON</div>
+      <div class="slide-num">10 / 14</div>
+      <div class="content">
+        <p class="eyebrow">制限：外挿は未確定</p>
+        <h2 class="title">注意点</h2>
+        <div class="grid" role="group" aria-label="limitations grid">
+          <div class="card">
+            <h4>実験範囲</h4>
+            <p>短い合成コード中心（例：<span class="mono">Juliet</span>等の既知テスト寄り）</p>
+          </div>
+          <div class="card">
+            <h4>現実コード</h4>
+            <p>実世界サンプルでは同様の信号が見えなかった可能性</p>
+          </div>
+          <div class="card">
+            <h4>安全性の定義</h4>
+            <p>編集で変わるのは“この設定での境界チェック”に限りうる</p>
+          </div>
+          <div class="card">
+            <h4>結論の射程</h4>
+            <p>全脆弱性一般の保証ではなく、少なくとも一部で強く関与</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide" aria-label="closing slide">
+      <div class="slide-tag">CLOSING</div>
+      <div class="slide-num">11 / 14</div>
+      <div class="content">
+        <p class="eyebrow">答え：気にすべき</p>
+        <h2 class="title"><span class="em">Yes</span>、ただし慎重に</h2>
+        <p class="lead">著者らの主張は、「バッファオーバーフロー検出」は少なくとも部分的に“クリーン”（小さな因果クラスターにまとまっている）で、重み編集が振る舞いを変えるため“気にすべきか”への答えはイエス、です。ただし外挿には追加検証が必要です。</p>
+        <div class="rule"></div>
+        <div class="refs" role="group" aria-label="references">
+          <div class="ref-row">
+            <div class="ref-idx">i</div>
+            <div class="ref-title">LessWrong（要約記事にて、56ニューロンのオフでギャップが大きく減少／ランダムでは効果が小さい点が言及）</div>
+            <div class="ref-meta">web</div>
+          </div>
+          <div class="ref-row">
+            <div class="ref-idx">ii</div>
+            <div class="ref-title">daily.dev（要約記事にて、クラスター介入の対照実験が整理）</div>
+            <div class="ref-meta">web</div>
+          </div>
+          <div class="ref-row">
+            <div class="ref-idx">iii</div>
+            <div class="ref-title">LavX News（要約記事にて、重み編集でAUROCや境界チェック方向が変わる点が言及）</div>
+            <div class="ref-meta">web</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 14</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://daily.dev/posts/just-56-neurons-drive-buffer-overflow-detection-in-qwen3-32b-s9ahfjhby" target="_blank" rel="noreferrer noopener">Just 56 neurons drive buffer overflow detection in Qwen3-32B</a></h2>
+<p class="reference-note">A cluster of just 56 neurons carries much of Qwen3-32B&#39;s buffer overflow detection on small C programs. Switching them o…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://news.lavx.hu/article/a-56-neuron-cluster-carries-about-two-thirds-of-qwen3-32b-s-buffer-overflow-detection" target="_blank" rel="noreferrer noopener">A 56-neuron cluster carries about two-thirds of Qwen3-32B&#39;s buffer-overflow detection | LavX News</a></h2>
+<p class="reference-note">bweights found a 56-neuron cluster in Qwen3-32B that carries about two-thirds of the model&#39;s buffer-overflow detection o…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">13 / 14</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.lesswrong.com/posts/iq55dAWX7m2EYP6SZ/is-buffer-overflow-detection-already-clean-in-qwen3-32b" target="_blank" rel="noreferrer noopener">Is buffer overflow detection already clean in Qwen3-32B? — LessWrong</a></h2>
+<p class="reference-note">Here is a typical Juliet pair. The two programs differ in a single token: only one twin copies past the end of a buffer …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://iotdigitaltwinplm.com/mechanistic-interpretability-sparse-autoencoders-features-circuits-llm-2026" target="_blank" rel="noreferrer noopener">Mechanistic Interpretability: Sparse Autoencoders, Features</a></h2>
+<p class="reference-note"># Mechanistic Interpretability: Sparse Autoencoders, Features and Circuits in LLMs (2026)
+What this covers: the residual…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 14</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://alaiasolkobreslin.github.io/files/icst25.pdf" target="_blank" rel="noreferrer noopener">Understanding the Effectiveness of Large Language Models in Detecting Security Vulnerabilities</a></h2>
+<p class="reference-note"># Understanding the Effectiveness of Large Language Models in Detecting Security Vulnerabilities
+## arXiv:2311.16169v3 […</p>
+</article>
+</div>
+</section>
+</div>
+  <script>
+    // Keep as no-op; no external JS required.
+  </script>
+</body>
+</html>
