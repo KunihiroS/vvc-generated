@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLMエージェントの作業記憶：鍵はレイテンシ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP","Times New Roman",serif;
+    }
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+      display:flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .slide{
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 0;
+    }
+    .slide-inner{
+      position:absolute; inset:0;
+      padding: 56px 72px;
+      display:flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .slide::before{
+      content:"";
+      position:absolute; inset:20px;
+      border: 1px solid var(--rule);
+      pointer-events:none;
+    }
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      letter-spacing: .16em;
+      color: var(--rust);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .slide-toprow{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-2);
+      font-size: 22px;
+      letter-spacing: .02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .eyebrow{
+      margin-top: 4px;
+      color: var(--rust);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      line-height: 1.15;
+    }
+    .title{
+      margin-top: -2px;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-size: 72px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 900px;
+    }
+    .title .jp{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      font-size: 64px;
+      letter-spacing: 0.01em;
+    }
+    .title em{
+      font-style: italic;
+      color: var(--rust-deep);
+    }
+    .lead{
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 760px;
+      font-weight: 300;
+    }
+    .rule{
+      height:1px;
+      background: var(--rule-strong);
+      margin-top: -6px;
+      width: 100%;
+    }
+    .grid{
+      display:grid;
+      gap: 14px;
+      width: 100%;
+      align-items: start;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+      background: rgba(0,0,0,0.08);
+    }
+    .cell .label{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: .08em;
+      color: var(--ink-3);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .cell .value{
+      font-size: 20px;
+      line-height: 1.4;
+      color: var(--ink);
+      font-weight: 300;
+    }
+    .mini{
+      font-size: 18px;
+      color: var(--ink);
+      line-height: 1.45;
+      font-weight: 300;
+      max-width: 860px;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+    .nowrap{ white-space: nowrap; }
+    .refs{
+      display:grid;
+      gap: 14px;
+      width: 100%;
+      grid-template-columns: 1fr;
+    }
+    .ref-item{
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+      background: rgba(0,0,0,0.08);
+    }
+    .ref-title{
+      font-weight: 500;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .ref-meta{
+      color: var(--ink-3);
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 300;
+    }
+    @media (max-width: 720px){
+      .slide-inner{ padding: 42px 34px; gap: 14px; }
+      .title{ font-size: 52px; }
+      .title .jp{ font-size: 46px; }
+      .lead{ font-size: 18px; }
+      .grid.two, .grid.three{ grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">cover</div>
+          <div class="slide-num">02 / 16</div>
+        </div>
+        <div class="eyebrow">拡張作業記憶の設計</div>
+        <div class="title"><em>レイテンシ</em>が決める</div>
+        <div class="lead">外部メモリではなく、推論ループ内に置く作業記憶として実装できるか——その鍵は「速さ」だと示す研究です。</div>
+        <div class="rule"></div>
+        <div class="mini">対象：LLMエージェント（観測→推論→行動を繰り返すループ） / 視点：設計と運用の実務</div>
+      </div>
+    </section>
+
+    <!-- 2 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">problem</div>
+          <div class="slide-num">03 / 16</div>
+        </div>
+        <div class="eyebrow">外部化の落とし穴</div>
+        <div class="title">RAGの<b><em>待ち</em></b></div>
+        <div class="lead">外部検索（RAG）や外部メモリは便利ですが、ネットワーク越しのアクセスでレイテンシが必ず発生します。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label">起きること</div>
+            <div class="value">推論ループの各ステップでメモリ参照すると、待ち時間が積み上がる。</div>
+          </div>
+          <div class="cell">
+            <div class="label">結果</div>
+            <div class="value">コストと応答時間が急増し、実運用で破綻しやすい。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">metaphor</div>
+          <div class="slide-num">04 / 16</div>
+        </div>
+        <div class="eyebrow">メモリ＝思考の一部</div>
+        <div class="title">extended mind</div>
+        <div class="lead">メモリを「外付けの検索」ではなく、working memory（作業記憶）として“思考の一部”に扱える条件がある、という枠組みを使います。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label">提案の核心</div>
+            <div class="value">置き場所より、ループ内での読み書きのタイミングと速度。</div>
+          </div>
+          <div class="cell">
+            <div class="label">設計上の問い</div>
+            <div class="value">「メモリを使えるか」ではなく「使っても壊れない速度か」。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">architecture</div>
+          <div class="slide-num">05 / 16</div>
+        </div>
+        <div class="eyebrow">in-process 作業記憶</div>
+        <div class="title">ループ内メモリ</div>
+        <div class="lead">メモリをプロセス内のデータ構造に置き、推論ループの各ステップで高速に読み書きできるようにします。</div>
+        <div class="rule"></div>
+        <div class="grid three">
+          <div class="cell">
+            <div class="label">対象</div>
+            <div class="value">推論ループの内側（毎ステップ）</div>
+          </div>
+          <div class="cell">
+            <div class="label">狙い</div>
+            <div class="value">制御（手戻り・重複）を崩さない</div>
+          </div>
+          <div class="cell">
+            <div class="label">速度感</div>
+            <div class="value">概ね <span class="nowrap">100μs</span> 台（ローカル）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">process</div>
+          <div class="slide-num">06 / 16</div>
+        </div>
+        <div class="eyebrow">評価課題の形</div>
+        <div class="title">5つの事実</div>
+        <div class="lead">旅行計画のような6ターン会話で、「参照すべき事実を5つ保持する」タイプの課題を使い、短いコンテキストでは破綻させます。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label">ベースライン</div>
+            <div class="value">短いコンテキスト窓（長文コンテキスト依存を抑える）では全滅。</div>
+          </div>
+          <div class="cell">
+            <div class="label">狙う効果</div>
+            <div class="value">ループ内メモリで作業記憶化し、性能を回復。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">evidence</div>
+          <div class="slide-num">07 / 16</div>
+        </div>
+        <div class="eyebrow">重複抑制で伸びる</div>
+        <div class="title">書き込み最適化</div>
+        <div class="lead">書き込み側で重複や無駄な再記録を抑える工夫（重複抑制）を入れると、ループ内メモリの効果がさらに伸びたと報告されています。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label">なぜ効く</div>
+            <div class="value">同じ情報を何度も記録すると、後続ステップの参照が鈍りやすい。</div>
+          </div>
+          <div class="cell">
+            <div class="label">観測される傾向</div>
+            <div class="value">重複を減らすほど制御が安定し、成績が改善。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">distinction</div>
+          <div class="slide-num">08 / 16</div>
+        </div>
+        <div class="eyebrow">“場所”より“使い方”</div>
+        <div class="title">設計の前提が変わる</div>
+        <div class="lead">主張は単なる速度改善ではなく、「どこに置くか」より「いつ・どれだけ高速に参照・更新するか」が性能を支配する、という前提の変更です。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label">よくある期待</div>
+            <div class="value">外部メモリを足せば賢くなる（＝単純な加算）</div>
+          </div>
+          <div class="cell">
+            <div class="label">論文の反証</div>
+            <div class="value">アクセス遅延がループ制御を壊し、効果が打ち消される</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">evidence</div>
+          <div class="slide-num">09 / 16</div>
+        </div>
+        <div class="eyebrow">ループガード課題</div>
+        <div class="title">遅いほど重複</div>
+        <div class="lead">遅いメモリほど重複行動が増えるという単調な関係を示し、レイテンシが成果へ因果的に効くことを示唆します。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label">観測</div>
+            <div class="value">遅延（遅い参照）→重複（同じ行動の繰り返し）</div>
+          </div>
+          <div class="cell">
+            <div class="label">解釈</div>
+            <div class="value">情報更新のタイミングがズレ、探索の制御が崩れる</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">comparison</div>
+          <div class="slide-num">10 / 16</div>
+        </div>
+        <div class="eyebrow">ローカル vs 外部</div>
+        <div class="title">アクセス速度が差</div>
+        <div class="lead">ローカル操作はマイクロ秒級、クラウド往復はミリ秒級になり得るため、頻回参照するループでは差が支配的になります。</div>
+        <div class="rule"></div>
+        <div class="grid three">
+          <div class="cell">
+            <div class="label">ローカル</div>
+            <div class="value">p50でおよそ <span class="nowrap">80〜165μs</span> 台（言及あり）</div>
+          </div>
+          <div class="cell">
+            <div class="label">外部（検索/DB）</div>
+            <div class="value">クラウド往復で <span class="nowrap">110ms</span> 級（言及あり）</div>
+          </div>
+          <div class="cell">
+            <div class="label">帰結</div>
+            <div class="value">各ステップで待つほど、ループが“間に合わない”</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">distinction</div>
+          <div class="slide-num">11 / 16</div>
+        </div>
+        <div class="eyebrow">万能ルールではない</div>
+        <div class="title">ハイブリッド前提</div>
+        <div class="lead">この結論は外部メモリを全面否定するものではなく、頻繁に使う部分だけ低遅延でローカル化する戦略に落とし込めます。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label">実務への翻訳</div>
+            <div class="value">「アクセス頻度×必要タイミング×許容遅延」で設計を決める</div>
+          </div>
+          <div class="cell">
+            <div class="label">注意</div>
+            <div class="value">メモリ方式・容量・検定の頑健性などは要約だけでは不明</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">enumeration</div>
+          <div class="slide-num">12 / 16</div>
+        </div>
+        <div class="eyebrow">意思決定チェック</div>
+        <div class="title">導入の論点</div>
+        <div class="lead">本研究から得る観点は、メモリの“有無”ではなく“設計パラメータ”の棚卸しです。</div>
+        <div class="rule"></div>
+        <div class="grid two">
+          <div class="cell">
+            <div class="label"><em>i</em> 参照頻度</div>
+            <div class="value">推論ループ内で何回メモリを触るか。</div>
+          </div>
+          <div class="cell">
+            <div class="label"><em>ii</em> タイミング</div>
+            <div class="value">いつ更新し、いつ参照するか（制御の整合性）。</div>
+          </div>
+          <div class="cell">
+            <div class="label"><em>iii</em> 許容遅延</div>
+            <div class="value">遅延が増えると重複や再探索がどれだけ増えるか。</div>
+          </div>
+          <div class="cell">
+            <div class="label"><em>iv</em> 永続性</div>
+            <div class="value">プロセス内に寄せすぎた場合の運用（障害復元・監査・サイズ制限）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 / 12 -->
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-toprow">
+          <div class="slide-tag">closing</div>
+          <div class="slide-num">13 / 16</div>
+        </div>
+        <div class="eyebrow">結論</div>
+        <div class="title">鍵は <em>レイテンシ</em></div>
+        <div class="lead">メモリを“使うか”より、“推論ループの各ステップでどれだけ速く扱えるか”が性能を決める。だから設計はローカルな作業記憶から始めるべきだ、とまとめられます。</div>
+        <div class="rule"></div>
+        <div class="refs">
+          <div class="ref-item">
+            <div class="ref-title">References</div>
+            <div class="ref-meta">
+              • Memory in the Loop: In-Process Retrieval as Extended Working Memory for Language Agents（タイトル言及）<br/>
+              • 本デッキは提供された要約・FAQ・意見・補足（Web検索/履歴言及）に基づく圧縮版です。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://ar5iv.labs.arxiv.org/html/2607.05690" target="_blank" rel="noreferrer noopener">[2607.05690] Memory in the Loop: In-Process Retrieval as Extended Working Memory for Language Agents</a></h2>
+<p class="reference-note"># Memory in the Loop: In-Process Retrieval as Extended Working Memory for Language Agents
+###### Abstract
+
+Language agen…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/abs/2607.05690" target="_blank" rel="noreferrer noopener">[2607.05690] Memory in the Loop: In-Process Retrieval as Extended Working Memory for Language Agents</a></h2>
+<p class="reference-note"># Title:Memory in the Loop: In-Process Retrieval as Extended Working Memory for Language Agents
+We argue latency is a pr…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://zenn.dev/hironakamura_ai/articles/cec344d2e09371" target="_blank" rel="noreferrer noopener">Memory in the Loopを使う前に読む、エージェント検索を83倍遅くしない3層設計</a></h2>
+<p class="reference-note"># Memory in the Loopを使う前に読む、エージェント検索を83倍遅くしない3層設計
+llm
+
+生成 AI
+
+RAG
+
+AIエージェント
+
+tech
+
+「メモリを毎ステップ読み書きする」。7月7日に公開された論文 Memory…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://media-llm.printemps.tokyo/articles/agentic-rag-toha" target="_blank" rel="noreferrer noopener">Agentic RAG(エージェンティックRAG)とは｜1回検索で終わる従来RAGを、計画・再検索・自己反省で賢くする | LLM Frontline</a></h2>
+<p class="reference-note"># Agentic RAG(エージェンティックRAG)とは｜1回検索で終わる従来RAGを、計画・再検索・自己反省で賢くする
+## 何が良くなり、何が難しくなるのか
+## 何が良くなり、何が難しくなるのか#
+
+Agentic RAGは、従来R…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://shanpianeai-ship-it.github.io/tech-trend-archive-site/articles/2026-06-13_Agent_Memory%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E7%89%B9%E6%80%A7%E8%A9%95%E4%BE%A1.html" target="_blank" rel="noreferrer noopener">Agent Memoryをシステム特性として評価する | 海外技術情報アーカイブ</a></h2>
+<p class="reference-note"># Agent Memoryをシステム特性として評価する
+## 要約
+arXivに投稿された「Agent Memory: Characterization and System Implications of Stateful Long-H…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
