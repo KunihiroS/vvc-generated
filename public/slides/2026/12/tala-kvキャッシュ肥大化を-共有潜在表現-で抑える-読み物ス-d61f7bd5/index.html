@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TALA: KVキャッシュ肥大化を“共有潜在表現”で抑える — 読み物スライド</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+    .wrap{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 20px 0 56px;
+    }
+    .slide{
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--cream);
+      border: 20px solid var(--rule);
+      border-radius: 18px;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      padding: 56px 72px;
+      margin: 18px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide::after{
+      content:"";
+      position:absolute;
+      inset: 0;
+      pointer-events:none;
+      border-radius: 18px;
+      box-shadow: inset 0 0 0 1px rgba(240,232,216,0.06);
+    }
+    .tag{
+      position:absolute;
+      top: 26px; left: 34px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, sans-serif;
+      font-weight: 600;
+      letter-spacing: .14em;
+      color: var(--rust);
+      font-size: 13px;
+      text-transform: uppercase;
+      display:flex;
+      align-items:center;
+      gap: 12px;
+    }
+    .tag::before{
+      content:"";
+      width: 22px;
+      height: 2px;
+      background: var(--rule-strong);
+      transform: translateY(1px);
+    }
+    .slide-num{
+      position:absolute;
+      top: 24px; right: 36px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--ink-2);
+      opacity: .95;
+      font-size: 18px;
+      letter-spacing: .02em;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      font-size: 22px;
+      margin-top: 18px;
+    }
+    .title{
+      font-size: 72px;
+      line-height: 1.05;
+      margin: 12px 0 14px;
+      font-weight: 500;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      color: var(--rust);
+      letter-spacing: .01em;
+      max-width: 900px;
+    }
+    .jp-title{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 500;
+      color: var(--ink);
+      font-size: 62px;
+      letter-spacing: .02em;
+      font-style: normal;
+      margin: 0 0 14px;
+    }
+    .lead{
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 760px;
+    }
+    .subtle{
+      color: var(--ink-2);
+      font-size: 18px;
+      margin-top: 16px;
+      line-height: 1.45;
+      max-width: 760px;
+    }
+    .rule-h{
+      height: 1px;
+      background: var(--rule-strong);
+      margin: 22px 0 18px;
+      width: 100%;
+    }
+    .grid2, .grid3{
+      display:grid;
+      gap: 14px 18px;
+      margin-top: 12px;
+      align-items: stretch;
+    }
+    .grid2{
+      grid-template-columns: 1fr 1fr;
+    }
+    .grid3{
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .card{
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      background: rgba(240,232,216,0.02);
+      min-height: 92px;
+    }
+    .card h4{
+      margin:0 0 8px;
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--rust);
+      font-weight: 600;
+      letter-spacing: .02em;
+      font-size: 16px;
+      text-transform: none;
+    }
+    .card p{
+      margin:0;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.35;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--ink-2);
+      font-size: 16px;
+    }
+    .ref-list{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .ref-item{
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: rgba(240,232,216,0.02);
+    }
+    .ref-item .k{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, sans-serif;
+      color: var(--rust);
+      font-weight: 700;
+      letter-spacing: .02em;
+      font-size: 14px;
+      margin-bottom: 6px;
+      text-transform: none;
+    }
+    .ref-item .v{
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.35;
+      margin: 0;
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+  <div class="wrap">
+
+    <!-- 1 Cover -->
+    <section class="slide" aria-label="cover">
+      <div class="tag">READING DECK</div>
+      <div class="slide-num">02 / 16</div>
+
+      <div class="eyebrow">KVが肥大化する理由</div>
+      <div class="title">TALA</div>
+      <div class="lead">ループ型Transformerの推論で問題になるKVキャッシュ肥大化を、「共有潜在表現（ベース）＋ステージ補正」で抑える設計の要点を整理します。</div>
+      <div class="subtle">英語の用語は原文を併記しつつ、各スライドは1メッセージに圧縮してあります。（共有潜在表現: shared latent / 共有ベース＋差分）</div>
+    </section>
+
+    <!-- 2 Problem -->
+    <section class="slide" aria-label="problem">
+      <div class="tag">PROBLEM</div>
+      <div class="slide-num">03 / 16</div>
+
+      <div class="eyebrow">推論でメモリが詰まる</div>
+      <div class="title">KV</div>
+      <div class="lead">Self-Attentionでは、過去トークン情報を保持するためにKey/Value（KV）キャッシュを使います。コンテキスト（長さ）が伸びるほど保持量が増え、メモリ使用量とメモリ帯域がボトルネックになります。</div>
+
+      <div class="grid2" style="margin-top:18px;">
+        <div class="card">
+          <h4>KVキャッシュ（KV）</h4>
+          <p>推論時に再計算を避けるための保存情報（Key/Value）</p>
+        </div>
+        <div class="card">
+          <h4>ボトルネック</h4>
+          <p>長文ほど増える保存量 → GPUメモリ/帯域が律速</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Looped -->
+    <section class="slide" aria-label="problem-loop">
+      <div class="tag">LOOPED</div>
+      <div class="slide-num">04 / 16</div>
+
+      <div class="eyebrow">ループで“層”が増える</div>
+      <div class="title">Looped</div>
+      <div class="lead">ループ型Transformerは、限られた層を複数回“回す”ことで計算深度（推論段数）を稼ぎます。しかし回すたびに内部表現が変わるため、従来実装だとKVキャッシュがリカバリ回数に比例して増えます。</div>
+
+      <div class="grid3" style="margin-top:18px;">
+        <div class="card">
+          <h4>設計</h4>
+          <p>物理的層数を増やさず反復で深く</p>
+        </div>
+        <div class="card">
+          <h4>実装の課題</h4>
+          <p>各リカバリで表現が変化</p>
+        </div>
+        <div class="card">
+          <h4>結果</h4>
+          <p>KVが肥大化し、メモリ節約が相殺</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Core idea -->
+    <section class="slide" aria-label="core idea">
+      <div class="tag">CORE IDEA</div>
+      <div class="slide-num">05 / 16</div>
+
+      <div class="eyebrow">分解で止める</div>
+      <div class="title">TALA</div>
+      <div class="lead">TALA（Token-Anchored Latent Attention）は、「毎回別物のKVを丸ごと保持」する代わりに、全層・全リカバリで再利用できる共通成分を“共有ベース”として持ちます。差分だけを“ステージ補正”で足して最終的なKVを構成します。</div>
+
+      <div class="grid2" style="margin-top:18px;">
+        <div class="card">
+          <h4>共有ベース（Base）</h4>
+          <p>トークン埋め込みなど由来の共通潜在表現を保持</p>
+        </div>
+        <div class="card">
+          <h4>ステージ補正（Stage）</h4>
+          <p>各層・各リカバリで必要な低次元潜在を加算で反映</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Diagnosis -->
+    <section class="slide" aria-label="evidence">
+      <div class="tag">EVIDENCE</div>
+      <div class="slide-num">06 / 16</div>
+
+      <div class="eyebrow">“全部独立”が冗長</div>
+      <div class="title">診断</div>
+      <div class="lead">著者らは診断実験から、後続リカバリが初期履歴だけでなく、中間的履歴も参照しうることを観察します。にもかかわらずKVを完全に独立に保持するのは冗長であり、全リカバリで共有可能な共通成分が存在する示唆が得られました。</div>
+
+      <div class="grid2" style="margin-top:18px;">
+        <div class="card">
+          <h4>観察</h4>
+          <p>後続リカバリは中間履歴も参照しうる</p>
+        </div>
+        <div class="card">
+          <h4>示唆</h4>
+          <p>全リカバリで共有できる共通成分がある可能性</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Architecture -->
+    <section class="slide" aria-label="architecture">
+      <div class="tag">ARCHITECTURE</div>
+      <div class="slide-num">07 / 16</div>
+
+      <div class="eyebrow">ベース＋差分</div>
+      <div class="title">共有潜在</div>
+      <div class="lead">現在の隠れ状態から低次元のステージ表現（latent）を導出し、共有ベース潜在に加算（線形結合）して、キー・バリューを構成します。この構造により“保存対象”を圧縮できます。</div>
+
+      <div class="grid3" style="margin-top:18px;">
+        <div class="card">
+          <h4>i 共有ベース</h4>
+          <p>token-anchoredの共通潜在（全層・全リカバリで共有）</p>
+        </div>
+        <div class="card">
+          <h4>ii ステージ潜在</h4>
+          <p>各段の状態から低次元latentを生成</p>
+        </div>
+        <div class="card">
+          <h4>iii 合成KV</h4>
+          <p>ベース＋補正 → Key/Valueを再構成</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Compression -->
+    <section class="slide" aria-label="compression">
+      <div class="tag">RESULT</div>
+      <div class="slide-num">08 / 16</div>
+
+      <div class="eyebrow">メモリ削減</div>
+      <div class="title">12倍</div>
+      <div class="lead">報告ではKVキャッシュ圧縮が最大12倍に達します。圧縮は表現の再設計（共有ベース＋差分）に基づくため、単なる量子化などとは異なるアプローチです。</div>
+
+      <div class="grid2" style="margin-top:18px;">
+        <div class="card">
+          <h4>KV圧縮</h4>
+          <p>最大12×（maximum 12倍）</p>
+        </div>
+        <div class="card">
+          <h4>狙い</h4>
+          <p>ループ回数に比例する保存増を抑制</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Scale -->
+    <section class="slide" aria-label="scaling">
+      <div class="tag">EVALUATION</div>
+      <div class="slide-num">09 / 16</div>
+
+      <div class="eyebrow">スケールで確認</div>
+      <div class="title">450M〜1.2B</div>
+      <div class="lead">複数規模（例：450M〜1.2B）と大規模トークン事前学習（最大100Bトークン）で評価し、従来のループ型やベースラインに対して検証ロスや下流タスクで優位性を報告しています。</div>
+
+      <div class="grid3" style="margin-top:18px;">
+        <div class="card">
+          <h4>モデル規模</h4>
+          <p>例：450M〜1.2B</p>
+        </div>
+        <div class="card">
+          <h4>学習トークン</h4>
+          <p>最大100Bトークン</p>
+        </div>
+        <div class="card">
+          <h4>成果</h4>
+          <p>検証ロス低下／下流で優位（reported）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 Additional numbers -->
+    <section class="slide" aria-label="numbers">
+      <div class="tag">NUMBERS</div>
+      <div class="slide-num">10 / 16</div>
+
+      <div class="eyebrow">訓練FLOPsも減る</div>
+      <div class="title">28.4%</div>
+      <div class="lead">Web要旨情報では、KVキャッシュ圧縮に加えてトレーニングFLOPsを28.4%削減し、検証NLLを下げたとされています。IsoFLOPsのスケーリング実験でも、複数の計算予算でベースライン3種より一貫して低い検証損失だった趣旨が示されています。</div>
+
+      <div class="grid2" style="margin-top:18px;">
+        <div class="card">
+          <h4>トレーニング</h4>
+          <p>FLOPs -28.4%（reported）</p>
+        </div>
+        <div class="card">
+          <h4>スケーリング</h4>
+          <p>IsoFLOPsで一貫した低損失（reported）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Distinction -->
+    <section class="slide" aria-label="distinction">
+      <div class="tag">DISTINCTION</div>
+      <div class="slide-num">11 / 16</div>
+
+      <div class="eyebrow">機能分業の理解</div>
+      <div class="title">Match / Refine</div>
+      <div class="lead">アテンションマッチング分析から、共有ベースがトークン依存の“検索（matching）”を担い、ステージが文脈に応じた“精密化（refinement）”を担うような機能分業が自発的に生じる、と理解されています。</div>
+
+      <div class="grid2" style="margin-top:18px;">
+        <div class="card">
+          <h4>Base = Matching</h4>
+          <p>ベースが検索（どこを参照するか）を支える</p>
+        </div>
+        <div class="card">
+          <h4>Stage = Refining</h4>
+          <p>ステージが文脈で精密化して補正する</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 Practical -->
+    <section class="slide" aria-label="practical">
+      <div class="tag">PRACTICAL</div>
+      <div class="slide-num">12 / 16</div>
+
+      <div class="eyebrow">導入前の確認</div>
+      <div class="title">再現性</div>
+      <div class="lead">KV圧縮率が再現できても、「速くなる」とは限りません。圧縮で削れるメモリに対し、潜在の射影や加算が計算をどれだけ増やすか、さらにデコード方式（貪欲/ビーム/ストリーミング等）とハード依存性も別途確認が必要です。</div>
+
+      <div class="grid3" style="margin-top:18px;">
+        <div class="card">
+          <h4>1 再現性</h4>
+          <p>KV圧縮率が設定でどれだけ維持されるか</p>
+        </div>
+        <div class="card">
+          <h4>2 総遅延</h4>
+          <p>レイテンシ改善が出るか（計算増も考慮）</p>
+        </div>
+        <div class="card">
+          <h4>3 品質</h4>
+          <p>長文整合性・幻覚・安全性への影響（追加評価）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 Closing + References slide -->
+    <section class="slide" aria-label="closing-references">
+      <div class="tag">CLOSING</div>
+      <div class="slide-num">13 / 16</div>
+
+      <div class="eyebrow">分解設計が鍵</div>
+      <div class="title">まとめ</div>
+      <div class="lead">TALAは、ループ型TransformerのKV肥大化を「共有ベース＋ステージ補正」という表現の再利用構造で抑えるアプローチです。診断→分解設計→大規模検証→機能分析の流れが示され、性能と効率の両立を狙う点が強みです。</div>
+
+      <div class="rule-h" aria-hidden="true"></div>
+
+      <div class="ref-list" aria-label="references">
+        <div class="ref-item">
+          <div class="k">References i</div>
+          <p class="v"><span style="color:var(--rust); font-weight:700;">TALA</span>（Token-Anchored Latent Attention）— ループ型TransformerのKVキャッシュ肥大化を共有潜在で抑える提案（要約情報ベース）</p>
+        </div>
+        <div class="ref-item">
+          <div class="k">References ii</div>
+          <p class="v">Web要旨情報（例：KV最大12×、Training FLOPs -28.4%、IsoFLOPsでの一貫した検証損失低下趣旨）</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.arxivdaily.com/papers/2611.39694" target="_blank" rel="noreferrer noopener">利用共享令牌潜在表示打破循环Transformer中的KV缓存瓶颈｜arXiv 2611.39694｜arXivDaily</a></h2>
+<p class="reference-note"># 利用共享令牌潜在表示打破循环Transformer中的KV缓存瓶颈
+Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents
+
+#…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://ar5iv.labs.arxiv.org/html/2611.39694" target="_blank" rel="noreferrer noopener">[2611.39694] Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents</a></h2>
+<p class="reference-note"># Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents
+Compared with vanilla looped Transfo…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2611.39694" target="_blank" rel="noreferrer noopener">Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents</a></h2>
+<p class="reference-note"># Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents
+At each layer execution, a compact s…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://arxiv.org/abs/2611.39694" target="_blank" rel="noreferrer noopener">[2611.39694] Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents</a></h2>
+<p class="reference-note"># Title:Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents
+Our key insight is that KV rep…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2611.39694v1" target="_blank" rel="noreferrer noopener">Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents</a></h2>
+<p class="reference-note"># Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents
+## Abstract
+Compared with vanilla lo…</p>
+</article>
+</div>
+</section>
+</body>
+</html>
