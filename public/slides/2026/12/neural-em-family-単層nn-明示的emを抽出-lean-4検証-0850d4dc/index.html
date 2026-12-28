@@ -1,0 +1,114 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Neural EM Family：単層NN→明示的EMを抽出（Lean 4検証）</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&amp;family=Noto+Serif+JP:wght@300;400;500;600&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root { --cream: #14110d; --paper: #1c1813; --ink: #f0e8d8; --ink-2: #d4ccbc; --ink-3: #948b7c; --rust: #e8814a; --rule: rgba(240, 232, 216, 0.10); }
+body { margin: 0; padding: 24px 0; color: var(--ink); background: var(--cream); }
+.slide { position: relative; background: var(--paper); color: var(--ink); padding: clamp(22px, 4.4vw, 56px) clamp(24px, 5.625vw, 72px); box-shadow: 0 24px 64px -24px #0009, inset 0 0 0 1px var(--rule); font: 400 22px/1.55 'Inter Tight', 'Noto Serif JP', serif; overflow-wrap: anywhere; }
+.slide-tag { color: var(--rust); font: 500 clamp(12px, 1.4vw, 17px)/1.3 'Inter Tight', 'Noto Serif JP', serif; letter-spacing: .08em; margin-bottom: .9em; }
+.slide-tag::before { content: ''; display: inline-block; width: 1em; border-top: 1px solid; margin: 0 .6em .24em 0; }
+.slide-num { position: absolute; right: clamp(24px, 5.625vw, 72px); top: clamp(22px, 4.4vw, 56px); color: var(--ink-3); font: italic 400 22px/1 'Cormorant Garamond', serif; }
+.slide h1, .slide h2 { margin: 0 0 .34em; font: 500 clamp(26px, 4.25vw, 54px)/1.21 'Cormorant Garamond', 'Noto Serif JP', serif; }
+.references-slide .reference-item { margin-top: .6em; }
+.references-slide .reference-item h2, .references-slide .reference-note { margin: 0; font: 400 17px/1.35 'Inter Tight', 'Noto Serif JP', serif; }
+.references-slide .reference-item a { color: var(--rust); }
+.slide.vvc-text-slide { overflow: visible; }
+.vvc-text-slide { --copy-size: clamp(16px, 1.8vw, 22px); --detail-gap: .8em; }
+.vvc-text-slide.vvc-compact { --copy-size: clamp(15px, 1.6vw, 20px); --detail-gap: .45em; }
+.vvc-compact h2 { font-size: clamp(24px, 3.35vw, 42px); }
+.vvc-copy { color: var(--ink-2); font: 400 var(--copy-size)/1.45 'Inter Tight', 'Noto Serif JP', serif; white-space: pre-line; }
+.vvc-copy p { margin: 0; }
+.vvc-details { display: grid; gap: var(--detail-gap); margin: .65em 0 0; padding: 0; }
+.vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+[data-vvc-chapter="summary"] .vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+ol.vvc-details { padding-left: 1.45em; list-style: lower-roman; }
+.vvc-detail { padding-top: .25em; border-top: 1px solid var(--rule); }
+.vvc-detail h3 { margin: 0; color: var(--ink); font-size: 1em; font-weight: 600; }
+.vvc-combined { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: .8em; }
+.vvc-combined > div + div { border-inline-start: 1px solid var(--rule); padding-inline-start: .8em; }
+.vvc-combined .vvc-copy > h3 { margin: 0 0 .35em; color: var(--ink); font-size: 1.35em; }
+</style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head><body><main class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+<section class="slide vvc-text-slide" data-vvc-chapter="pre-knowledge"><div class="slide-tag">前提</div><div class="slide-num">02 / 12</div><h2>テーマの背景</h2><div class="vvc-copy"><p>深層学習の勾配降下と、EMのE/Mステップが数式的に同型かを橋渡しする研究。損失勾配が責任度で重み付けされたEM勾配に一致することを狙う。</p><div class="vvc-details"><div class="vvc-detail"><h3>前提キーワード</h3><p>勾配降下法／EM（責任度responsibility・Eステップ・Mステップ）／Log-Sum-Exp／Fisherの恒等式／Lean 4による完全検証（sorry公理ゼロ）</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="summary"><div class="slide-tag">要約</div><div class="slide-num">03 / 12</div><h2>結論：Neural EMアーキテクチャは暗黙EMと同型</h2><div class="vvc-copy"><p>勾配降下で訓練される単層ニューラルネットは、損失の勾配が責任度重み付き“完全データEMの勾配”と一致するため、暗黙にEM更新則を実行する。さらにアーキテクチャ設計図から定常状態を解き、明示的EMクラスタリングを抽出する枠組みを提示し、Lean 4とfloat64実験で一致を確認したとされる。</p><div class="vvc-details"><div class="vvc-detail"><h3>中核主張</h3><p>勾配降下反復 ≒ 明示的EMの固定点同値性（Fisherの恒等式を介して理論化）。</p></div><div class="vvc-detail"><h3>抽出の到達点</h3><p>入力（ネット設計図）→対応する明示的EMクラスタリング（6段階のシンボリック変換）。</p></div><div class="vvc-detail"><h3>検証</h3><p>Lean 4パッケージ NeuralEMFamily（約3,800行・50定理・sorry公理ゼロ）＋float64数値実験で勾配降下と一致。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">04 / 12</div><h2>勾配降下の損失勾配＝EMの責任度重み付き完全データ勾配（暗黙EM）</h2><div class="vvc-copy"><p>「似ている」ではなく、EMの構造に一致する更新則が数学的に現れる点が核心。</p><div class="vvc-details"><div class="vvc-detail"><h3>要点</h3><p>責任度responsibility（潜在変数に対応する確率）で重み付けされた完全データEMの勾配と、ニューラルネットの損失勾配が同じ形になるとされる。</p></div><div class="vvc-detail"><h3>位置付け</h3><p>クラスタリング理論と深層学習最適化の統合を、観測ではなく証明レベルへ引き上げる。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">05 / 12</div><h2>アーキテクチャ設計図から“明示的EMアルゴリズム”を抽出（6段階）</h2><div class="vvc-copy"><p>入力→固定点→クラスタリング手法への対応を、シンボリック変換として作る枠組み。</p><div class="vvc-details"><div class="vvc-detail"><h3>変換の性格</h3><p>ネット設計図を入力として、定常状態（固定点方程式）を直接解くことで対応するEM手法を生成する。</p></div><div class="vvc-detail"><h3>設計価値</h3><p>説明に留まらず、設計指針や自動導出に繋がる可能性を示す。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">06 / 12</div><h2>クラスタリングを分類（次元・損失ノルム・正則化の3軸）</h2><div class="vvc-copy"><p>タクソノミーで既存手法の回収と、新規“明示的EMアルゴリズム”の導出を整理する。</p><div class="vvc-details"><div class="vvc-detail"><h3>分類軸</h3><p>次元／損失ノルム（L2対L1）／正則化（InfoMax正則化等）。</p></div><div class="vvc-detail"><h3>導出の例</h3><p>既存（例：ソフトK平均法）を回収しつつ、ソフトK線・ソフトK部分空間・ソフトK平面・K-ファクターズ等を導出したとされる。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">07 / 12</div><h2>Lean 4（sorry公理ゼロ）とfloat64実験で一致を確認</h2><div class="vvc-copy"><p>機械検証＋数値実験により、理論主張の信頼性を複層的に補強する。</p><div class="vvc-details"><div class="vvc-detail"><h3>機械検証</h3><p>NeuralEMFamily（Lean 4）で厳密化し、sorry公理ゼロとされる。</p></div><div class="vvc-detail"><h3>数値実験</h3><p>float64の数値実験で勾配降下法と“完全な精度で一致”と述べられている。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="faq"><div class="slide-tag">疑問</div><div class="slide-num">08 / 12</div><h2>疑問：要点の理解に必要な3つの質問</h2><div class="vvc-copy"><p>要約に基づく重要Q&amp;Aを短くまとめる。</p><div class="vvc-details"><div class="vvc-detail"><h3>Q1.「暗黙EM」とは具体的に何が“暗黙”なのですか？</h3><p>勾配降下を行うだけで、潜在変数に対応する責任度で重み付けされたEMの勾配計算と同じ形が最適化に現れるため。Eステップ/Mステップを明示実装しなくても、数式構造が一致するという意味。</p></div><div class="vvc-detail"><h3>Q2. Fisherの恒等式はなぜ重要ですか？</h3><p>Log-Sum-Exp型損失の勾配を、責任度（ソフトマックス）の重み付け構造へ変形する鍵になるため。これにより“勾配降下”と“EM”が同じ更新ルールへ結び付くとされる。</p></div><div class="vvc-detail"><h3>Q5. float64の数値実験で一致したとは常に完全一致の意味ですか？</h3><p>要約では“完全な精度で一致”とあるが、初期値・データ分布・正則化・収束基準など条件が不明。数値誤差は条件依存なので、再現性や一致指標を本文で確認が必要。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">09 / 12</div><h2>見立て（AIの意見）：理論同値の筋は強いが、適用範囲は要本文確認</h2><div class="vvc-copy"><p>本入力からは、勾配降下をEMの勾配構造へ結び付け、そこから明示的アルゴリズムを抽出し、Lean 4と数値実験で補強する点が特に強いと見える。</p><div class="vvc-details"><div class="vvc-detail"><h3>強み（意見）</h3><p>数学的同値性を機械検証で固める姿勢は、証明の穴問題を軽減し得る。</p></div><div class="vvc-detail"><h3>注意点（意見）</h3><p>要約のみでは、アーキテクチャの一般性（活性化・損失形・必須仮定）や、新規EMの有効条件（計算量・収束・局所解・頑健性）が読み取りにくい。“完全な精度で一致”の誤差許容や実験条件も不明。</p></div></div></div></section>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">10 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2612.33843" target="_blank" rel="noreferrer noopener">Converting Neural Architectures to Clustering Algorithms</a></h2>
+<p class="reference-note"># arXiv:2612.33843v1 [cs.LG] 21 Dec 2026
+When a neural layer scores an input by negated distance or similarity to K lear…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://arxiv.org/abs/2612.33843" target="_blank" rel="noreferrer noopener">[2612.33843] Converting Neural Architectures to Clustering Algorithms</a></h2>
+<p class="reference-note"># Computer Science &amp;gt; Machine Learning
+\[Submitted on 21 Dec 2026]
+
+# Title:Converting Neural Architectures to Cluster…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">11 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/html/2612.33843v1" target="_blank" rel="noreferrer noopener">Converting Neural Architectures to Clustering Algorithms</a></h2>
+<p class="reference-note"># Converting Neural Architectures to Clustering Algorithms
+## 1 Introduction
+When a neural layer scores an input by nega…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://m0rtzz.github.io/paper-notes/ICML2025/optimization/learning_mixtures_of_experts_with_em_a_mirror_descent_perspective" target="_blank" rel="noreferrer noopener">[论文解读] Learning Mixtures of Experts with EM: A Mirror Descent Perspective</a></h2>
+<p class="reference-note"># Learning Mixtures of Experts with EM: A Mirror Descent Perspective¶
+## 研究背景与动机¶
+现有痛点： - 现代 MoE 模型通常用梯度下降（GD）训练门控函数和专家，…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2512.24780" target="_blank" rel="noreferrer noopener">Gradient Descent as Implicit EM in Distance-Based Neural Models</a></h2>
+<p class="reference-note"># Gradient Descent as Implicit EM in Distance-Based Neural Models
+These phenomena appear across architectures—in attenti…</p>
+</article>
+</div>
+</section>
+</main></body></html>
