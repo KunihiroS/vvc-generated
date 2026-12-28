@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anubis（PoW）とCAPTCHAの比較：ボット抑止の仕組み</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Noto Serif JP", serif;
+    }
+
+    .deck{
+      width: min(1120px, calc(100vw - 48px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slide{
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      background: var(--paper);
+      border-radius: 6px;
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+      padding: 56px 72px;
+      border: 20px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .topline{
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 18px;
+      height: 1px;
+      background: var(--rule);
+    }
+
+    .slide-tag{
+      font-family: "Cormorant Garamond", serif;
+      position: absolute;
+      left: 28px;
+      top: 22px;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      color: var(--rust);
+      text-transform: uppercase;
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .slide-num{
+      position: absolute;
+      right: 28px;
+      top: 22px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 18px;
+      color: var(--ink-2);
+      font-style: italic;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      margin: 0 0 10px 0;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .eyebrow::before{
+      content: "";
+      width: 42px;
+      height: 2px;
+      background: rgba(232, 129, 74, 0.75);
+      display: inline-block;
+      transform: translateY(-4px);
+    }
+
+    .title{
+      margin: 0;
+      font-size: 72px;
+      line-height: 1.02;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      font-style: italic;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .title .jp-strong{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 600;
+      font-style: normal;
+      font-size: 0.95em;
+    }
+
+    .lead{
+      margin-top: 14px;
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+    }
+
+    .content{
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .grid{
+      display: grid;
+      gap: 14px;
+      width: 100%;
+    }
+    .grid.two{ grid-template-columns: 1fr 1fr; }
+    .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+
+    .card{
+      border: 1px solid var(--rule-strong);
+      border-radius: 10px;
+      padding: 14px 14px;
+      background: rgba(0,0,0,0.08);
+    }
+
+    .label{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans JP", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .card p{
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .mini{
+      font-size: 18px !important;
+      color: var(--ink-2) !important;
+    }
+
+    .codebox{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      background: rgba(0,0,0,0.18);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 12px 12px;
+      overflow: hidden;
+    }
+
+    .table{
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 10px;
+    }
+    .table td, .table th{
+      border: 1px solid var(--rule);
+      padding: 12px 12px;
+      vertical-align: top;
+    }
+    .table th{
+      font-family: "Inter Tight", system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans JP", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .table td{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .refs{
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ref{
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.45;
+      background: rgba(0,0,0,0.08);
+    }
+    a{ color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(240,232,216,0.35); }
+    a:hover{ border-bottom-color: rgba(240,232,216,0.8); }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- 1: COVER -->
+    <section class="slide" aria-label="Slide 1">
+      <div class="topline"></div>
+      <div class="slide-tag">cover</div>
+      <div class="slide-num">02 / 17</div>
+
+      <div class="eyebrow">ボット抑止の要点</div>
+      <h1 class="title">Anubis <span class="jp-strong">PoW</span> 解説</h1>
+      <div class="lead">
+        従来のCAPTCHAではなく、端末の計算（Proof-of-Work）でアクセスを許可する仕組みを、CAPTCHAとの違いとともに整理します。
+      </div>
+
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <div class="label">一言要約</div>
+            <p>CAPTCHAの「解かせる」から、PoWの「計算させる」へ。</p>
+          </div>
+          <div class="card">
+            <div class="label">見る観点</div>
+            <p class="mini">効果（抑止）／運用（難易度）／懸念（Cookie）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2: PROBLEM -->
+    <section class="slide" aria-label="Slide 2">
+      <div class="topline"></div>
+      <div class="slide-tag">problem</div>
+      <div class="slide-num">03 / 17</div>
+
+      <div class="eyebrow">CAPTCHAの限界</div>
+      <h1 class="title">突破される<span class="jp-strong">現実</span></h1>
+      <div class="lead">
+        CAPTCHAは人間らしさを判定しますが、学習・攻略が進むことで突破されやすくなり、運用負荷やプライバシー懸念も残ります。
+      </div>
+
+      <div class="content">
+        <div class="grid three">
+          <div class="card">
+            <div class="label">ユーザー負担</div>
+            <p>認知タスク（画像選択・理解）が必要。</p>
+          </div>
+          <div class="card">
+            <div class="label">攻撃側の進化</div>
+            <p>機械学習で攻略が進む可能性。</p>
+          </div>
+          <div class="card">
+            <div class="label">運用の摩擦</div>
+            <p>難易度調整・再挑戦で体験が揺れる。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3: METAPHOR -->
+    <section class="slide" aria-label="Slide 3">
+      <div class="topline"></div>
+      <div class="slide-tag">metaphor</div>
+      <div class="slide-num">04 / 17</div>
+
+      <div class="eyebrow">コストを課す</div>
+      <h1 class="title">検問を<span class="jp-strong">計算</span>に</h1>
+      <div class="lead">
+        Anubisは人にパズルを解かせず、端末に暗号学的な計算（PoW）をさせて、ボットの「採算」を崩します。
+      </div>
+
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <div class="label">CAPTCHA</div>
+            <p>人間は解けるが、ボットも突破しうる。</p>
+          </div>
+          <div class="card">
+            <div class="label">PoW（Anubis）</div>
+            <p>端末は計算する／ボットは回すほど高コスト。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: ARCHITECTURE -->
+    <section class="slide" aria-label="Slide 4">
+      <div class="topline"></div>
+      <div class="slide-tag">architecture</div>
+      <div class="slide-num">05 / 17</div>
+
+      <div class="eyebrow">仕組みの流れ</div>
+      <h1 class="title">PoW<span class="jp-strong">（SHA-256）</span></h1>
+      <div class="lead">
+        サーバがランダムなチャレンジを出し、クライアントはnonceをブルートフォースしてSHA-256ハッシュが条件（例：先頭ゼロが5個）を満たす必要があります。
+      </div>
+
+      <div class="content">
+        <div class="grid three">
+          <div class="card">
+            <div class="label">i. チャレンジ</div>
+            <p>乱数（チャレンジ文字列）を発行。</p>
+          </div>
+          <div class="card">
+            <div class="label">ii.探索</div>
+            <p>nonceを総当たりしハッシュを計算。</p>
+          </div>
+          <div class="card">
+            <div class="label">iii. 検証</div>
+            <p>条件を満たす解（ハッシュ）だけ通過。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5: ENUMERATION -->
+    <section class="slide" aria-label="Slide 5">
+      <div class="topline"></div>
+      <div class="slide-tag">enumeration</div>
+      <div class="slide-num">06 / 17</div>
+
+      <div class="eyebrow">難易度の調整</div>
+      <h1 class="title">先頭ゼロ<span class="jp-strong">数</span></h1>
+      <div class="lead">
+        ハッシュ条件を満たすまでの探索回数が増減するよう、先頭ゼロ数などの難易度をサーバ側で調整し、抑止強度を運用します。
+      </div>
+
+      <div class="content">
+        <table class="table" role="table" aria-label="Difficulty control table">
+          <thead>
+            <tr>
+              <th style="width: 22%">観点</th>
+              <th style="width: 38%">上げると</th>
+              <th style="width: 40%">下げると</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span style="font-style: italic; color: var(--rust);">i</span> 計算コスト</td>
+              <td>ボットの試行回数が増える。</td>
+              <td>正規ユーザーの待ちが短くなる。</td>
+            </tr>
+            <tr>
+              <td><span style="font-style: italic; color: var(--rust);">ii</span> 効果</td>
+              <td>抑止が強くなる。</td>
+              <td>突破リスクが上がる。</td>
+            </tr>
+            <tr>
+              <td><span style="font-style: italic; color: var(--rust);">iii</span> 体験</td>
+              <td>端末負荷で体験が悪化し得る。</td>
+              <td>体験は安定しやすい。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6: COMPARISON -->
+    <section class="slide" aria-label="Slide 6">
+      <div class="topline"></div>
+      <div class="slide-tag">comparison</div>
+      <div class="slide-num">07 / 17</div>
+
+      <div class="eyebrow">CAPTCHA vs PoW</div>
+      <h1 class="title">判定の<span class="jp-strong">種類</span></h1>
+      <div class="lead">
+        CAPTCHAは認知タスクで人間性を推定することが多いのに対し、Anubisは暗号学的計算の“通過”でアクセス可否を決めます。
+      </div>
+
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <div class="label">CAPTCHA</div>
+            <p>画像・文章などを解かせる（人間向けの課題）。</p>
+            <p class="mini">近年は学習/攻略で突破が進むことがある。</p>
+          </div>
+          <div class="card">
+            <div class="label">Anubis（PoW）</div>
+            <p>SHA-256の条件を満たすまで計算させる。</p>
+            <p class="mini">ボットには計算コストが積み上がる。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7: EVIDENCE -->
+    <section class="slide" aria-label="Slide 7">
+      <div class="topline"></div>
+      <div class="slide-tag">evidence</div>
+      <div class="slide-num">08 / 17</div>
+
+      <div class="eyebrow">Linux事例の数字</div>
+      <h1 class="title">完全遮断<span class="jp-strong">ではない</span></h1>
+      <div class="lead">
+        git.kernel.org での導入例では、難易度を上げても一部ボットは通過しつつ、日次の大量リクエスト中に「疑わしいアクセス」を大きくブロックできたとされます。
+      </div>
+
+      <div class="content">
+        <div class="grid three">
+          <div class="card">
+            <div class="label">全体</div>
+            <p>約600万/日リクエスト。</p>
+          </div>
+          <div class="card">
+            <div class="label">通過</div>
+            <p>約210万（33.6%）通過の見積もり。</p>
+          </div>
+          <div class="card">
+            <div class="label">実ユーザー</div>
+            <p>約11.7万 と推定。</p>
+          </div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="codebox">
+          要旨：<span style="color: var(--ink);">抑止の第一防衛線</span>として、ボットの流量とサーバ負荷を下げる位置づけ。
+        </div>
+      </div>
+    </section>
+
+    <!-- 8: DISTINCTION -->
+    <section class="slide" aria-label="Slide 8">
+      <div class="topline"></div>
+      <div class="slide-tag">distinction</div>
+      <div class="slide-num">09 / 17</div>
+
+      <div class="eyebrow">「万能」ではない</div>
+      <h1 class="title">多層防御<span class="jp-strong">の一部</span></h1>
+      <div class="lead">
+        PoWは時間とともに最適化され得るため、他の対策（IP制限、レート制限、WAF、bot判定など）と組み合わせて効果を維持する前提が重要です。
+      </div>
+
+      <div class="content">
+        <div class="grid three">
+          <div class="card">
+            <div class="label">Anubisの役割</div>
+            <p>攻撃者の“コスト”を増やす。</p>
+          </div>
+          <div class="card">
+            <div class="label">限界</div>
+            <p>一部は突破し得る。</p>
+          </div>
+          <div class="card">
+            <div class="label">前提</div>
+            <p>運用×他対策の組み合わせ。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9: DISTINCTION -->
+    <section class="slide" aria-label="Slide 9">
+      <div class="topline"></div>
+      <div class="slide-tag">distinction</div>
+      <div class="slide-num">10 / 17</div>
+
+      <div class="eyebrow">懸念の核心</div>
+      <h1 class="title">Cookie<span class="jp-strong">で検証</span></h1>
+      <div class="lead">
+        記述では、PoWの解答検証にCookieを用いるため、保存内容や設計次第で個別デバイス追跡につながり得るという批判があります。
+      </div>
+
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <div class="label">狙い（技術）</div>
+            <p>解答（計算結果）を保持して検証する。</p>
+            <p class="mini">例：署名トークンとして保存する設計が言及される。</p>
+          </div>
+          <div class="card">
+            <div class="label">懸念（倫理/運用）</div>
+            <p>保存粒度・期間が追跡の実質になり得る。</p>
+            <p class="mini">Cookie無効時の挙動も問題になり得る。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10: PROCESS -->
+    <section class="slide" aria-label="Slide 10">
+      <div class="topline"></div>
+      <div class="slide-tag">process</div>
+      <div class="slide-num">11 / 17</div>
+
+      <div class="eyebrow">評価の手順</div>
+      <h1 class="title">導入前に<span class="jp-strong">確認</span></h1>
+      <div class="lead">
+        有効性とプライバシー影響はトレードオフになり得るため、Cookie仕様・無効化時の挙動・難易度運用をセットで確認する必要があります。
+      </div>
+
+      <div class="content">
+        <div class="grid three">
+          <div class="card">
+            <div class="label">i. Cookie仕様</div>
+            <p>保存値、期間、暗号化有無、用途。</p>
+          </div>
+          <div class="card">
+            <div class="label">ii. 無効化時</div>
+            <p>アクセス可否・エラーの種類・救済策。</p>
+          </div>
+          <div class="card">
+            <div class="label">iii. 体験設計</div>
+            <p>難易度段階、タイムアウト、JS依存。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11: EVIDENCE -->
+    <section class="slide" aria-label="Slide 11">
+      <div class="topline"></div>
+      <div class="slide-tag">evidence</div>
+      <div class="slide-num">12 / 17</div>
+
+      <div class="eyebrow">結論（賛否の軸）</div>
+      <h1 class="title">合理的だが<span class="jp-strong">慎重に</span></h1>
+      <div class="lead">
+        AnubisはCAPTCHA疲労を減らしつつボットの経済性を悪化させる選択肢になり得ますが、端末負荷とCookieによる個別化リスクの検討が不可欠です。
+      </div>
+
+      <div class="content">
+        <div class="grid two">
+          <div class="card">
+            <div class="label">期待できる点</div>
+            <p>計算コストで抑止し、認知パズルより突破にくい方向性。</p>
+            <p class="mini">運用の難易度調整で強度を変えられる。</p>
+          </div>
+          <div class="card">
+            <div class="label">注意点</div>
+            <p>正規ユーザーの体験悪化（低性能端末、遅延、JS依存）。</p>
+            <p class="mini">Cookie設計次第で追跡・回避不能に近づく懸念。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12: REFERENCES -->
+    <section class="slide" aria-label="References slide">
+      <div class="topline"></div>
+      <div class="slide-tag">references</div>
+      <div class="slide-num">13 / 17</div>
+
+      <div class="eyebrow">参考情報</div>
+      <h1 class="title">Sources</h1>
+      <div class="lead">
+        ここでは本稿の要約に関係する典型的な参照先のカテゴリを挙げます（原文の確認が推奨です）。
+      </div>
+
+      <div class="content">
+        <div class="refs">
+          <div class="ref">
+            <span class="label" style="margin-bottom:8px; display:block;">Anubis（PoW方式）</span>
+            <a href="https://git.kernel.org/" target="_blank" rel="noopener">git.kernel.org（Anubis導入事例として言及される領域）</a>
+            <div class="mini">SHA-256ベースPoW、難易度調整、Cookie検証に関する情報が集約されがちです。</div>
+          </div>
+          <div class="ref">
+            <span class="label" style="margin-bottom:8px; display:block;">PoW設計の前提</span>
+            <a href="https://en.wikipedia.org/wiki/Proof_of_work" target="_blank" rel="noopener">Proof of Work（PoW）概要</a>
+            <div class="mini">本質は「計算労力の証明」であり、暗号資産とは目的が別である点に注意。</div>
+          </div>
+          <div class="ref">
+            <span class="label" style="margin-bottom:8px; display:block;">暗号ハッシュ</span>
+            <a href="https://en.wikipedia.org/wiki/SHA-2" target="_blank" rel="noopener">SHA-256（SHA-2系）</a>
+            <div class="mini">条件（先頭ゼロ数など）を満たすまでnonce探索する考え方の土台。</div>
+          </div>
+          <div class="ref">
+            <span class="label" style="margin-bottom:8px; display:block;">プライバシー/運用</span>
+            <a href="https://en.wikipedia.org/wiki/HTTP_cookie" target="_blank" rel="noopener">HTTP Cookie</a>
+            <div class="mini">Cookie設計（保存期間・内容・第三者共有）により追跡性が変わります。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://techbytes.app/posts/the-anime-girl-blocking-bots-from-websites" target="_blank" rel="noreferrer noopener">The anime girl blocking bots from websites | Tech Bytes</a></h2>
+<p class="reference-note"># The anime girl blocking bots from websites
+Anubis uses an open-source SHA-256 Proof-of-Work browser puzzle to block ov…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://tobemagic.github.io/ai-magician-blog/posts/2026/08/31/linux%E5%86%85%E6%A0%B8%E5%AE%98%E7%BD%91%E8%A2%ABai%E7%88%AC%E8%99%AB%E6%94%BB%E9%99%B7%E6%AF%8F%E5%A4%A9600%E4%B8%87%E6%AC%A1%E8%AF%B7%E6%B1%8220%E7%AE%97%E5%8A%9B%E5%96%82%E4%BA%86%E6%A8%A1%E5%9E%8B" target="_blank" rel="noreferrer noopener">Linux内核官网被AI爬虫攻陷：每天600万次请求，20%算力喂了模型 | AI Magician</a></h2>
+<p class="reference-note"># 最蠢的抓取方式，最高效的成本
+## 不克隆仓库，非要逐个渲染HTML
+SourceHut 创始人 Drew DeVault 在《请不要再当着我的面把你们的成本转嫁给我了》一文中也表达了类似困境——他每周要花 20% 到 100% 的时间…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://blog.crawlex.net/blog/proof-of-work-anti-bot" target="_blank" rel="noreferrer noopener">The proof-of-work renaissance: how Kasada, hCaptcha, and Anubis use compute as a tax</a></h2>
+<p class="reference-note"># The proof-of-work renaissance: how Kasada, hCaptcha, and Anubis use compute as a tax
+## Anubis: proof-of-work against …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit?id=09a93c1df3eafa43bcdfd7bf837c574911f12f55" target="_blank" rel="noreferrer noopener">https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=09a93c1df3eafa43bcdfd7bf837c574911f12f55</a></h2>
+<p class="reference-note">Making sure you&#39;re not a bot!
+
+Making sure you&#39;re not a bot!
+
+Image 1Image 2
+Loading...
+
+Why am I seeing this?
+You are s…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">17 / 17</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://insanai.github.io/sibuna/book/prior-art.html" target="_blank" rel="noreferrer noopener">Part II: Prior Art and the Design Space - The Sibuna Book 1.0.0-rc.7 documentation</a></h2>
+<p class="reference-note"># Part II: Prior Art and the Design Space¶
+## Feature Comparison¶
+| ¶ |  |  |  |  |
+|---|---|---|---|---|
+| Feature | Si…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
