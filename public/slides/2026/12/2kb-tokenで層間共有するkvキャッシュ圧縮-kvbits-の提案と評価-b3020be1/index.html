@@ -1,0 +1,117 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2KB Tokenで層間共有するKVキャッシュ圧縮「KVBits」の提案と評価（arXiv:2612.40502v2）</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&amp;family=Noto+Serif+JP:wght@300;400;500;600&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root { --cream: #14110d; --paper: #1c1813; --ink: #f0e8d8; --ink-2: #d4ccbc; --ink-3: #948b7c; --rust: #e8814a; --rule: rgba(240, 232, 216, 0.10); }
+body { margin: 0; padding: 24px 0; color: var(--ink); background: var(--cream); }
+.slide { position: relative; background: var(--paper); color: var(--ink); padding: clamp(22px, 4.4vw, 56px) clamp(24px, 5.625vw, 72px); box-shadow: 0 24px 64px -24px #0009, inset 0 0 0 1px var(--rule); font: 400 22px/1.55 'Inter Tight', 'Noto Serif JP', serif; overflow-wrap: anywhere; }
+.slide-tag { color: var(--rust); font: 500 clamp(12px, 1.4vw, 17px)/1.3 'Inter Tight', 'Noto Serif JP', serif; letter-spacing: .08em; margin-bottom: .9em; }
+.slide-tag::before { content: ''; display: inline-block; width: 1em; border-top: 1px solid; margin: 0 .6em .24em 0; }
+.slide-num { position: absolute; right: clamp(24px, 5.625vw, 72px); top: clamp(22px, 4.4vw, 56px); color: var(--ink-3); font: italic 400 22px/1 'Cormorant Garamond', serif; }
+.slide h1, .slide h2 { margin: 0 0 .34em; font: 500 clamp(26px, 4.25vw, 54px)/1.21 'Cormorant Garamond', 'Noto Serif JP', serif; }
+.references-slide .reference-item { margin-top: .6em; }
+.references-slide .reference-item h2, .references-slide .reference-note { margin: 0; font: 400 17px/1.35 'Inter Tight', 'Noto Serif JP', serif; }
+.references-slide .reference-item a { color: var(--rust); }
+.slide.vvc-text-slide { overflow: visible; }
+@media (max-width: 768px) {
+  /* Keep the 16:9 frame without hiding copy when the viewport is narrow. */
+  .slide.vvc-text-slide { overflow: auto; }
+}
+.vvc-text-slide { --copy-size: clamp(16px, 1.8vw, 22px); --detail-gap: .8em; }
+.vvc-text-slide.vvc-compact { --copy-size: clamp(15px, 1.6vw, 20px); --detail-gap: .45em; }
+.vvc-compact h2 { font-size: clamp(24px, 3.35vw, 42px); }
+.vvc-copy { color: var(--ink-2); font: 400 var(--copy-size)/1.45 'Inter Tight', 'Noto Serif JP', serif; white-space: pre-line; }
+.vvc-copy p { margin: 0; }
+.vvc-details { display: grid; gap: var(--detail-gap); margin: .65em 0 0; padding: 0; }
+.vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+[data-vvc-chapter="summary"] .vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+ol.vvc-details { padding-left: 1.45em; list-style: lower-roman; }
+.vvc-detail { padding-top: .25em; border-top: 1px solid var(--rule); }
+.vvc-detail h3 { margin: 0; color: var(--ink); font-size: 1em; font-weight: 600; }
+.vvc-combined { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: .8em; }
+.vvc-combined > div + div { border-inline-start: 1px solid var(--rule); padding-inline-start: .8em; }
+.vvc-combined .vvc-copy > h3 { margin: 0 0 .35em; color: var(--ink); font-size: 1.35em; }
+</style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head><body><main class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="pre-knowledge"><div class="slide-tag">前提</div><div class="slide-num">02 / 09</div><h2>KVキャッシュとボトルネック</h2><div class="vvc-copy"><p>LLMの推論では過去トークンのKey/Valueを各層で参照する。文脈が長いほどKVキャッシュが増え、GPUメモリとメモリ転送が律速になりやすい。</p><div class="vvc-details"><div class="vvc-detail"><h3>必要な前提</h3><p>KVキャッシュは各トークンごとにKey（検索目印）とValue（参照情報）を、モデルの各層ごとに保存する仕組み。</p></div><div class="vvc-detail"><h3>既存対策（参考）</h3><p>量子化や削除・退避などでメモリ削減・転送削減を狙うが、本入力は別発想のKVBitsを要約する。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="summary"><div class="slide-tag">要約</div><div class="slide-num">03 / 09</div><h2>共有符号＋ゼロ・マテリアライゼーションでKVを層間圧縮</h2><div class="vvc-copy"><p>KVBitsは、全層のKVキャッシュを層別に保持せず小さな共有符号（4-bit×4096次元＝合計2,048バイト）へ変換して保存する。注意計算では復号して全KV配列を再構築せず、線形性で計算順序を組み替える。</p><div class="vvc-details vvc-grid"><div class="vvc-detail"><h3>Keyの工夫</h3><p>RoPE由来で予測可能な平均成分をKeyから取り除き、注意スコア計算で式として加え戻す設計。</p></div><div class="vvc-detail"><h3>精度とコストの配分</h3><p>先頭付近や直近領域はbf16で保持し、その他を16個ずつ圧縮するなどバランスを取る。</p></div><div class="vvc-detail"><h3>効率化の肝</h3><p>復号展開してbf16のKey/Value配列を作る素朴な流れを避け、共有符号から注意重みを得て集約後にValue側変換を一度適用する（ゼロ・マテリアライゼーション）。</p></div><div class="vvc-detail"><h3>結論の含意</h3><p>長文ベンチマークで平均スコアは概ね維持し、条件によって速度や総スループット改善を報告。ただし圧縮は非可逆で、出力分布の完全一致は保証されない。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">04 / 09</div><h2>核となる5つのポイント</h2><div class="vvc-copy"><p>KVBitsは「層間共有符号」と「注意計算への組み込み（復号展開回避）」を同時に狙い、圧縮率だけでなく推論効率にも踏み込む。</p><div class="vvc-details"><div class="vvc-detail"><h3>1</h3><p>従来の層別KV量子化をやめ、全層情報を「1つの層間共有符号」に統合して2KB級の圧縮へつなげる発想。</p></div><div class="vvc-detail"><h3>2</h3><p>RoPE由来の位置依存成分の平均成分をKeyから分離し、共有符号へ詰め込むべき変動部分を整理して圧縮効率を上げる。</p></div><div class="vvc-detail"><h3>3</h3><p>保存領域を共通＋層局所に分け、各層は全4,096次元のうち合計1,536次元（8分の3）だけ参照する設計。速度は「論理読み出し量」の比較であり、最終スピードが常に比例とは限らない。</p></div><div class="vvc-detail"><h3>4</h3><p>ゼロ・マテリアライゼーションで、復号してbf16の大規模展開配列を作ってから注意計算する流れを回避する。</p></div><div class="vvc-detail"><h3>5</h3><p>非可逆ゆえ、元bf16キャッシュと同じ出力分布になる保証はなく、品質は位置や領域保持（直近bf16量）など条件依存。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="faq"><div class="slide-tag">疑問</div><div class="slide-num">05 / 09</div><h2>よくある疑問：再現性・2KB意味・ゼロ・参照設計</h2><div class="vvc-copy"><p>圧縮の可逆性、2KBの解釈、ゼロ・マテリアライゼーションの回避内容、共有符号の参照設計が論点。</p><div class="vvc-details"><div class="vvc-detail"><h3>Q1. KVキャッシュを圧縮して推論結果は同じになる？</h3><p>非可逆圧縮のため、符号化・復号の損失で出力分布の完全一致保証はない。要約では平均スコアは概ね維持とされるが、条件次第で変動し得る。</p></div><div class="vvc-detail"><h3>Q2. 「2KB/トークン」は平均メモリ使用量そのもの？</h3><p>先頭4トークンや直近128トークンはbf16保持で、非圧縮部分や符号化・復号パラメータもあるため、2KBは符号本体の説明であり平均総メモリと一致しない可能性がある。</p></div><div class="vvc-detail"><h3>Q3. ゼロ・マテリアライゼーションで具体的に何を避ける？</h3><p>圧縮符号を復号して各過去トークン・各層のKey/Valueをbf16配列として展開する手順を回避し、大規模復元配列を作らないことを狙う（ただし4ビットをGPUで扱う処理自体はあるとされる）。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">06 / 09</div><h2>見立て（AIの意見）：計算グラフ統合が強み、ただし定量根拠の追跡が必要</h2><div class="vvc-copy"><p>KVBitsは「圧縮」だけでなく「注意計算の計算グラフに自然に組み込む」点まで踏み込めている可能性があり、実効効率改善の筋がある。とはいえ、ボトルネック分解や再現性の情報不足から、効果は実装・条件依存で要検証。</p><div class="vvc-details"><div class="vvc-detail"><h3>強み（意見）</h3><p>層間共有符号・参照領域設計・ゼロ・マテリアライゼーションの三段の工夫が、メモリだけでなく実行効率にも同時に効く可能性を示す点が重要。</p></div><div class="vvc-detail"><h3>懸念（意見）</h3><p>どの速度改善が帯域・カーネル計算・GPU実装・メモリアクセスパターン由来かが要約だけでは定量追跡できない。非可逆ゆえ、特定の長さ・位置・タスクで劣化が出る可能性もある。</p></div><div class="vvc-detail"><h3>限界（意見）</h3><p>「2KB/トークン」は見かけ目標で、総メモリは非圧縮部分やパラメータに左右され得る。モデル種・コンテキスト長・バッチサイズ・ハードウェア世代で効果が変動し得る前提で再検証が必要。</p></div><div class="vvc-detail"><h3>追加で不足（意見）</h3><p>学習の追加学習情報（データ量・手法・コスト・汎用性）や、実験設定（バッチサイズ、GPU種、実装カーネル、比較対象詳細）が要約から不明で、再現性・汎用性判断が難しい。</p></div></div></div></section>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">07 / 09</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://ai-systems-engineering.com/en/posts/model-advanced-cross-layer-kv" target="_blank" rel="noreferrer noopener">Cross-Layer KV Sharing: Reusing Keys and Values from Earlier Layers | AI Systems Engineering</a></h2>
+<p class="reference-note"># Cross-Layer KV Sharing: Reusing Keys and Values from Earlier Layers
+## Sharing KV previously stored per layer
+A stores…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://bojieli.github.io/ai-infra-book/zh-tw/chapter02.html" target="_blank" rel="noreferrer noopener">2. 模型架構 - 深入理解 AI Infra：量化分析與系統設計</a></h2>
+<p class="reference-note"># 第 2 章 模型架構¶
+## 2.3 上下文狀態表示與存取機制¶
+### 2.3.6 每個 token 存多少，每次 decode 讀多少¶
+長上下文的成本還取決於同一段資訊在多少層中重複儲存。V4.1 的技術報告直接把 HBM、SSD…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">08 / 09</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://m0rtzz.github.io/paper-notes/ICML2026/model_compression/xkv_cross-layer_kv-cache_compression_via_aligned_singular_vector_extraction" target="_blank" rel="noreferrer noopener">[论文解读] xKV: Cross-Layer KV-Cache Compression via Aligned Singular Vector Extraction</a></h2>
+<p class="reference-note"># xKV: Cross-Layer KV-Cache Compression via Aligned Singular Vector Extraction¶
+## 研究背景与动机¶
+切入角度：论文用 CKA 检查不同层 KV-cache …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://bojieli.github.io/ai-infra-book/zh-tw/chapter06.html" target="_blank" rel="noreferrer noopener">6. 超節點 - 深入理解 AI Infra：量化分析與系統設計</a></h2>
+<p class="reference-note"># 第 6 章 超節點¶
+## 6.2 六種並行方式¶
+### 6.2.2 張量並行：切分一層內的矩陣¶
+但有些模型採用了新型注意力機制，可以減少長上下文下的 KV 儲存需求。KV 容量由注意力設計決定：層數、KV 頭數和頭維，以及各層是否…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">09 / 09</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://0h-n0.github.io/posts/paper-2406-02069" target="_blank" rel="noreferrer noopener">論文解説: PyramidKV — 層別適応型KVキャッシュ圧縮 | 0h-n0 TechBLog</a></h2>
+<p class="reference-note"># 背景と動機（Background &amp; Motivation）
+LLMの推論時、過去のトークンのKey-Value（KV）ペアをキャッシュすることでアテンション計算の再計算を回避する。しかし、コンテキスト長の増大に伴いKVキャッシュのメモ…</p>
+</article>
+</div>
+</section>
+</main></body></html>
