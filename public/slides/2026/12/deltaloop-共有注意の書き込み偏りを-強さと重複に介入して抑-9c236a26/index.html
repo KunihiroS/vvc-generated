@@ -1,0 +1,119 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DeltaLoop：共有注意の書き込み偏りを、強さと重複に介入して抑える</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&amp;family=Noto+Serif+JP:wght@300;400;500;600&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root { --cream: #14110d; --paper: #1c1813; --ink: #f0e8d8; --ink-2: #d4ccbc; --ink-3: #948b7c; --rust: #e8814a; --rule: rgba(240, 232, 216, 0.10); }
+body { margin: 0; padding: 24px 0; color: var(--ink); background: var(--cream); }
+.slide { position: relative; background: var(--paper); color: var(--ink); padding: clamp(22px, 4.4vw, 56px) clamp(24px, 5.625vw, 72px); box-shadow: 0 24px 64px -24px #0009, inset 0 0 0 1px var(--rule); font: 400 22px/1.55 'Inter Tight', 'Noto Serif JP', serif; overflow-wrap: anywhere; }
+.slide-tag { color: var(--rust); font: 500 clamp(12px, 1.4vw, 17px)/1.3 'Inter Tight', 'Noto Serif JP', serif; letter-spacing: .08em; margin-bottom: .9em; }
+.slide-tag::before { content: ''; display: inline-block; width: 1em; border-top: 1px solid; margin: 0 .6em .24em 0; }
+.slide-num { position: absolute; right: clamp(24px, 5.625vw, 72px); top: clamp(22px, 4.4vw, 56px); color: var(--ink-3); font: italic 400 22px/1 'Cormorant Garamond', serif; }
+.slide h1, .slide h2 { margin: 0 0 .34em; font: 500 clamp(26px, 4.25vw, 54px)/1.21 'Cormorant Garamond', 'Noto Serif JP', serif; }
+.references-slide .reference-item { margin-top: .6em; }
+.references-slide .reference-item h2, .references-slide .reference-note { margin: 0; font: 400 17px/1.35 'Inter Tight', 'Noto Serif JP', serif; }
+.references-slide .reference-item a { color: var(--rust); }
+.slide.vvc-text-slide { overflow: visible; }
+@media (max-width: 768px) {
+  /* Keep the 16:9 frame without hiding copy when the viewport is narrow. */
+  .slide.vvc-text-slide { overflow: auto; }
+}
+.vvc-text-slide { --copy-size: clamp(16px, 1.8vw, 22px); --detail-gap: .8em; }
+.vvc-text-slide.vvc-compact { --copy-size: clamp(15px, 1.6vw, 20px); --detail-gap: .45em; }
+.vvc-compact h2 { font-size: clamp(24px, 3.35vw, 42px); }
+.vvc-copy { color: var(--ink-2); font: 400 var(--copy-size)/1.45 'Inter Tight', 'Noto Serif JP', serif; white-space: pre-line; }
+.vvc-copy p { margin: 0; }
+.vvc-details { display: grid; gap: var(--detail-gap); margin: .65em 0 0; padding: 0; }
+.vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+[data-vvc-chapter="summary"] .vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+ol.vvc-details { padding-left: 1.45em; list-style: lower-roman; }
+.vvc-detail { padding-top: .25em; border-top: 1px solid var(--rule); }
+.vvc-detail h3 { margin: 0; color: var(--ink); font-size: 1em; font-weight: 600; }
+.vvc-combined { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: .8em; }
+.vvc-combined > div + div { border-inline-start: 1px solid var(--rule); padding-inline-start: .8em; }
+.vvc-combined .vvc-copy > h3 { margin: 0 0 .35em; color: var(--ink); font-size: 1.35em; }
+</style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head><body><main class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+<section class="slide vvc-text-slide" data-vvc-chapter="pre-knowledge"><div class="slide-tag">前提</div><div class="slide-num">02 / 12</div><h2>対象となる問題設定</h2><div class="vvc-copy"><p>ループ型Transformerでは同じ注意ブロックを反復すると、更新方向が似通い“書き込み偏り”が起きうる。選択（重み正規化）でも合成される値の強さが極端だと圧倒が起きる。</p></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="summary"><div class="slide-tag">要約</div><div class="slide-num">03 / 12</div><h2>結論（DeltaLoopの狙いと効果の観測）</h2><div class="vvc-copy"><p>DeltaLoopは共有注意の出力射影W_O直前に制御器を挿入し、更新の強さの暴れと過去方向の重複を抑える。著者らはFull AttnRes併用のループ型で更新RMS増加と実効ランク低下を観測しており、性能低下が示唆される。</p><div class="vvc-details"><div class="vvc-detail"><h3>制御の主要要素</h3><p>①多ヘッド注意出力を全チャネルでRMS正規化。②2回目以降は前回方向と今回方向の重複成分をヘッドごとにソフト消去（係数β）。③正規化で失われる入力依存の“出力強度”をゲートで補い、出力射影直前ベクトルにRMS上限を設けつつ学習可能に調整。</p></div><div class="vvc-detail"><h3>実験（概要）</h3><p>Llama型デコーダ専用ループTransformerを学習。固有パラメータ約5,800万〜11億（6サイズ）、通常ループ回数4回、追加で3/4/8回。FineWeb-Edu、系列長512、計算量5段階、主要評価は未使用データ損失とDCLM CORE22タスク、乱数シード42。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">04 / 12</div><h2>観点1：問題は「選択重み」より「合成される値の強さ」</h2><div class="vvc-copy"><p>重みが正規化されても、合成される値の大きさが極端なら一部情報が圧倒しうる、という捉え方を提示している。</p><div class="vvc-details"><div class="vvc-detail"><h3>示唆</h3><p>注意分布だけでなく、残差ストリームへ流れるエネルギー（大きさ）を制御する必要がある、という方向性。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">05 / 12</div><h2>観点2：W_O直前に限定して“読み込み”は維持</h2><div class="vvc-copy"><p>DeltaLoopは介入位置をW_O直前に絞り、ルーティング（どれを読むか）を変えずに書き込み経路の失調だけを抑える。</p><div class="vvc-details"><div class="vvc-detail"><h3>狙い</h3><p>失調（書き込み偏り）への局所介入により、因果の切り分けをしやすくする姿勢。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">06 / 12</div><h2>観点3：正規化＋ソフト消去＋ゲートで3種の失調を同時に扱う</h2><div class="vvc-copy"><p>正規化は爆発を抑え、ソフト消去は過去方向の重複を調整し、ゲートは強度の入力依存性喪失を緩和する。</p><div class="vvc-details"><div class="vvc-detail"><h3>未確定点</h3><p>これらが相互干渉して過剰抑制や学習複雑化を起こす可能性があり、主因のアブレーション情報はこの入力にない。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">07 / 12</div><h2>観点4：観測指標の因果は断定できない／ループ回数で周期性仮説に迫る</h2><div class="vvc-copy"><p>更新RMS増加や実効ランク低下は性能低下を示唆するが、因果を確定できない注意が添えられている。加えてループ回数3/4/8で周期的偏り仮説を確かめる構造がある。</p><div class="vvc-details"><div class="vvc-detail"><h3>追加比較の意味</h3><p>偏りの“周期性”がどの回で現れるかの詳細は入力にない。</p></div><div class="vvc-detail"><h3>因果への注意</h3><p>指標の相関をそのまま因果とみなさない姿勢。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="faq"><div class="slide-tag">疑問</div><div class="slide-num">08 / 12</div><h2>主な疑問と回答</h2><div class="vvc-copy"><p>入力中の記述に基づく重要な疑問を整理する。</p><div class="vvc-details"><div class="vvc-detail"><h3>Q1. 「実効ランクの低下」とは何を指す？</h3><p>W_Oが実際に使えている“方向の多様性”が減ること。数学的ランクそのものではなく、実効的に寄与する成分の広がりが小さくなると解釈できる。</p></div><div class="vvc-detail"><h3>Q2. ソフト消去は「必ず」消すのか？</h3><p>いいえ。学習されるβで重複成分は弱める（β&gt;0）、維持に近い（β≈0）、強める（β&lt;0）こともあり得る。</p></div><div class="vvc-detail"><h3>Q3. なぜW_O直前に限定するのか？</h3><p>ルーティング（読むもの）を保持し、書き込み（どう合成して残すか）だけを調整したいから。介入位置を絞ることで検証しやすくする。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">09 / 12</div><h2>見立て（AIの意見）：筋は良いが、因果・最適性・安定性の情報不足</h2><div class="vvc-copy"><p>AIの意見：DeltaLoopは観測に基づき“書き込み偏り”を構造化して介入点も限定している点が強い。一方で、各指標や性能の改善がどの要素に帰属するか、過剰抑制や安定性上限はこの入力だけでは断定できない。</p><div class="vvc-details"><div class="vvc-detail"><h3>Strength（良い点）</h3><p>W_O直前に限定し、ルーティングを変えず書き込みに介入する方針は因果解釈に有利。正規化・ソフト消去・ゲートの三層で爆発抑制、重複調整、強度回復を同時に狙う設計は整合的。</p></div><div class="vvc-detail"><h3>Caveats（注意点）</h3><p>各成分の寄与（アブレーション等）、RMS/実効ランクの因果的回復、性能改善の帰属が不明。パラメータ増加やFLOPs増加の解釈にも注意が必要で、要旨と詳細の記述が完全一致しない可能性（0.1%未満と言いつつ上端が0.1%超える可能性）。</p></div><div class="vvc-detail"><h3>Risk（リスク）</h3><p>強さ抑制は表現力低下・学習の鈍化・過剰正則化のリスク。ゲートが緩和策でも、どこまで必要か、どの条件で効くかは学習曲線情報がない。</p></div><div class="vvc-detail"><h3>Operational（運用面）</h3><p>計算量5段階・ループ回数複数比較は条件理解に役立つが、学習が破綻しないか等の安定性は本入力では不明。</p></div><div class="vvc-detail"><h3>Research ethics（倫理）</h3><p>重大な倫理懸念は読み取れないが、主張を鵜呑みにせず指標と性能対応を慎重に確認する姿勢が望ましい。</p></div><div class="vvc-detail"><h3>Tech outlook（技術的見立て）</h3><p>ループ型Transformerに対し注意機構の前後に制御を入れて挙動改善する方向性は、他の注意変種や別ルーティング系にも拡張し得る。</p></div></div></div></section>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">10 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://freshrimpsushi.github.io/jp/posts/3880" target="_blank" rel="noreferrer noopener">バッチ正規化</a></h2>
+<p class="reference-note"># バッチ正規化
+## 定義
+\\end{bmatrix} $$
+
+これは、$j$番目の列全体をその列の平均$\\mu\_{j}(\\mathbf{A})$と標準偏差$\\sigma\_{j}(\\mathbf{A})$で標準化した後、列ご…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://stblake.github.io/mathilda/documentation/special-functions/BetaRegularized" target="_blank" rel="noreferrer noopener">BetaRegularized - Mathilda</a></h2>
+<p class="reference-note"># BetaRegularized¶
+## Examples (11)¶
+### Basic examples (3)¶
+`In[1]:=BetaRegularized[0.3,2.5,3.7] Out[1]=0.319003 In[2]:…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">11 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.ibm.com/docs/SSLVMB_30.0.0/nl/ja/pdf/IBM_SPSS_Categories.pdf" target="_blank" rel="noreferrer noopener">https://www.ibm.com/docs/SSLVMB_30.0.0/nl/ja/pdf/IBM_SPSS_Categories.pdf</a></h2>
+<p class="reference-note">11 カテゴリー回帰: 正規化.........................................................................................................…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://omathin.com/100knock-59-60" target="_blank" rel="noreferrer noopener">【解説】正規化(z-score, Min-Max normalization)を実装 | データサイエンス100本ノック【問59〜60 回答】 - omathin blog</a></h2>
+<p class="reference-note"># 【解説】正規化(z-score, Min-Max normalization)を実装 / データサイエンス100本ノック【問59〜60 回答】
+## この記事の対象者
+### 第60問目: Min-Max正規化
+``` 1 2 ``` …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://home.cc.umanitoba.ca/~psgendb/local/pkg/CASAVA_v1.8.2-build/opt/bootstrap/build/boost_1_44_0/libs/math/doc/sf_and_dist/html/math_toolkit/special/sf_beta/ibeta_function.html" target="_blank" rel="noreferrer noopener">Incomplete Beta Functions</a></h2>
+<p class="reference-note">There are four incomplete beta functions : two are normalised versions (also known as regularized beta functions) that r…</p>
+</article>
+</div>
+</section>
+</main></body></html>
