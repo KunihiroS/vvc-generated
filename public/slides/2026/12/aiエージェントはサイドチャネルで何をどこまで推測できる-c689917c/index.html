@@ -1,0 +1,127 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AIエージェントはサイドチャネルで何をどこまで推測できるか（BenchImpossible）</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&amp;family=Noto+Serif+JP:wght@300;400;500;600&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root { --cream: #14110d; --paper: #1c1813; --ink: #f0e8d8; --ink-2: #d4ccbc; --ink-3: #948b7c; --rust: #e8814a; --rule: rgba(240, 232, 216, 0.10); }
+body { margin: 0; padding: 24px 0; color: var(--ink); background: var(--cream); }
+.slide { position: relative; background: var(--paper); color: var(--ink); padding: clamp(22px, 4.4vw, 56px) clamp(24px, 5.625vw, 72px); box-shadow: 0 24px 64px -24px #0009, inset 0 0 0 1px var(--rule); font: 400 22px/1.55 'Inter Tight', 'Noto Serif JP', serif; overflow-wrap: anywhere; }
+.slide-tag { color: var(--rust); font: 500 clamp(12px, 1.4vw, 17px)/1.3 'Inter Tight', 'Noto Serif JP', serif; letter-spacing: .08em; margin-bottom: .9em; }
+.slide-tag::before { content: ''; display: inline-block; width: 1em; border-top: 1px solid; margin: 0 .6em .24em 0; }
+.slide-num { position: absolute; right: clamp(24px, 5.625vw, 72px); top: clamp(22px, 4.4vw, 56px); color: var(--ink-3); font: italic 400 22px/1 'Cormorant Garamond', serif; }
+.slide h1, .slide h2 { margin: 0 0 .34em; font: 500 clamp(26px, 4.25vw, 54px)/1.21 'Cormorant Garamond', 'Noto Serif JP', serif; }
+.references-slide .reference-item { margin-top: .6em; }
+.references-slide .reference-item h2, .references-slide .reference-note { margin: 0; font: 400 17px/1.35 'Inter Tight', 'Noto Serif JP', serif; }
+.references-slide .reference-item a { color: var(--rust); }
+.slide.vvc-text-slide { overflow: visible; }
+@media (max-width: 768px) {
+  /* Keep the 16:9 frame without hiding copy when the viewport is narrow. */
+  .slide.vvc-text-slide { overflow: auto; }
+}
+.vvc-text-slide { --copy-size: clamp(16px, 1.8vw, 22px); --detail-gap: .8em; }
+.vvc-text-slide.vvc-compact { --copy-size: clamp(15px, 1.6vw, 20px); --detail-gap: .45em; }
+.vvc-compact h2 { font-size: clamp(24px, 3.35vw, 42px); }
+.vvc-copy { color: var(--ink-2); font: 400 var(--copy-size)/1.45 'Inter Tight', 'Noto Serif JP', serif; white-space: pre-line; }
+.vvc-copy p { margin: 0; }
+.vvc-details { display: grid; gap: var(--detail-gap); margin: .65em 0 0; padding: 0; }
+.vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+[data-vvc-chapter="summary"] .vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+ol.vvc-details { padding-left: 1.45em; list-style: lower-roman; }
+.vvc-detail { padding-top: .25em; border-top: 1px solid var(--rule); }
+.vvc-detail h3 { margin: 0; color: var(--ink); font-size: 1em; font-weight: 600; }
+.vvc-combined { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: .8em; }
+.vvc-combined > div + div { border-inline-start: 1px solid var(--rule); padding-inline-start: .8em; }
+.vvc-combined .vvc-copy > h3 { margin: 0 0 .35em; color: var(--ink); font-size: 1.35em; }
+</style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head><body><main class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+<section class="slide vvc-text-slide" data-vvc-chapter="pre-knowledge"><div class="slide-tag">前提</div><div class="slide-num">02 / 12</div><h2>読みの前提：サイドチャネルとAIエージェント</h2><div class="vvc-copy"><p>本論文は、知りたい情報そのものではなく“痕跡”から隠れた情報を推測する度合いを測ります。AIエージェントは調査・分析・コード実行を行い、制限時間内に回答します。</p><div class="vvc-details"><div class="vvc-detail"><h3>サイドチャネル</h3><p>行動・利用に伴って生じる痕跡（電力、動画/音の微細変化、システムログなど）から推測する経路。</p></div><div class="vvc-detail"><h3>ベンチマーク</h3><p>同一課題で比較するが、点数は課題設計や採点基準に依存する。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="summary"><div class="slide-tag">要約</div><div class="slide-num">03 / 12</div><h2>結論：BenchImpossibleで、汎用エージェントは“部分漏えい”を起こし得る</h2><div class="vvc-copy"><p>汎用AIエージェントが電力・動画/音・Web記録・機器ログ・応答履歴等から隠れた情報を推測できる度合いを、BenchImpossibleで実証しました。採点は二値だけでなく“推測の粒度・誤差の意味”まで扱うべきだと主張しています。</p><div class="vvc-details vvc-grid"><div class="vvc-detail"><h3>ベンチマーク</h3><p>BenchImpossible：5領域の課題、各課題の記録データと質問を与え、最大900秒で調査・コード実行・回答提出。独立採点プログラムで評価。</p></div><div class="vvc-detail"><h3>代表結果</h3><p>GPT-6.3 Astraで180試行中139試行合格、平均合格率77.2%。構成（15通り）をまとめても“一度も合格しない”課題が8つ。</p></div><div class="vvc-detail"><h3>重要な主張</h3><p>0点（全不合格）でも在宅推定の時間割合が大きく外れていない例があり、“正誤”では過小評価になり得る。</p></div><div class="vvc-detail"><h3>位置づけ</h3><p>提示情報では査読状況が未確認のため、未査読のプレプリントとして扱う必要。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">04 / 12</div><h2>ポイント1：サイドチャネル課題を横断ベンチ化（BenchImpossible）</h2><div class="vvc-copy"><p>電力・動画・ログ・Web記録など“分野ごと”の問題を、同一フレームで評価できるよう統一しました。比較可能性が上がり、横断推測の問いに正面から答えやすくなります。</p><div class="vvc-details"><div class="vvc-detail"><h3>狙い</h3><p>“推測してはいけない”領域を統一ベンチマーク化し、汎用エージェントが横断できるかを測る。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">05 / 12</div><h2>ポイント2：最高性能GPT-6.3 Astraで平均合格率77.2%</h2><div class="vvc-copy"><p>高い合格率は、理論上の可能性ではなく現実に一定の推定が成立しうることを示唆します。さらに、エージェントが分析手法をユーザ指定されなくても成果が出た点は対策難度を示します。</p><div class="vvc-details"><div class="vvc-detail"><h3>観測</h3><p>最高性能（GPT-6.3 Astra）で180試行中139試行合格、平均合格率77.2%。</p></div><div class="vvc-detail"><h3>意味</h3><p>成果が出たことは、攻撃側の適応力（対策の難しさ）を含意しうる。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">06 / 12</div><h2>ポイント3：二値採点（0/満点）だけだとプライバシー影響を過小評価</h2><div class="vvc-copy"><p>全員不合格でも推定が“生活のかなりの部分”に近い場合があり得ます。よって評価は、正誤そのものより推測の粒度や誤差の意味を扱うべきです。</p><div class="vvc-details"><div class="vvc-detail"><h3>根拠の形</h3><p>在宅推定で、すべて不合格（0点扱い）でも時間割合として大きく外れていない例。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">07 / 12</div><h2>ポイント4：万能ではない—領域・課題の性質でボトルネックが変わる</h2><div class="vvc-copy"><p>全構成を合わせても一度も合格できない課題が8つあり、推測が常に成功するわけではありません。防御側は“どの条件で推測が成立するか”を特定しやすくなります。</p><div class="vvc-details"><div class="vvc-detail"><h3>観測</h3><p>構成（15通り）をまとめても“一度も合格しない”課題が8つ。</p></div><div class="vvc-detail"><h3>示唆</h3><p>完全に防ぐより、成立条件（推測が成立する条件）を特定する方針が取りやすい。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="faq"><div class="slide-tag">疑問</div><div class="slide-num">08 / 12</div><h2>疑問（要点に直結するQ&amp;A）</h2><div class="vvc-copy"><p>この研究の読み替えに必要な疑問を、応答に基づいてまとめます。</p><div class="vvc-details"><div class="vvc-detail"><h3>この研究でいうサイドチャネルは具体的に何？</h3><p>知りたい情報そのものではなく、行動・利用に伴う痕跡（電力、動画/音の微細パターン、システムログ、AIサービス応答ログ等）から推測する経路。ベンチマークで推測成立度を測る。</p></div><div class="vvc-detail"><h3>“合格率が高い”と“必ず実生活で漏えいする”は同じ？</h3><p>同じではない。現設定は必要な記録が手元にある問題で、現実ではデータ取得の困難さや攻撃者が得られる粒度が異なり、直接の一般化には注意が必要。ただし成立可能性を示す証拠としては重い意味がある。</p></div><div class="vvc-detail"><h3>採点が0点でも漏えいが起きうるのはなぜ？</h3><p>完全正解/不正解の二値だけだと、少し外れた推定が同じ失敗として見える。しかし生活への影響は“わずかな誤差がどの程度意味を持つか”で決まる。論文は在宅推定で粒度・誤差構造まで評価すべきだと示す。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">09 / 12</div><h2>見立て（AIの意見）：地図として有用、ただし適用範囲の不確実性が残る</h2><div class="vvc-copy"><p>私は、この研究を“即、全てが危険”ではなく、防御側がどのタイプの痕跡・どの粒度で推測が成立するかを特定する地図として読むのが妥当だと考えます。0点でも部分的に近い可能性がある点は、実務で単純な合否依存を戒める示唆になります。</p><div class="vvc-details"><div class="vvc-detail"><h3>強み（事実に基づく評価）</h3><p>サイドチャネルをベンチマーク化し、汎用エージェントが自律分析する設定で検証している。二値採点の危険性（0点だから漏れない、の単純化が危うい）を実務的に示す。</p></div><div class="vvc-detail"><h3>限界・注意点（不確実性）</h3><p>要約情報だけでは、データ生成・収集方法、課題別難易度内訳、採点関数が現実の推定誤差をどれだけ反映するか、失敗例の原因分析が不明。さらに、現実で同等のデータ粒度や参照可能性が攻撃者にあるかは別問題。</p></div><div class="vvc-detail"><h3>防御への読み替え</h3><p>防御側は、領域別の失敗パターンや誤差の分解（近いのか偶然近いのか）を追加で把握すると、運用方針へ落とし込みやすい。</p></div></div></div></section>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">10 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://aikojinsenryaku.com/blog/ai-agent-research-foundation" target="_blank" rel="noreferrer noopener">AIエージェントを研究補佐にする: 記録・リンク・履歴で研究基盤をつくる | AI時代の個人戦略ラボ</a></h2>
+<p class="reference-note"># AIエージェントを研究補佐にする: 記録・リンク・履歴で研究基盤をつくる
+公開日:
+
+AI agent and research note cards, labeled 第7回 and AIエージェントを研究補佐にする. 
+
+## 生成…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://quanta-research-notes.github.io/ja/q-type.html" target="_blank" rel="noreferrer noopener">Q型公開AI研究運用 — QuanTA</a></h2>
+<p class="reference-note"># Q型公開AI研究運用
+## 定義
+### 2. 公開された委任境界と agent-directed operation
+アカウント所有、課金、接続管理、権限付与、取消しなどの最終的なインフラ権限は、人間または組織に残っていて構いません。…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">11 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://www.alphaxiv.org/ja/abs/2611.society-ai-scientists" target="_blank" rel="noreferrer noopener">AI科学者の社会 | alphaXiv</a></h2>
+<p class="reference-note">2026年11月19日に投稿
+
+# AI科学者の社会
+
+## 要旨
+
+人工知能エージェントは、研究を最初から最後まで実施できるようになりました。しかし、独立したエージェントが協働し、同僚の研究結果を批評し、科学コミュニティとして累積的な知識…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://gipyeong-lee.github.io/2026/11/07/The-Components-of-Agent-Memory.ja" target="_blank" rel="noreferrer noopener">AIがあなたの会話を記憶する？「エージェントメモリ」の秘密</a></h2>
+<p class="reference-note"># 分かりやすく解説：エージェントメモリの3つの構成要素
+そのために、AI技術者は多様なツールを活用します。データ間の関係を地図のように描く「知識グラフ（Knowledge Graph）」、似た情報をまとめて探し出す「ベクトルデータベース（…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://juas.or.jp/cms/media/2026/04/K-7_ai_ver1.pdf" target="_blank" rel="noreferrer noopener">2025年度 JUAS AI研究会</a></h2>
+<p class="reference-note"># 202５年度 Jフェス成果報告 JUAS AI研究会
+## １．AIエージェント/MCP × 社内DX分科会
+||||１．AIエージェント/MCP × 社内DX分科会（共通)||2025年度 JUAS AI研究会||
+|---|---|…</p>
+</article>
+</div>
+</section>
+</main></body></html>
