@@ -1,0 +1,116 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DrawerLLM（Android常時稼働ローカルLLM）の要点</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&amp;family=Noto+Serif+JP:wght@300;400;500;600&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root { --cream: #14110d; --paper: #1c1813; --ink: #f0e8d8; --ink-2: #d4ccbc; --ink-3: #948b7c; --rust: #e8814a; --rule: rgba(240, 232, 216, 0.10); }
+body { margin: 0; padding: 24px 0; color: var(--ink); background: var(--cream); }
+.slide { position: relative; background: var(--paper); color: var(--ink); padding: clamp(22px, 4.4vw, 56px) clamp(24px, 5.625vw, 72px); box-shadow: 0 24px 64px -24px #0009, inset 0 0 0 1px var(--rule); font: 400 22px/1.55 'Inter Tight', 'Noto Serif JP', serif; overflow-wrap: anywhere; }
+.slide-tag { color: var(--rust); font: 500 clamp(12px, 1.4vw, 17px)/1.3 'Inter Tight', 'Noto Serif JP', serif; letter-spacing: .08em; margin-bottom: .9em; }
+.slide-tag::before { content: ''; display: inline-block; width: 1em; border-top: 1px solid; margin: 0 .6em .24em 0; }
+.slide-num { position: absolute; right: clamp(24px, 5.625vw, 72px); top: clamp(22px, 4.4vw, 56px); color: var(--ink-3); font: italic 400 22px/1 'Cormorant Garamond', serif; }
+.slide h1, .slide h2 { margin: 0 0 .34em; font: 500 clamp(26px, 4.25vw, 54px)/1.21 'Cormorant Garamond', 'Noto Serif JP', serif; }
+.references-slide .reference-item { margin-top: .6em; }
+.references-slide .reference-item h2, .references-slide .reference-note { margin: 0; font: 400 17px/1.35 'Inter Tight', 'Noto Serif JP', serif; }
+.references-slide .reference-item a { color: var(--rust); }
+.slide.vvc-text-slide { overflow: visible; }
+@media (max-width: 768px) {
+  /* Keep the 16:9 frame without hiding copy when the viewport is narrow. */
+  .slide.vvc-text-slide { overflow: auto; }
+}
+.vvc-text-slide { --copy-size: clamp(16px, 1.8vw, 22px); --detail-gap: .8em; }
+.vvc-text-slide.vvc-compact { --copy-size: clamp(15px, 1.6vw, 20px); --detail-gap: .45em; }
+.vvc-compact h2 { font-size: clamp(24px, 3.35vw, 42px); }
+.vvc-copy { color: var(--ink-2); font: 400 var(--copy-size)/1.45 'Inter Tight', 'Noto Serif JP', serif; white-space: pre-line; }
+.vvc-copy p { margin: 0; }
+.vvc-details { display: grid; gap: var(--detail-gap); margin: .65em 0 0; padding: 0; }
+.vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+[data-vvc-chapter="summary"] .vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+ol.vvc-details { padding-left: 1.45em; list-style: lower-roman; }
+.vvc-detail { padding-top: .25em; border-top: 1px solid var(--rule); }
+.vvc-detail h3 { margin: 0; color: var(--ink); font-size: 1em; font-weight: 600; }
+.vvc-combined { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: .8em; }
+.vvc-combined > div + div { border-inline-start: 1px solid var(--rule); padding-inline-start: .8em; }
+.vvc-combined .vvc-copy > h3 { margin: 0 0 .35em; color: var(--ink); font-size: 1.35em; }
+</style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head><body><main class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="summary"><div class="slide-tag">要約</div><div class="slide-num">02 / 11</div><h2>結論：Androidを低消費ローカルLLMサーバにする</h2><div class="vvc-copy"><p>DrawerLLMはAndroid上でllama.cppベースのローカルLLMサーバを動かし、OpenAI互換APIをLAN提供する。UFSフラッシュ遅延ロードやVulkanオフロード、OS/メーカー対策で“24/7運用”を狙う。</p><div class="vvc-details"><div class="vvc-detail"><h3>核</h3><p>OpenAI互換エンドポイント（例：/v1/chat/completions等）＋Web UI、UFSフラッシュから必要分だけ読み込み、WakeLock等で落ちにくくする。</p></div><div class="vvc-detail"><h3>提示ベンチ</h3><p>Huawei MatePadでprompt eval約116.5 tok/s、生成約14.4〜15.6 tok/s（条件依存あり）。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">03 / 11</div><h2>OpenAI互換APIをLANで実サーバ提供</h2><div class="vvc-copy"><p>アプリ内推論ではなく、OpenAI互換のエンドポイントを端末から提供し統合しやすくする。</p><div class="vvc-details"><div class="vvc-detail"><h3>提供要素</h3><p>/v1/chat/completions等の互換エンドポイントをLAN提供し、Web UIも同梱。</p></div><div class="vvc-detail"><h3>運用解釈</h3><p>既存のOpenAI互換クライアント実装を流用しやすく、ローカルLLM統合の導線を作れると解釈される。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">04 / 11</div><h2>UFSフラッシュ遅延ロードでRAM制約を緩和</h2><div class="vvc-copy"><p>6〜12GB級の量子化MoEを、必要分だけ読み込む方針で端末メモリ壁に挑む。</p><div class="vvc-details"><div class="vvc-detail"><h3>技術方針</h3><p>mmap、lazy tensor reads、--no-repack、ディスク側プロンプトキャッシュ等で遅延ロードを狙う。</p></div><div class="vvc-detail"><h3>成立条件</h3><p>本当に効いていれば利用可能メモリの壁を越えられる可能性があるが、実効は検証依存。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">05 / 11</div><h2>Vulkanオフロード＋常時稼働向けAndroid対策のセット</h2><div class="vvc-copy"><p>速度（Vulkan -ngl）と生存性（WakeLock/監視/サーマル制御）を両輪にしている。</p><div class="vvc-details"><div class="vvc-detail"><h3>速度面</h3><p>ARM最適化やVulkan GPUレイヤでオフロード（-ngl）できる構成。</p></div><div class="vvc-detail"><h3>継続稼働面</h3><p>WakeLock、Wi-Fi低レイテンシロック、/health監視ウォッチドッグ、Thermal Guard、自動省電力と復帰、夜間HUD（Auto-Nightstand 1%）等。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">06 / 11</div><div class="vvc-combined"><div><h2>ルータ運用とフォールトトレランスを視野に設計</h2><div class="vvc-copy"><p>端末を“短/速のジョブ担当”として常時稼働させ、大きな計算資源を空ける運用像を示す。</p><div class="vvc-details"><div class="vvc-detail"><h3>運用例</h3><p>Huawei MatePad上でgemma-4-E2B系をTailscale経由の自前LLMルータとして運用。</p></div><div class="vvc-detail"><h3>耐障害性</h3><p>端末オフライン時の自動フェイルオーバーを示唆し、ワークロード分散の文脈で語られる。</p></div></div></div></div><div><div class="vvc-copy"><h3>注意：速度/性能は条件依存で再現性要確認</h3><p>提示値は端末状態や条件に強く依存し得るため、導入前の追加確認が必要。</p><div class="vvc-details"><div class="vvc-detail"><h3>不足情報（根拠）</h3><p>温度、スロットリング条件、バッテリー残量/充電状態、Wi-Fi経路、同時負荷、初期キャッシュ条件、モデルの実メモリ占有などが十分に読めない。</p></div><div class="vvc-detail"><h3>追加示唆（根拠）</h3><p>Web検索ではGemma 4のtok/sはプロンプト長や設定で大きく変わり得るとされ、比較には条件明記が重要。</p></div></div></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="faq"><div class="slide-tag">疑問</div><div class="slide-num">07 / 11</div><h2>疑問：互換性・安定性・性能の見方</h2><div class="vvc-copy"><p>重要論点に絞って、本文根拠に基づくQ&amp;Aを整理する。</p><div class="vvc-details vvc-grid"><div class="vvc-detail"><h3>Q1. 「OpenAI互換」とは具体的に何が互換ですか？</h3><p>本文は少なくとも/ v1/chat/completions、/v1/models、/health、/metrics等をOpenAI互換として提供するとされる。互換の厳密さ（フィールド一致・ストリーミング仕様・エラー形式等）は詳細不明なのでサンプル確認が安全。</p></div><div class="vvc-detail"><h3>Q2. モデルをRAMに載せずに動かせるのは本当ですか？</h3><p>UFSフラッシュからmmapで遅延ロード、lazy tensor reads等の方針が述べられる。実際の安定稼働は読み込み待ち時間やI/O負荷、OSキャッシュ、サーマル制御の影響を受け得るため、対象モデル・端末ごとに段階検証が必要。</p></div><div class="vvc-detail"><h3>Q3. 24/7運用はAndroidのバッテリー制限に勝てますか？</h3><p>WakeLock、Wi-Fi低レイテンシロック、/health監視、Thermal Guard、Auto-Nightstand等の対策が列挙される。ただし端末世代やOSアップデートで挙動が変わり得て、本文から完全保証までは読み取れない。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">08 / 11</div><h2>見立て（AIの意見）：現実寄りだが“保証”は不足</h2><div class="vvc-copy"><p>技術統合と常時稼働の工夫に強みを感じる一方、再現条件や失敗モードの情報不足で“保証”としては受け取りにくい。</p><div class="vvc-details"><div class="vvc-detail"><h3>強み（意見）</h3><p>UFS遅延ロードでRAM制約に挑み、Vulkanオフロードに触れ、WakeLockや/health監視、Thermal Guard等で生存性に対抗しようとしている点が現実寄り。ホムラボの文脈だと導入後の運用像も描きやすい。</p></div><div class="vvc-detail"><h3>懸念（意見）</h3><p>ベンチは自社条件依存の可能性が高く、温度・スロットリング・充電状態・同時負荷・OSビルド・Vulkan有効化・キャッシュ状態などが読み取りにくい。OEM対策は列挙されるが、どの条件で破れるか（失敗パターン）が示されていない。</p></div><div class="vvc-detail"><h3>提案（意見）</h3><p>性能・安定性を判断するなら、短期ベンチに加え数日〜数週間の実稼働ログ（落ち・再起動・温度上限・電力変動）で確認するのが賢明。</p></div></div></div></section>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">09 / 11</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://docs.solidsf.com/docs/bench.html" target="_blank" rel="noreferrer noopener">rvLLM Benchmarks - Gemma 4 on TPU + GPU</a></h2>
+<p class="reference-note">| Config | decode tok/s | note |
+|---|---|---|
+| live production API (533-tok prompt) | 62.4 | was 18.4; deployed 2026-0…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://ai.google.dev/gemma/docs/core/prompt-formatting-gemma4" target="_blank" rel="noreferrer noopener">Gemma prompt formatting and control tokens - Gemma Docs</a></h2>
+<p class="reference-note"># Prompt formatting¶
+## Gemma 4¶
+- Token to indicate a system instruction: `system`
+- Token to indicate a user turn: `us…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">10 / 11</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://roo.beehiiv.com/p/gemini-live-prompts" target="_blank" rel="noreferrer noopener">Gemini Live Prompts to Say Out Loud: Voice, Camera and Screen Sharing Examples</a></h2>
+<p class="reference-note">The short answer: Gemini live prompts work best as short spoken requests that name what you want and what Gemini should …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">11 / 11</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://github.com/inordic/rtx5090-NInferno-gemma4-31b" target="_blank" rel="noreferrer noopener">GitHub - inordic/rtx5090-NInferno-gemma4-31b: Gemma 4 31b running on NInferno - optimized for RTX5090/RTX5090M · GitHub</a></h2>
+<p class="reference-note">Prefill. One cold request with a unique prompt, server-reported prompt tok/s (`results.jsonl`):
+| Prompt (nominal: actua…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://embedl.com/google/gemma-4-E4B-it/thor" target="_blank" rel="noreferrer noopener">Gemma 4 E4B on Jetson AGX Thor - run it live - Embedl</a></h2>
+<p class="reference-note"># Gemma 4 E4B
+## Methodology
+- Throughput: one user, real conversations from the public OpenAssistant set, 2,048 tokens …</p>
+</article>
+</div>
+</section>
+</main></body></html>
