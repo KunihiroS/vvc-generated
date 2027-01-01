@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transformer思考操作 × Mamba ゼロショット移植</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #14110d;
+      --paper: #1c1813;
+      --ink: #f0e8d8;
+      --ink-2: #d4ccbc;
+      --ink-3: #948b7c;
+      --ink-4: #645c50;
+      --rust: #e8814a;
+      --rust-deep: #c9683a;
+      --rule: rgba(240, 232, 216, 0.10);
+      --rule-strong: rgba(240, 232, 216, 0.28);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--cream); color: var(--ink); font-family: "Noto Serif JP", serif; }
+    .deck {
+      width: 100%;
+      padding: 24px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+    }
+    .slide {
+      width: min(1120px, calc(100vw - 48px));
+      aspect-ratio: 16 / 9;
+      background: var(--paper);
+      border: 20px solid var(--rule);
+      box-shadow: 0 24px 64px -24px rgba(0,0,0,0.6);
+      position: relative;
+      padding: 56px 72px;
+      overflow: hidden;
+    }
+    .topbar {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .slide-tag{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: .16em;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .slide-tag::before{
+      content: "";
+      width: 22px;
+      height: 0;
+      border-top: 2px solid var(--rust);
+      display: inline-block;
+      opacity: .95;
+    }
+    .slide-num{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 28px;
+      color: var(--ink-3);
+    }
+    .content {
+      position: relative;
+      top: 26px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .eyebrow{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--rust);
+      letter-spacing: .02em;
+      margin-top: 10px;
+    }
+    .title{
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 78px;
+      line-height: 1.02;
+      margin-top: -6px;
+      color: var(--rust);
+      letter-spacing: .02em;
+      text-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+    .lead{
+      font-size: 22px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 760px;
+    }
+    .rule{
+      width: 100%;
+      height: 1px;
+      background: var(--rule-strong);
+      margin-top: 8px;
+      margin-bottom: 6px;
+      opacity: .9;
+    }
+    .grid2, .grid3 {
+      width: 100%;
+      display: grid;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .grid2 { grid-template-columns: 1fr 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr 1fr; }
+    .cell{
+      border: 1px solid var(--rule);
+      padding: 16px 16px;
+      border-radius: 14px;
+    }
+    .label{
+      font-family: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+    }
+    .cell h3{
+      font-family: "Noto Serif JP", serif;
+      font-weight: 600;
+      font-size: 18px;
+      margin: 0 0 8px 0;
+      color: var(--ink);
+    }
+    .cell p{
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 18px;
+      color: var(--ink-2);
+    }
+    .small{
+      font-size: 18px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .closingCenter{
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .centerHero{
+      margin-top: 26px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .centerText{
+      margin-top: 10px;
+      font-size: 24px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      max-width: 840px;
+    }
+    @media (max-width: 720px){
+      .slide { padding: 28px 22px; border-width: 10px; }
+      .topbar { left: 22px; right: 22px; top: 18px; }
+      .title { font-size: 56px; }
+      .lead { font-size: 18px; }
+      .eyebrow { font-size: 18px; }
+      .grid2, .grid3 { grid-template-columns: 1fr; }
+    }
+  </style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+  <div class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+
+    <!-- Slide 1: cover -->
+    <section class="slide" style="aspect-ratio: 16 / 9;">
+      <div class="topbar">
+        <div class="slide-tag">cover</div>
+        <div class="slide-num">02 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">ゼロショット移植</div>
+        <div class="title">思考操作は渡るか</div>
+        <div class="lead">
+          AttentionのないMambaへ、Transformerの「状態遷移（1-step/2-step）」を“作用素として”そのまま転送できるのかを検証する実験要約です。	
+        </div>
+        <div class="rule"></div>
+        <div class="centerText">
+          キーワード：<span class="mono">Sheaf</span> / 直交Procrustes / 直交ゲージ共役 / 語彙フリー<samp> s2s </samp> / 凍結活性シャード
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: problem -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">problem</div>
+        <div class="slide-num">03 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">問いの芯</div>
+        <div class="title">近さでは足りない</div>
+        <div class="lead">
+          単に似た特徴量があるだけでは足りず、潜在空間での“状態の遷移演算”を作用素として再現できるかが焦点です。	
+        </div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">定義</div>
+            <h3>ゼロショット移植</h3>
+            <p>学習時にターゲットへ同じデータや遷移を見せず、既存の学習結果に変換をそのまま適用して性能が出るか。</p>
+          </div>
+          <div class="cell">
+            <div class="label">対比</div>
+            <h3>Transformer vs Mamba</h3>
+            <p>Attentionの有無を越え、1-step/2-stepの“遷移ラベル”に対応する直交変換まで移せるか。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: metaphor -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">metaphor</div>
+        <div class="slide-num">04 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">座標合わせ</div>
+        <div class="title">幾何で受け渡す</div>
+        <div class="lead">
+          核は「内部表現の座標系を合わせれば、遷移の演算そのものを転送できる可能性」です。	
+        </div>
+        <div class="grid3">
+          <div class="cell">
+            <div class="label">道具 i</div>
+            <h3>直交Procrustes</h3>
+            <p>ドナー側から行動（遷移）作用素を推定する推定器。</p>
+          </div>
+          <div class="cell">
+            <div class="label">道具 ii</div>
+            <h3>Sheaf作用素</h3>
+            <p>行動ラベルに対応する“方向付き”変換として捉える枠組み。</p>
+          </div>
+          <div class="cell">
+            <div class="label">道具 iii</div>
+            <h3>直交ゲージ共役</h3>
+            <p>推定した作用素をターゲット座標系へ直交行列で共役変換。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: architecture -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">architecture</div>
+        <div class="slide-num">05 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">移植の手順</div>
+        <div class="title">凍結→推定→共役</div>
+        <div class="lead">
+          基本手順は「凍結活性シャードから変換を推定し、直交ゲージ行列で共役適用する」です。	
+        </div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">ドナー</div>
+            <h3>行動作用素を取得</h3>
+            <p>例：Mamba側で遷移に対応する作用素を推定（直交Procrustes）。</p>
+          </div>
+          <div class="cell">
+            <div class="label">ターゲット</div>
+            <h3>座標へ合わせる</h3>
+            <p>ターゲット側の座標系へ直交ゲージ行列で共役変換し、1-step/2-step相当を再現。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: comparison -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">comparison</div>
+        <div class="slide-num">06 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">何が壊れるか</div>
+        <div class="title">平滑化は失敗</div>
+        <div class="lead">
+          事前登録ゲートでは、静的kNNグラフ平滑化や類似の無方向伝播系がNegative Controlに降格されています。	
+        </div>
+        <div class="grid3">
+          <div class="cell">
+            <div class="label">失敗 i</div>
+            <h3>静的無向kNN</h3>
+            <p>Pillar2/3で単調に悪化。</p>
+          </div>
+          <div class="cell">
+            <div class="label">失敗 ii</div>
+            <h3>ラベル伝播系</h3>
+            <p>調和ラベル伝播、LOMOスペクトル平滑化などもゲートで否定的。</p>
+          </div>
+          <div class="cell">
+            <div class="label">理由</div>
+            <h3>同質性の破綻</h3>
+            <p>無向近傍平均が、隣接でも正解ラベルが異なる“差”を塗りつぶす。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: evidence -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">evidence</div>
+        <div class="slide-num">07 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">深さのピーク</div>
+        <div class="title">d75%が頂点</div>
+        <div class="lead">
+          「近さ」仮説より、深さに依存した線形読み出しが支配的で、深度<span class="mono"> d75%</span>で読み出しがピークに達すると報告されています。	
+        </div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">観測</div>
+            <h3>線形読み出し</h3>
+            <p>内部表現の有効領域が深さ方向に偏る可能性を示唆。</p>
+          </div>
+          <div class="cell">
+            <div class="label">解釈</div>
+            <h3>浅い層の最適化は誤る</h3>
+            <p>表層だけ最適化すると、遷移演算に効く座標系を見誤る恐れ。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: distinction -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">distinction</div>
+        <div class="slide-num">08 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">鍵は方向</div>
+        <div class="title">AUROC=1.0000</div>
+        <div class="lead">
+          無向の“近さ”ではなく、有向の「行動中心化された直交Sheaf作用素」が分離に効いたと強調されています。	
+        </div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">成功</div>
+            <h3>行動中心化</h3>
+            <p>正常vs破損の分離で<span class="mono">AUROC=1.0000</span>。</p>
+          </div>
+          <div class="cell">
+            <div class="label">対照</div>
+            <h3>無向伝播の破綻</h3>
+            <p>状態遷移の“ラベル同質性”が崩れ、方向情報が失われる。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: process -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">process</div>
+        <div class="slide-num">09 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">u→vとs2s</div>
+        <div class="title">語彙リーク遮断</div>
+        <div class="lead">
+          exp17cでは、語彙リークを避けるために語彙フリーState-to-State（<span class="mono">s2s</span>）を導入し、異種移植の評価を通し直しました。	
+        </div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">工夫</div>
+            <h3>語彙フリー s2s</h3>
+            <p>接頭辞一致などの表層残差（リーク）を切り、遷移操作に近い評価へ。</p>
+          </div>
+          <div class="cell">
+            <div class="label">手順</div>
+            <h3>直交共役適用</h3>
+            <p>ドナー側の行動作用素を、ターゲット座標系へ直交ゲージ行列で共役変換。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: evidence -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">evidence</div>
+        <div class="slide-num">10 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">PASS報告</div>
+        <div class="title">4対照群で成功</div>
+        <div class="lead">
+          exp17cでは4つの対照群（4対照群）でPASSを報告した一方、全てが成功したわけではない点も明示されています。	
+        </div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">成功側</div>
+            <h3>E17C-G4</h3>
+            <p>語彙フリーs2sにより接頭辞リークが回避でき、保持率が持ち直したとされる。</p>
+          </div>
+          <div class="cell">
+            <div class="label">注意</div>
+            <h3>万能ではない</h3>
+            <p>移植適用範囲・限界、特定方向の破綻（後述）が残る。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: distinction -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">distinction</div>
+        <div class="slide-num">11 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">失敗も記録</div>
+        <div class="title">u→vは閾値未達</div>
+        <div class="lead">
+          特に<span class="mono">u→v</span>トラックに基づく異種移植（E17C-G3）は保持率が閾値未満でFAILし、語彙リーク汚染が原因と説明されています。	
+        </div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">失敗</div>
+            <h3>E17C-G3</h3>
+            <p>保持率が閾値に届かず、接頭辞が一致しやすい評価設計がリークを混入させた。</p>
+          </div>
+          <div class="cell">
+            <div class="label">改善</div>
+            <h3>E17C-G4</h3>
+            <p>s2sでベース状態を組み換え、目的の“遷移操作”に近い評価になったことで回復。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11: comparison -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">comparison</div>
+        <div class="slide-num">12 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">限界ライン</div>
+        <div class="title">2-stepは揺れる</div>
+        <div class="lead">
+          Mambaの未知状態ロールアウトでは<span class="mono">+15.2pt</span>の躍進が提示される一方、2-step（NR）の全体で優位性が未確立だったり、条件次第で破綻が起きるとされています。	
+        </div>
+        <div class="grid3">
+          <div class="cell">
+            <div class="label">示唆</div>
+            <h3>改善はある</h3>
+            <p>未知状態ロールアウトで進展。</p>
+          </div>
+          <div class="cell">
+            <div class="label">未達</div>
+            <h3>2-step優位未確立</h3>
+            <p>Layer-0やNativeが拮抗する場面がある。</p>
+          </div>
+          <div class="cell">
+            <div class="label">次段階</div>
+            <h3>exp17d</h3>
+            <p>凍結シャード解析だけでなく、推論時に介入して因果操舵を検証する段階が残る。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12: closing -->
+    <section class="slide">
+      <div class="topbar">
+        <div class="slide-tag">closing</div>
+        <div class="slide-num">13 / 16</div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">結論</div>
+        <div class="title">「兆候」から「確証」へ</div>
+        <div class="lead">
+          現時点の主張は「内部表現の座標系を整えれば、遷移演算をゼロショットで転送できる可能性」。ただし因果操舵の最終確認と、一般化の証明はexp17d以降に残ります。	
+        </div>
+        <div class="rule"></div>
+        <div class="grid2">
+          <div class="cell">
+            <div class="label">強み</div>
+            <h3>否定→設計修正</h3>
+            <p>事前登録ゲートで平滑化を切り、語彙フリーs2sでリークを監査する姿勢。</p>
+          </div>
+          <div class="cell">
+            <div class="label">リスク</div>
+            <h3>オフライン依存</h3>
+            <p>凍結活性の一致が、推論時の確率制御で同等効果になるかは未確定。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">14 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://mljourney.com/mamba-and-state-space-models-how-they-work-and-how-they-compare-to-transformers" target="_blank" rel="noreferrer noopener">Mamba and State Space Models: How They Work and How They Compare to Transformers - ML Journey</a></h2>
+<p class="reference-note"># Mamba: Selective State Spaces
+int, d_state: int = 16, d_conv: int = 4, expand: int = 2): super().__init__() self.d_inn…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://nadeemcite.github.io/llm-research-papers/018_mamba-2-structured-state-space-duality" target="_blank" rel="noreferrer noopener">018 Mamba-2 | 100 LLM Era Papers</a></h2>
+<p class="reference-note"># Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality (Mamba-2)
+##…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">15 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://medium.com/@rayankhanz1001/state-space-models-in-2027-mamba-linear-attention-and-hybrids-worked-out-by-hand-4273b53a0b0e" target="_blank" rel="noreferrer noopener">Medium</a></h2>
+<p class="reference-note"># State Space Models in 2027: Mamba, Linear Attention and Hybrids, Worked Out by Hand
+That ratio is a large part of why …</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://iotdigitaltwinplm.com/mamba-state-space-models-vs-transformers-hybrid-architectures-explained-2026" target="_blank" rel="noreferrer noopener">Mamba and State Space Models vs Transformers: Hybrid Archite</a></h2>
+<p class="reference-note"># Mamba State Space Models vs Transformers: How Hybrid Architectures Actually Work
+## Context and Background
+The Mamba p…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">16 / 16</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://dileepadev.github.io/learn-ai/deep-learning/state-space-models" target="_blank" rel="noreferrer noopener">State Space Models and Mamba</a></h2>
+<p class="reference-note"># State Space Models and Mamba
+## Mamba Architecture
+`Input → LayerNorm → [Linear projection → SSM → Gate] → Linear → Ou…</p>
+</article>
+</div>
+</section>
+</div>
+</body>
+</html>
