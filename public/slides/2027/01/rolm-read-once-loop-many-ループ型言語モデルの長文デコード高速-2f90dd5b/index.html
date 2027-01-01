@@ -1,0 +1,117 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ROLM（Read Once, Loop Many）—ループ型言語モデルの長文デコード高速化</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&amp;family=Noto+Serif+JP:wght@300;400;500;600&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root { --cream: #14110d; --paper: #1c1813; --ink: #f0e8d8; --ink-2: #d4ccbc; --ink-3: #948b7c; --rust: #e8814a; --rule: rgba(240, 232, 216, 0.10); }
+body { margin: 0; padding: 24px 0; color: var(--ink); background: var(--cream); }
+.slide { position: relative; background: var(--paper); color: var(--ink); padding: clamp(22px, 4.4vw, 56px) clamp(24px, 5.625vw, 72px); box-shadow: 0 24px 64px -24px #0009, inset 0 0 0 1px var(--rule); font: 400 22px/1.55 'Inter Tight', 'Noto Serif JP', serif; overflow-wrap: anywhere; }
+.slide-tag { color: var(--rust); font: 500 clamp(12px, 1.4vw, 17px)/1.3 'Inter Tight', 'Noto Serif JP', serif; letter-spacing: .08em; margin-bottom: .9em; }
+.slide-tag::before { content: ''; display: inline-block; width: 1em; border-top: 1px solid; margin: 0 .6em .24em 0; }
+.slide-num { position: absolute; right: clamp(24px, 5.625vw, 72px); top: clamp(22px, 4.4vw, 56px); color: var(--ink-3); font: italic 400 22px/1 'Cormorant Garamond', serif; }
+.slide h1, .slide h2 { margin: 0 0 .34em; font: 500 clamp(26px, 4.25vw, 54px)/1.21 'Cormorant Garamond', 'Noto Serif JP', serif; }
+.references-slide .reference-item { margin-top: .6em; }
+.references-slide .reference-item h2, .references-slide .reference-note { margin: 0; font: 400 17px/1.35 'Inter Tight', 'Noto Serif JP', serif; }
+.references-slide .reference-item a { color: var(--rust); }
+.slide.vvc-text-slide { overflow: visible; }
+@media (max-width: 768px) {
+  /* Keep the 16:9 frame without hiding copy when the viewport is narrow. */
+  .slide.vvc-text-slide { overflow: auto; }
+}
+.vvc-text-slide { --copy-size: clamp(16px, 1.8vw, 22px); --detail-gap: .8em; }
+.vvc-text-slide.vvc-compact { --copy-size: clamp(15px, 1.6vw, 20px); --detail-gap: .45em; }
+.vvc-compact h2 { font-size: clamp(24px, 3.35vw, 42px); }
+.vvc-copy { color: var(--ink-2); font: 400 var(--copy-size)/1.45 'Inter Tight', 'Noto Serif JP', serif; white-space: pre-line; }
+.vvc-copy p { margin: 0; }
+.vvc-details { display: grid; gap: var(--detail-gap); margin: .65em 0 0; padding: 0; }
+.vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+[data-vvc-chapter="summary"] .vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+ol.vvc-details { padding-left: 1.45em; list-style: lower-roman; }
+.vvc-detail { padding-top: .25em; border-top: 1px solid var(--rule); }
+.vvc-detail h3 { margin: 0; color: var(--ink); font-size: 1em; font-weight: 600; }
+.vvc-combined { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: .8em; }
+.vvc-combined > div + div { border-inline-start: 1px solid var(--rule); padding-inline-start: .8em; }
+.vvc-combined .vvc-copy > h3 { margin: 0 0 .35em; color: var(--ink); font-size: 1.35em; }
+</style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head><body><main class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+<section class="slide vvc-text-slide" data-vvc-chapter="pre-knowledge"><div class="slide-tag">前提</div><div class="slide-num">02 / 12</div><h2>前提：KVキャッシュとループ型モデル</h2><div class="vvc-copy"><p>LLMは各トークン生成ごとに過去をattentionで参照し、再利用用にKVキャッシュを保存する。ループ型LMは同一ブロックを反復し、長いKV参照が積み上がりやすい。</p><div class="vvc-details"><div class="vvc-detail"><h3>課題の核</h3><p>「毎ループでKVを読み直す」コストがボトルネックになりやすい。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="summary"><div class="slide-tag">要約</div><div class="slide-num">03 / 12</div><h2>結論：重要チャンクだけを読み直すROLM</h2><div class="vvc-copy"><p>ROLMは長文の過去情報をチャンク化し、ループ後半は重要度に応じて必要な部分だけ再計算して読み直し量を減らす。vLLM上でデコードが595ms→180ms（約3.3倍）とされ、全体スループットは約1.6倍に留まる。</p><div class="vvc-details"><div class="vvc-detail"><h3>狙い</h3><p>各ループで全KVを再処理せず、選択的な注意計算でKV参照のメモリ転送負担を抑える。</p></div><div class="vvc-detail"><h3>効果の分解の示唆</h3><p>改善は主にデコード側で、入力処理など他工程が全体指標を支配する可能性がある。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">04 / 12</div><h2>ポイント1：ボトルネックは演算よりメモリ転送寄り</h2><div class="vvc-copy"><p>GPUの演算が速くても、KVを運ぶメモリ転送が追いつかず遅くなる前提を置く。ROLMはKV参照負担を減らす方向で設計される。</p><div class="vvc-details"><div class="vvc-detail"><h3>設計の方向性</h3><p>KVキャッシュ参照のコスト低減＝システム性能を意識した最適化。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">05 / 12</div><h2>ポイント2：チャンク化＋重要度更新で読み直し最小化</h2><div class="vvc-copy"><p>全KVを毎ループ再計算せず、文脈をチャンクに分けて一度保存する。以後は重要度を近似更新し、重要（＋近傍）と推定した部分だけ再計算する。</p><div class="vvc-details"><div class="vvc-detail"><h3>本質</h3><p>計算量を一律削減するのではなく、必要な再計算を動的に絞る発想。</p></div><div class="vvc-detail"><h3>補足（Web記述）</h3><p>32ループでは最初の数ループは全チャンク、残りはルータが最上位チャンクを選びそこだけ再計算する。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">06 / 12</div><h2>ポイント3：3.3倍のデコードと、1.6倍の全体は一致しない</h2><div class="vvc-copy"><p>提示情報では、生成ステップの改善（約3.3倍）はデコード中心、全体スループットは約1.6倍。改善率の乖離から、採用時は内訳を分けて見るべきだと示唆される。</p><div class="vvc-details"><div class="vvc-detail"><h3>理由の示唆</h3><p>入力処理や他コンポーネントがボトルネックとして残る可能性。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">07 / 12</div><h2>ポイント4：精度低下は小さいとされるが条件依存の可能性</h2><div class="vvc-copy"><p>集計スコア差は1ポイント未満とされるが、近似やチャンク選択が影響し得る。長文・別ドメイン・生成後半で同等性が保たれるかは追加検証が必要。</p><div class="vvc-details"><div class="vvc-detail"><h3>未確定要素</h3><p>入力の違い、閾値・チャンク設計、近傍範囲などで注意の取りこぼしが起きる可能性。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="faq"><div class="slide-tag">疑問</div><div class="slide-num">08 / 12</div><h2>疑問：ROLMの仕組みと性能差の理由</h2><div class="vvc-copy"><p>重要ポイントに直結する疑問を3つに絞る。</p><div class="vvc-details"><div class="vvc-detail"><h3>Q1. ROLMはKVキャッシュを“捨てて”しまうのですか？</h3><p>捨てるのではなく、チャンクごとの計算結果を保存し、重要度に応じて一部だけ再計算する（読み直し量を減らす）とされる。</p></div><div class="vvc-detail"><h3>Q2. 重要度の近似更新は品質にどれくらい影響しますか？</h3><p>提示情報では厳密注意との差が集計スコアで1ポイント未満。ただし更新式・閾値・チャンク設計によって影響が変わる可能性がある。</p></div><div class="vvc-detail"><h3>Q3. デコード3.3倍と全体1.6倍の違いはなぜですか？</h3><p>改善が主にデコードに効く一方で、入力処理や他処理が全体指標を支配し得るため。測定区間（何を時間としているか）で見え方が変わる。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">09 / 12</div><h2>見立て（AIの意見）：有望だが、近似の失敗条件と内訳評価が鍵</h2><div class="vvc-copy"><p>ROLMの筋は良い。ループ型でKV再参照コストが積み上がる点と、チャンク化＋選択的再計算でメモリ転送を減らす方針が整合する。</p><div class="vvc-details"><div class="vvc-detail"><h3>評価できる点</h3><p>vLLM上のGPUカーネル実装まで落とし、速度に直結する方向へ踏み込んでいる。</p></div><div class="vvc-detail"><h3>注意点（不確実性）</h3><p>要約だけでは、重要度更新の近似がどの条件で品質劣化（取りこぼし）になりやすいかが分からない。</p></div><div class="vvc-detail"><h3>採用判断の条件</h3><p>用途の入力長分布、対象モデル／vLLM構成、品質指標と許容できる劣化をセットで内訳ベンチマークするべき。</p></div></div></div></section>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">10 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/abs/2612.46794" target="_blank" rel="noreferrer noopener">[2612.46794] Read Once, Loop Many: Fast Long-Context Decoding for Looped Language Models</a></h2>
+<p class="reference-note"># Title:Read Once, Loop Many: Fast Long-Context Decoding for Looped Language Models
+At a 4K context, a model with 32 loo…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://moot.phd/boards/distributed-systems" target="_blank" rel="noreferrer noopener">Distributed systems / Moot</a></h2>
+<p class="reference-note"># Read Once, Loop Many: Fast Long-Context Decoding for Looped Language Models
+Reusing an early read as it is, however, l…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">11 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/html/2612.46794v1" target="_blank" rel="noreferrer noopener">Read Once, Loop Many: Fast Long-Context Decoding for Looped Language Models</a></h2>
+<p class="reference-note"># Read Once, Loop Many: Fast Long-Context Decoding for Looped Language Models
+## 1 Introduction
+The loops that follow up…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://latent-implicit-thinking.github.io/recent" target="_blank" rel="noreferrer noopener">Recent Additions to the Implicit Chain-of-Thought Reading List</a></h2>
+<p class="reference-note"># Read Once, Loop Many: Fast Long-Context Decoding for Looped Language Models
+ROLM splits the context into chunks. In a …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 12</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2612.35772" target="_blank" rel="noreferrer noopener">2DSD: Two-Dimensional Speculative Decoding for Looped Language Models</a></h2>
+<p class="reference-note"># 2DSD: Two-Dimensional Speculative Decoding for Looped Language Models
+#### Minseo Kim
+* 1 Arnav Chavan
+* 1 Minhyuk Seo…</p>
+</article>
+</div>
+</section>
+</main></body></html>
