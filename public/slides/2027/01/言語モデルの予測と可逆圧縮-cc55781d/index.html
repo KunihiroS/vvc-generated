@@ -1,0 +1,118 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>言語モデルの予測と可逆圧縮</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&amp;family=Noto+Serif+JP:wght@300;400;500;600&amp;family=Inter+Tight:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root { --cream: #14110d; --paper: #1c1813; --ink: #f0e8d8; --ink-2: #d4ccbc; --ink-3: #948b7c; --rust: #e8814a; --rule: rgba(240, 232, 216, 0.10); }
+body { margin: 0; padding: 24px 0; color: var(--ink); background: var(--cream); }
+.slide { position: relative; background: var(--paper); color: var(--ink); padding: clamp(22px, 4.4vw, 56px) clamp(24px, 5.625vw, 72px); box-shadow: 0 24px 64px -24px #0009, inset 0 0 0 1px var(--rule); font: 400 22px/1.55 'Inter Tight', 'Noto Serif JP', serif; overflow-wrap: anywhere; }
+.slide-tag { color: var(--rust); font: 500 clamp(12px, 1.4vw, 17px)/1.3 'Inter Tight', 'Noto Serif JP', serif; letter-spacing: .08em; margin-bottom: .9em; }
+.slide-tag::before { content: ''; display: inline-block; width: 1em; border-top: 1px solid; margin: 0 .6em .24em 0; }
+.slide-num { position: absolute; right: clamp(24px, 5.625vw, 72px); top: clamp(22px, 4.4vw, 56px); color: var(--ink-3); font: italic 400 22px/1 'Cormorant Garamond', serif; }
+.slide h1, .slide h2 { margin: 0 0 .34em; font: 500 clamp(26px, 4.25vw, 54px)/1.21 'Cormorant Garamond', 'Noto Serif JP', serif; }
+.references-slide .reference-item { margin-top: .6em; }
+.references-slide .reference-item h2, .references-slide .reference-note { margin: 0; font: 400 17px/1.35 'Inter Tight', 'Noto Serif JP', serif; }
+.references-slide .reference-item a { color: var(--rust); }
+.slide.vvc-text-slide { overflow: visible; }
+@media (max-width: 768px) {
+  /* Keep the 16:9 frame without hiding copy when the viewport is narrow. */
+  .slide.vvc-text-slide { overflow: auto; }
+}
+.vvc-text-slide { --copy-size: clamp(16px, 1.8vw, 22px); --detail-gap: .8em; }
+.vvc-text-slide.vvc-compact { --copy-size: clamp(15px, 1.6vw, 20px); --detail-gap: .45em; }
+.vvc-compact h2 { font-size: clamp(24px, 3.35vw, 42px); }
+.vvc-copy { color: var(--ink-2); font: 400 var(--copy-size)/1.45 'Inter Tight', 'Noto Serif JP', serif; white-space: pre-line; }
+.vvc-copy p { margin: 0; }
+.vvc-details { display: grid; gap: var(--detail-gap); margin: .65em 0 0; padding: 0; }
+.vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); }
+[data-vvc-chapter="summary"] .vvc-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21em), 1fr)); }
+ol.vvc-details { padding-left: 1.45em; list-style: lower-roman; }
+.vvc-detail { padding-top: .25em; border-top: 1px solid var(--rule); }
+.vvc-detail h3 { margin: 0; color: var(--ink); font-size: 1em; font-weight: 600; }
+.vvc-combined { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap: .8em; }
+.vvc-combined > div + div { border-inline-start: 1px solid var(--rule); padding-inline-start: .8em; }
+.vvc-combined .vvc-copy > h3 { margin: 0 0 .35em; color: var(--ink); font-size: 1.35em; }
+</style>
+
+<style id="vvc-slide-layout-guard">
+/* voicevox-calling slide layout guard: KUN-345 */
+.deck,
+.slides,
+.slide-deck {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
+.slide {
+  width: min(1120px, calc(100vw - 48px)) !important;
+  max-width: 1120px !important;
+  aspect-ratio: 16 / 9 !important;
+  min-height: unset !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
+}
+</style>
+</head><body><main class="deck">
+<section class="slide visual-summary-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 2.5%; overflow: hidden;">
+  <figure class="visual-summary-figure" style="margin: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"><img src="deck-image.webp" alt="Visual summary of this deck" style="width:100%;height:100%;object-fit:contain;"/></figure>
+</section>
+
+<section class="slide vvc-text-slide" data-vvc-chapter="pre-knowledge"><div class="slide-tag">前提</div><div class="slide-num">02 / 13</div><h2>予測確率を可逆圧縮に使う</h2><div class="vvc-copy"><p>算術符号化では、モデルが起こりやすいと予測したデータほど短いビット列で表せる。</p><div class="vvc-details"><div class="vvc-detail"><p>圧縮率の比較には、モデル容量・計算コストや、データ形式ごとの評価条件が関わる。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="summary"><div class="slide-tag">要約</div><div class="slide-num">03 / 13</div><h2>予測と圧縮の関係を異種データへ</h2><div class="vvc-copy"><p>Delétang、Ruossらの「Language Modeling Is Compression」は、系列の確率予測と可逆圧縮を理論・実験の両面から検討した。</p><div class="vvc-details"><div class="vvc-detail"><p>提供された要約によれば、モデル容量を除く条件では、文章中心に学習した大規模モデルが画像・音声でも既存方式を上回った。</p></div><div class="vvc-detail"><p>モデルを含む総コストは別の評価軸であり、要旨と本文表の圧縮数値には照合が必要とされる。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">04 / 13</div><h2>良い予測は短い符号につながる</h2><div class="vvc-copy"><p>実際の記号に高い確率を割り当てるほど、符号化に必要なビット数は小さくなる。</p><div class="vvc-details"><div class="vvc-detail"><p>圧縮率はデータの規則性を捉える能力の手掛かりだが、意味理解や汎用知能を単独で測るものではない。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">05 / 13</div><h2>画像・音声にも応用の可能性</h2><div class="vvc-copy"><p>画像パッチや音声サンプルを系列として扱い、言語モデルの予測を圧縮に利用した。</p><div class="vvc-details"><div class="vvc-detail"><p>異なる領域の規則性を捉える可能性を示すが、前処理や比較条件の詳細は要約だけでは分からず、一般化には注意が必要。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">06 / 13</div><h2>実用性はモデルを含む総コストで決まる</h2><div class="vvc-copy"><p>モデル容量を除いた圧縮率だけでは、導入・配布にかかる費用を見落とす。</p><div class="vvc-details"><div class="vvc-detail"><p>対象データが小さい場合やモデルを再利用できない場合、保存・転送コストが障壁になり得る。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="points"><div class="slide-tag">ポイント</div><div class="slide-num">07 / 13</div><h2>画像・音声の数値は照合が必要</h2><div class="vvc-copy"><p>提供された要約は、論文要旨と本文の表の圧縮数値に不一致があると指摘している。</p><div class="vvc-details"><div class="vvc-detail"><p>数値を報告・比較する際は、該当箇所、版、指標の定義を確認する。</p></div></div></div></section>
+<section class="slide vvc-text-slide vvc-compact" data-vvc-chapter="faq"><div class="slide-tag">疑問</div><div class="slide-num">08 / 13</div><h2>圧縮性能から何が分かるか</h2><div class="vvc-copy"><div class="vvc-details"><div class="vvc-detail"><h3>なぜ言語モデルで圧縮できる？</h3><p>次の記号の予測確率を算術符号化に使い、予測が当たるほど符号長を短くできる。</p></div><div class="vvc-detail"><h3>高い圧縮性能は「理解」の証明？</h3><p>統計的な規則性を捉えた手掛かりにはなるが、人間と同じ意味・目的理解の直接的な証明ではない。</p></div><div class="vvc-detail"><h3>従来の圧縮ソフトより実用的？</h3><p>一律には判断できない。モデルの保存・転送、再利用頻度、処理時間や復元環境も含めた比較が必要。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">09 / 13</div><h2>AIの見立て：有力な評価枠組み</h2><div class="vvc-copy"><p>予測能力を圧縮という具体的な指標につなぎ、文章以外にも広げた点が本論文の強みと考える。</p><div class="vvc-details"><div class="vvc-detail"><p>万能な圧縮器の証明ではなく、予測性能の評価枠組みと異種データへの応用可能性を示す研究として読むのが妥当。</p></div><div class="vvc-detail"><p>実用性にはモデル配布、推論時間、計算機、復号環境まで含めた総コストの検討が要る。</p></div></div></div></section>
+<section class="slide vvc-text-slide" data-vvc-chapter="opinion"><div class="slide-tag">見立て（AIの意見）</div><div class="slide-num">10 / 13</div><h2>AIの見立て：定量的結論は慎重に</h2><div class="vvc-copy"><p>圧縮率の高さを汎用的な理解力や実用上の優位性に直結させるべきではない。</p><div class="vvc-details"><div class="vvc-detail"><p>前処理・トークン化、復元可能性、比較の公平性や再現性を確認したい。</p></div><div class="vvc-detail"><p>数値の引用には版と表を照合し、指標の分母、対象データ、モデル容量の扱いを明記する必要がある。</p></div></div></div></section>
+
+<section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">11 / 13</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://ar5iv.labs.arxiv.org/html/2309.10668" target="_blank" rel="noreferrer noopener">[2309.10668] Language Modeling Is Compression</a></h2>
+<p class="reference-note"># Language Modeling Is Compression
+## 1 Introduction
+Indeed, lossless compression with a probabilistic model can be achi…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2309.10668.pdf" target="_blank" rel="noreferrer noopener">https://arxiv.org/pdf/2309.10668.pdf</a></h2>
+<p class="reference-note">Published as a conference paper at ICLR 2024 LANGUAGE MODELING IS COMPRESSION Grégoire Delétang∗1 Anian Ruoss∗1 Paul-Amb…</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">12 / 13</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://baeseokjae.github.io/posts/compression-is-prediction-llm-guide-2026" target="_blank" rel="noreferrer noopener">Why Compression Is Prediction: The Information-Theoretic View of LLMs | RockB</a></h2>
+<p class="reference-note"># The Information-Theoretic Core: Entropy, Probability, and Code Length
+Here is where prediction enters. When a model pr…</p>
+</article>
+<article class="reference-item">
+<h2><a href="https://arxiv.org/pdf/2309.10668" target="_blank" rel="noreferrer noopener">LANGUAGE MODELING IS COMPRESSION</a></h2>
+<p class="reference-note"># LANGUAGE MODELING IS COMPRESSION
+Indeed, lossless compression with a probabilistic model can be achieved in a variety …</p>
+</article>
+</div>
+</section><section class="slide references-slide" style="aspect-ratio: 16 / 9; min-height: unset; box-sizing: border-box;">
+  <div class="slide-tag">REFERENCES</div>
+  <div class="slide-num">13 / 13</div>
+  <h1>References</h1>
+  <div class="reference-list">
+<article class="reference-item">
+<h2><a href="https://dimensionstp.github.io/study-concept/language_modeling_is_compression" target="_blank" rel="noreferrer noopener">Language Modeling Is Compression Review | 연구, 개발, 디버깅… 의미 있는 삽질 일지</a></h2>
+<p class="reference-note"># 1. Problem Setting
+## 1-2. Why previous approaches are insufficient
+이 분리는 실용적으로는 자연스럽지만, 연구적으로는 몇 가지 관점을 놓치게 만든다.
+
+첫째,…</p>
+</article>
+</div>
+</section>
+</main></body></html>
